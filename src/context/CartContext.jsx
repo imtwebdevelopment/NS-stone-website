@@ -1,0 +1,283 @@
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { resolveImageUrl } from '../services/apiClient';
+import { fetchProductById } from '../services/api';
+import { getProductPricing } from '../utils/productPricing';
+
+const DEFAULT_CART_CONTEXT = {
+  cartItems: [],
+  cart: [],
+  cartCount: 0,
+  cartSubtotal: 0,
+  cartTotal: 0,
+  cartPricingLoading: false,
+  cartPricingError: '',
+  cartStockError: '',
+  cartStockMessage: '',
+  couponCode: '',
+  couponDiscount: 0,
+  isCartOpen: false,
+  setIsCartOpen: () => {},
+  addToCart: () => false,
+  removeFromCart: () => {},
+  updateQuantity: () => {},
+  clearCart: () => {},
+  applyCoupon: () => ({ success: false, message: 'Cart is unavailable' }),
+  removeCoupon: () => {}
+};
+
+const CartContext = createContext(DEFAULT_CART_CONTEXT);
+
+export const CartProvider = ({ children }) => {
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ns_stone_cart');
+      const items = saved ? JSON.parse(saved) : [];
+      return Array.isArray(items)
+        ? items.map(item => ({ ...item, price: null, image: resolveImageUrl(item.image) }))
+        : [];
+    } catch (e) {
+      return [];
+    }
+  });
+
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [couponCode, setCouponCode] = useState('');
+  const [cartPricingLoading, setCartPricingLoading] = useState(false);
+  const [cartPricingError, setCartPricingError] = useState('');
+  const [cartStockMessage, setCartStockMessage] = useState('');
+
+  useEffect(() => {
+    if (cartItems.length === 0) return undefined;
+    let isCancelled = false;
+
+    const refreshSavedCartPrices = async () => {
+      setCartPricingLoading(true);
+      const results = await Promise.all(cartItems.map(async item => {
+        try {
+          const product = await fetchProductById(item.id);
+          const pricing = getProductPricing(product);
+          if (!pricing.hasPrice) {
+            return { id: item.id, error: new Error(`No current price is available for ${item.name}`) };
+          }
+          return { id: item.id, product, price: pricing.effectivePrice };
+        } catch (error) {
+          return { id: item.id, error };
+        }
+      }));
+
+      if (isCancelled) return;
+      const resultsById = new Map(results.map(result => [String(result.id), result]));
+      setCartItems(currentItems => currentItems.map(item => {
+        const result = resultsById.get(String(item.id));
+        if (!result) return item;
+        if (result.error) return { ...item, price: null, stock: null };
+        const hasVariant = Boolean(item.variantId || item.variantSku || item.variantName || item.size);
+        const variants = Array.isArray(result.product.variants) ? result.product.variants : [];
+        const matchedVariant = hasVariant && variants.length > 0
+          ? variants.find(v =>
+              (item.variantId && v._id && String(v._id) === String(item.variantId)) ||
+              (item.variantSku && v.sku && v.sku === item.variantSku) ||
+              (item.variantName && v.name && v.name === item.variantName) ||
+              (item.size && (v.size === item.size || v.name === item.size))
+            ) || null
+          : null;
+
+        const effectiveStock = matchedVariant
+          ? matchedVariant.stock
+          : (item.variantId ? 0 : result.product.stock);
+        const effectivePrice = matchedVariant && Number.isFinite(Number(matchedVariant.price)) && Number(matchedVariant.price) > 0
+          ? Number(matchedVariant.price)
+          : result.price;
+
+        return {
+          ...item,
+          ...result.product,
+          id: item.id,
+          quantity: item.quantity,
+          price: effectivePrice,
+          stock: effectiveStock,
+          size: item.size || matchedVariant?.size || result.product.size || '',
+          variantId: item.variantId || (matchedVariant?._id ? String(matchedVariant._id) : ''),
+          variantName: item.variantName || matchedVariant?.name || '',
+          variantSku: item.variantSku || matchedVariant?.sku || '',
+          image: resolveImageUrl(result.product.image)
+        };
+      }));
+
+      const failures = results.filter(result => result.error);
+      setCartPricingError(failures.length > 0
+        ? failures.map(result => result.error.message || 'Unable to refresh a cart product').join(' ')
+        : '');
+      setCartPricingLoading(false);
+    };
+
+    refreshSavedCartPrices();
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      const compactCart = cartItems.map(item => ({
+        id: item.id,
+        name: item.name,
+        slug: item.slug,
+        brand: item.brand,
+        price: item.price,
+        stock: item.stock,
+        quantity: item.quantity,
+        size: item.size,
+        variantId: item.variantId || '',
+        variantName: item.variantName || '',
+        variantSku: item.variantSku || '',
+        cartKey: item.cartKey || getCartKey(item.id, item.size),
+        image: typeof item.image === 'string' && item.image.length < 50000 ? item.image : ''
+      }));
+      localStorage.setItem('ns_stone_cart', JSON.stringify(compactCart));
+    } catch (e) {
+      console.error('Failed to save cart to localStorage', e);
+    }
+  }, [cartItems]);
+
+  const getCartKey = (productId, size = '') => `${productId}::${size || ''}`;
+
+  const addToCart = (product, quantity = 1) => {
+    const id = product.id || product._id || product.slug;
+    const variantSize = product.size || '';
+    const cartKey = getCartKey(id, variantSize);
+    const cartProduct = { ...product, id, size: variantSize, cartKey };
+    const stock = product.stock;
+    const existingQuantity = cartItems
+      .filter(item => item.id === id)
+      .reduce((sum, item) => sum + item.quantity, 0);
+    if (!Number.isSafeInteger(stock) || stock < 0) {
+      setCartStockMessage(`Stock availability for ${product.name} could not be confirmed. Refresh the product and try again.`);
+      setIsCartOpen(true);
+      return false;
+    }
+    if (existingQuantity + quantity > stock) {
+      setCartStockMessage(`Only ${stock} units are currently available for ${product.name}.`);
+      setIsCartOpen(true);
+      return false;
+    }
+    setCartStockMessage('');
+    setCartItems(prev => {
+      const existing = prev.find(item => (item.cartKey || getCartKey(item.id, item.size)) === cartKey);
+      if (existing) {
+        return prev.map(item =>
+          (item.cartKey || getCartKey(item.id, item.size)) === cartKey
+            ? { ...item, ...cartProduct, quantity: item.quantity + quantity }
+            : item
+        );
+      }
+      return [...prev, { ...cartProduct, quantity }];
+    });
+    setIsCartOpen(true);
+    return true;
+  };
+
+  const removeFromCart = targetKey => {
+    setCartStockMessage('');
+    setCartItems(prev =>
+      prev.filter(item => (item.cartKey || getCartKey(item.id, item.size)) !== targetKey && item.id !== targetKey)
+    );
+  };
+
+  const updateQuantity = (targetKey, quantity) => {
+    const item = cartItems.find(
+      cartItem => (cartItem.cartKey || getCartKey(cartItem.id, cartItem.size)) === targetKey || cartItem.id === targetKey
+    );
+    if (quantity > 0 && item &&
+      (!Number.isSafeInteger(item.stock) || quantity > item.stock)) {
+      const availableStock = Number.isSafeInteger(item.stock) ? item.stock : 0;
+      setCartStockMessage(`Only ${availableStock} units are currently available for ${item.name}.`);
+      return;
+    }
+    setCartStockMessage('');
+    setCartItems(prev =>
+      prev
+        .map(cartItem => {
+          const itemKey = cartItem.cartKey || getCartKey(cartItem.id, cartItem.size);
+          if (itemKey === targetKey || cartItem.id === targetKey) {
+            return quantity > 0 ? { ...cartItem, quantity } : null;
+          }
+          return cartItem;
+        })
+        .filter(Boolean)
+    );
+  };
+
+  const clearCart = () => {
+    setCartItems([]);
+    setCouponCode('');
+    setCartStockMessage('');
+  };
+
+  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const cartStockError = cartItems.reduce((message, item) => {
+    if (message) return message;
+    if (!Number.isSafeInteger(item.stock) || item.stock < 0) {
+      return `Stock availability for ${item.name} could not be confirmed. Refresh the product before checkout.`;
+    }
+    if (item.stock === 0) {
+      return `${item.name} is Out of Stock.`;
+    }
+    if (item.quantity > item.stock) {
+      return `Only ${item.stock} units are currently available for ${item.name}.`;
+    }
+    return '';
+  }, '') || cartStockMessage;
+  const cartSubtotal = cartItems.reduce((sum, item) => sum + (Number(item.price) || 0) * item.quantity, 0);
+  const couponDiscount = couponCode === 'STONE10'
+    ? Math.min(Math.round(cartSubtotal * 0.1), 1000)
+    : couponCode === 'WELCOME100'
+      ? 100
+      : couponCode === 'PREMIUM15'
+        ? Math.min(Math.round(cartSubtotal * 0.15), 2500)
+        : 0;
+  const applyCoupon = code => {
+    const normalized = String(code || '').trim().toUpperCase();
+    const requirements = {
+      STONE10: { minimum: 999 },
+      WELCOME100: { minimum: 1499 },
+      PREMIUM15: { minimum: 4999 }
+    };
+    if (!requirements[normalized]) return { success: false, message: 'Invalid coupon code' };
+    if (cartSubtotal < requirements[normalized].minimum) {
+      return { success: false, message: `Minimum order value of ₹${requirements[normalized].minimum.toLocaleString('en-IN')} required` };
+    }
+    setCouponCode(normalized);
+    return { success: true };
+  };
+  const removeCoupon = () => setCouponCode('');
+
+  return (
+    <CartContext.Provider
+      value={{
+        cartItems,
+        cart: cartItems,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        clearCart,
+        cartCount,
+        cartSubtotal,
+        cartTotal: cartSubtotal,
+        cartPricingLoading,
+        cartPricingError,
+        cartStockError,
+        couponCode,
+        couponDiscount,
+        applyCoupon,
+        removeCoupon,
+        isCartOpen,
+        setIsCartOpen
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+};
+
+export const useCart = () => useContext(CartContext) || DEFAULT_CART_CONTEXT;
