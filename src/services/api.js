@@ -115,6 +115,25 @@ export const fetchFeaturedProducts = () =>
 export const fetchProductById = id =>
   cachedGet(`product:${id}`, () => api.get(`/products/${encodeURIComponent(id)}`).then(responseData), 120000);
 
+export const getCachedProductPreview = id => {
+  if (!id) return null;
+  const target = String(id).toLowerCase();
+  const direct = apiCache.get(`product:${id}`);
+  if (direct && Date.now() < direct.expiresAt && direct.data) {
+    return direct.data;
+  }
+  for (const [key, entry] of apiCache.entries()) {
+    if (!entry?.data || Date.now() >= entry.expiresAt) continue;
+    const list = Array.isArray(entry.data) ? entry.data : entry.data?.products;
+    if (!Array.isArray(list)) continue;
+    const match = list.find(p =>
+      [p?._id, p?.id, p?.slug, p?.sku].some(v => v && String(v).toLowerCase() === target)
+    );
+    if (match) return match;
+  }
+  return null;
+};
+
 export const fetchCategories = () =>
   cachedGet('categories', () => api.get('/categories').then(responseData), 300000);
 

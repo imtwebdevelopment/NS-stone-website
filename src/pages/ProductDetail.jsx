@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 import {
   Star,
   ShoppingBag,
@@ -22,7 +22,7 @@ import {
   Check,
   Package
 } from 'lucide-react';
-import { fetchProductById, fetchProducts } from '../services/api';
+import { fetchProductById, fetchProducts, getCachedProductPreview } from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLocationContext } from '../context/LocationContext';
@@ -32,40 +32,51 @@ import { getProductPricing } from '../utils/productPricing';
 
 export default function ProductDetail() {
   const { id } = useParams();
+  const routeLocation = useLocation();
   const { addToCart, setIsCartOpen } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { location: deliveryLocation, setIsLocationModalOpen } = useLocationContext();
 
-  const [product, setProduct] = useState(null);
+  const initialPreview = routeLocation.state?.productPreview || getCachedProductPreview(id);
+  const [product, setProduct] = useState(initialPreview);
   const [relatedProducts, setRelatedProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialPreview);
   const [loadError, setLoadError] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [addedNotice, setAddedNotice] = useState(false);
   const [expandedAccordions, setExpandedAccordions] = useState({});
-  const [selectedImage, setSelectedImage] = useState('');
+  const [selectedImage, setSelectedImage] = useState(
+    initialPreview ? (initialPreview.primaryImage || initialPreview.image || '') : ''
+  );
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [selectedAttributes, setSelectedAttributes] = useState({});
   const [variantError, setVariantError] = useState('');
 
   useEffect(() => {
     let active = true;
-    setProduct(null);
+    const preview = routeLocation.state?.productPreview || getCachedProductPreview(id);
+    setProduct(preview || null);
     setRelatedProducts([]);
-    setSelectedImage('');
+    setSelectedImage(preview ? (preview.primaryImage || preview.image || '') : '');
     setSelectedVariant(null);
     setSelectedAttributes({});
     setVariantError('');
     setExpandedAccordions({});
-    setLoading(true);
+    setLoading(!preview);
     setLoadError('');
+    if (preview) {
+      window.scrollTo(0, 0);
+    }
+
     fetchProductById(id)
       .then(found => {
         if (!active) return;
         setProduct(found);
-        setSelectedImage(found.primaryImage || found.image || (Array.isArray(found.productImages) ? found.productImages[0] : ''));
+        setSelectedImage(prev => prev || found.primaryImage || found.image || (Array.isArray(found.productImages) ? found.productImages[0] : ''));
         setLoading(false);
-        window.scrollTo(0, 0);
+        if (!preview) {
+          window.scrollTo(0, 0);
+        }
 
         // Load related products in the background without blocking the main product view
         if (found.category) {
@@ -82,7 +93,9 @@ export default function ProductDetail() {
       })
       .catch(error => {
         if (active) {
-          setLoadError(error.message || 'Unable to load this product');
+          if (!preview) {
+            setLoadError(error.message || 'Unable to load this product');
+          }
           setLoading(false);
         }
       });

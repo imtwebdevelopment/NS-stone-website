@@ -79,6 +79,7 @@ export default function ProductCard({ product }) {
         {/* Product Image Link to PDP */}
         <Link
           to={`/product/${productId}`}
+          state={{ productPreview: product }}
           className="w-full h-full p-1 sm:p-1.5 flex items-center justify-center bg-white cursor-pointer"
         >
           {product.image ? (
@@ -135,7 +136,7 @@ export default function ProductCard({ product }) {
           )}
 
           {/* Product Title */}
-          <Link to={`/product/${productId}`} className="block mt-1.5">
+          <Link to={`/product/${productId}`} state={{ productPreview: product }} className="block mt-1.5">
             <h3 className="font-body font-medium text-[13.5px] sm:text-[15.5px] text-[#111827] leading-[1.35] line-clamp-2 min-h-[38px] sm:min-h-[44px]">
               {product.name}
             </h3>
