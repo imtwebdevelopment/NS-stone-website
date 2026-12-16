@@ -114,32 +114,29 @@ export default function Home() {
               }}
             />
 
-            {/* Mobile Hero Content Layout (< 768px): HomeRun-style compact landscape banner */}
+            {/* Mobile Hero Content Layout (< 768px) */}
             <div
-              className="md:hidden relative w-full aspect-[2.25/1] min-h-[155px] max-h-[190px] flex items-center overflow-hidden bg-cover bg-[position:85%_center] bg-no-repeat rounded-2xl"
+              className="md:hidden relative w-full min-h-[205px] sm:min-h-[240px] flex items-center overflow-hidden bg-cover bg-[position:85%_center] bg-no-repeat rounded-2xl"
               style={{
                 backgroundImage: `url(${heroImage})`
               }}
             >
+              <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/15 pointer-events-none" />
               {/* Compact Left Text & CTA Section */}
-              <div className="relative z-10 w-[68%] p-3.5 xs:p-4 flex flex-col justify-center space-y-2">
-                <span className="inline-flex items-center self-start gap-1 bg-[#FFD000] text-[#222222] px-2.5 py-0.5 rounded-full font-body text-[9px] font-bold tracking-wider uppercase shadow-xs">
+              <div className="relative z-10 w-[82%] sm:w-[70%] p-4 sm:p-6 flex flex-col justify-center space-y-2.5">
+                <span className="inline-flex items-center self-start gap-1 bg-[#FFD000] text-[#222222] px-2.5 py-0.5 rounded-full font-body text-[9.5px] font-bold tracking-wider uppercase shadow-xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#2F941B]" />
                   PREMIUM STONE CARE PRODUCTS
                 </span>
 
-                <h1 className="font-headline font-bold text-[14px] xs:text-[15px] text-[#171717] tracking-tight leading-tight">
+                <h1 className="font-headline font-bold text-[17px] sm:text-[22px] text-[#171717] tracking-tight leading-tight">
                   Premium Stone Care &amp; Surface Solutions
                 </h1>
 
-                <p className="hidden md:block font-body text-[10px] xs:text-[11px] text-[#222222] font-medium leading-snug">
-                  Explore premium marble and granite polishing materials, adhesives, sealers, cleaners and professional tools from trusted brands.
-                </p>
-
-                <div className="flex items-center gap-1.5 pt-0.5">
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
                   <a
                     href="#all-products-section"
-                    className="bg-[#328F1B] hover:bg-[#287515] text-white font-body font-semibold text-[10px] px-2.5 py-1.5 rounded-md inline-flex items-center justify-center gap-1 shadow-sm active:scale-98 whitespace-nowrap"
+                    className="bg-[#328F1B] hover:bg-[#287515] text-white font-body font-semibold text-[11px] sm:text-xs px-3 py-1.5 rounded-md inline-flex items-center justify-center gap-1 shadow-sm active:scale-98 whitespace-nowrap"
                   >
                     <span>Shop All Products</span>
                     <ArrowRight className="w-3 h-3" />
@@ -147,7 +144,7 @@ export default function Home() {
 
                   <a
                     href="#shop-by-category-section"
-                    className="bg-[#FFD500] hover:bg-[#F2C400] text-[#222222] font-body font-semibold text-[10px] px-2 py-1.5 rounded-md shadow-sm transition-colors whitespace-nowrap"
+                    className="bg-[#FFD500] hover:bg-[#F2C400] text-[#222222] font-body font-semibold text-[11px] sm:text-xs px-2.5 py-1.5 rounded-md shadow-sm transition-colors whitespace-nowrap"
                   >
                     Explore Categories
                   </a>
@@ -224,11 +221,11 @@ export default function Home() {
           SECTION 2: SHOP BY CATEGORY
           ========================================================================= */}
       <section id="shop-by-category-section" className="pt-6 sm:pt-10 pb-8 sm:pb-12">
-        <div className="site-container px-3 sm:px-0">
-          {/* Category Grid: 4-col mobile, 3-col tablet & desktop (2 rows) */}
+        <div className="site-container">
+          {/* Category Grid: 2-col mobile, 3-col tablet & desktop (2 rows) */}
           <div className="max-w-[900px] mx-auto">
             {loading ? (
-              <div className="grid grid-cols-4 sm:grid-cols-3 gap-x-2 gap-y-3.5 sm:gap-5 items-start">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 items-start">
                 {[0, 1, 2, 3, 4, 5].map(idx => (
                   <CategorySkeletonCard key={idx} keyIndex={idx} />
                 ))}
@@ -236,7 +233,7 @@ export default function Home() {
             ) : (
               <StaggerContainer
                 staggerDelay={50}
-                className="grid grid-cols-4 sm:grid-cols-3 gap-x-2 gap-y-3.5 sm:gap-5 items-start"
+                className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 items-start"
               >
                 {categories.slice(0, 6).map(cat => (
                   <CategoryCard key={cat.id || cat.slug || cat._id} category={cat} />

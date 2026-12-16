@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Link, useSearchParams, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Search, ChevronRight, ChevronDown, ArrowLeft, Package } from 'lucide-react';
+import { Menu, LayoutGrid, X, Search, ChevronRight, ChevronDown, ArrowLeft, Package } from 'lucide-react';
 import { fetchCategories, fetchProducts, fetchCategoryFilters } from '../../services/api';
 
 export default function Navbar() {
   const [categories, setCategories] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
   const [openCategoryId, setOpenCategoryId] = useState(null);
-  const [dropdownAlignRight, setDropdownAlignRight] = useState(false);
+  const [dropdownPos, setDropdownPos] = useState({ top: 130, left: 16 });
   const [brandCache, setBrandCache] = useState({});
   const [categoryBrands, setCategoryBrands] = useState([]);
   const [brandsLoading, setBrandsLoading] = useState(false);
@@ -205,14 +205,11 @@ export default function Navbar() {
   const isAllProductsActive = isProductsPage && (!currentCategoryParam || currentCategoryParam === 'All' || currentCategoryParam === 'All Products' || currentCategoryParam === 'All Categories');
 
   return (
-    <nav
-      ref={navRef}
-      className="hidden lg:block sticky top-[104px] sm:top-[112px] md:top-16 lg:top-20 z-30 bg-[#F7F7F7] border-b border-[#E5E5E5] text-[#222222] text-[12px] lg:text-[12.5px] xl:text-[13px] font-medium font-body select-none"
-    >
-      <div className="site-container">
-        <div className="flex items-center w-full min-w-0">
-          <div className="flex items-center justify-between gap-1 lg:gap-1.5 xl:gap-2 overflow-x-auto xl:overflow-visible scrollbar-none py-1 w-full min-w-0">
-            {/* All Categories Hamburger Button */}
+    <>
+      {/* Mobile & Tablet Quick Category Strip (< 1024px) */}
+      <div className="lg:hidden bg-[#F7F7F7] border-b border-[#E5E5E5] text-[#222222] text-[12px] font-medium font-body select-none">
+        <div className="site-container">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-2">
             <button
               type="button"
               onClick={() => {
@@ -220,11 +217,58 @@ export default function Navbar() {
                 setDrawerSearch('');
                 setDrawerOpen(true);
               }}
-              className="px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-md bg-white border border-[#E5E7EB] hover:border-[#2F941B] hover:text-[#2F941B] text-[#222222] font-semibold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#2F941B] text-[#222222] font-semibold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer shadow-2xs"
             >
-              <Menu className="w-4 h-4 text-[#2F941B]" />
+              <LayoutGrid className="w-3.5 h-3.5 text-[#2F941B]" />
               <span>All Categories</span>
             </button>
+
+            {categories.map(cat => {
+              const catKey = String(cat._id || cat.slug || cat.name);
+              const targetSlug = cat.slug || encodeURIComponent(cat.name);
+              const active = isCategoryActive(cat);
+              return (
+                <Link
+                  key={catKey}
+                  to={`/products?category=${targetSlug}`}
+                  className={`px-3 py-1.5 rounded-full border whitespace-nowrap flex-shrink-0 transition-colors ${
+                    active
+                      ? 'bg-[#2F941B] text-white border-[#2F941B] font-semibold'
+                      : 'bg-white text-[#222222] border-[#E5E7EB] hover:border-[#2F941B] hover:text-[#2F941B]'
+                  }`}
+                >
+                  {cat.name}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Category Bar (>= 1024px) */}
+      <nav
+        ref={navRef}
+        className="hidden lg:block sticky top-14 sm:top-16 lg:top-20 z-30 bg-[#F7F7F7] border-b border-[#E5E5E5] text-[#222222] text-[12px] xl:text-[12.5px] font-medium font-body select-none"
+      >
+        <div className="site-container">
+          <div className="flex items-center w-full min-w-0">
+            <div
+              onScroll={() => { if (openCategoryId) setOpenCategoryId(null); }}
+              className="flex flex-nowrap items-center justify-start gap-1.5 xl:gap-2 overflow-x-auto no-scrollbar py-1 w-full min-w-0"
+            >
+              {/* All Categories Hamburger Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedDrawerCategory(null);
+                  setDrawerSearch('');
+                  setDrawerOpen(true);
+                }}
+                className="px-3 py-1.5 xl:px-3.5 xl:py-2 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#2F941B] hover:text-[#2F941B] text-[#222222] font-semibold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer transition-colors shadow-2xs"
+              >
+                <LayoutGrid className="w-4 h-4 text-[#2F941B]" />
+                <span>All Categories</span>
+              </button>
 
             {/* Existing Horizontal Dynamic Categories */}
             {categories.map(cat => {
@@ -241,7 +285,8 @@ export default function Navbar() {
                     onClick={e => {
                       const rect = e.currentTarget.getBoundingClientRect();
                       const dropdownWidth = 340;
-                      setDropdownAlignRight(rect.left + dropdownWidth > window.innerWidth - 12);
+                      const clampedLeft = Math.max(12, Math.min(rect.left, window.innerWidth - dropdownWidth - 12));
+                      setDropdownPos({ top: rect.bottom + 4, left: clampedLeft });
                       setOpenCategoryId(prev => (prev === catKey ? null : catKey));
                     }}
                     className={`px-2 py-2 xl:px-2.5 xl:py-2.5 transition-all border-b-2 flex items-center gap-1 whitespace-nowrap cursor-pointer ${active || isOpen
@@ -265,7 +310,8 @@ export default function Navbar() {
 
                     return (
                       <div
-                        className={`fixed sm:absolute left-3 right-3 ${dropdownAlignRight ? 'sm:right-0 sm:left-auto' : 'sm:left-0 sm:right-auto'} top-[148px] sm:top-full mt-0 sm:mt-1 sm:w-[340px] max-w-[calc(100vw-24px)] max-h-[400px] flex flex-col bg-white border border-[#E5E7EB] rounded-xl shadow-lg z-50 overflow-hidden`}
+                        style={{ top: `${dropdownPos.top}px`, left: `${dropdownPos.left}px` }}
+                        className="fixed w-[340px] max-w-[calc(100vw-24px)] max-h-[400px] flex flex-col bg-white border border-[#E5E7EB] rounded-xl shadow-lg z-50 overflow-hidden"
                       >
                         {isProductDropdownCategory ? (
                           topProducts.length > 0 ? (
@@ -509,7 +555,8 @@ export default function Navbar() {
           </div>,
           document.body
         )}
-      </div>
-    </nav>
+        </div>
+      </nav>
+    </>
   );
 }

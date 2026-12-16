@@ -8,7 +8,7 @@ export default function CategorySkeletonCard({ keyIndex = 0 }) {
   return (
     <div className="flex flex-col items-center text-center w-full max-w-[278px] mx-auto animate-pulse">
       {/* Square Image Placeholder matching CategoryCard dimensions */}
-      <div className="w-full max-w-[76px] sm:max-w-none aspect-square bg-[#f8fafc] rounded-[10px] sm:rounded-[14px] border border-[#e2e8f0] p-1.5 sm:p-4 lg:p-5 flex items-center justify-center overflow-hidden relative">
+      <div className="w-full max-w-[128px] sm:max-w-none aspect-square bg-[#f8fafc] rounded-[12px] sm:rounded-[14px] border border-[#e2e8f0] p-3 sm:p-4 lg:p-5 flex items-center justify-center overflow-hidden relative">
         <div className="w-full h-full bg-neutral-200/80 rounded-md sm:rounded-lg relative overflow-hidden">
           {/* Subtle shimmer sheen */}
           <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.8s_infinite] bg-gradient-to-r from-transparent via-white/40 to-transparent" />

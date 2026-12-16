@@ -11,8 +11,8 @@ export default function CategoryCard({ category }) {
       to={`/products?category=${encodeURIComponent(targetCategory)}`}
       className="group flex flex-col items-center text-center w-full max-w-[278px] mx-auto"
     >
-      {/* Square Image Container (~76px on mobile, ~278px on desktop) */}
-      <div className="w-full max-w-[76px] sm:max-w-none aspect-square bg-[#f8fafc] rounded-[10px] sm:rounded-[14px] border border-[#e2e8f0] p-1.5 sm:p-4 lg:p-5 flex items-center justify-center overflow-hidden transition-colors duration-200 group-hover:border-[#2F941B]">
+      {/* Square Image Container (~120px on mobile, ~278px on desktop) */}
+      <div className="w-full max-w-[128px] sm:max-w-none aspect-square bg-[#f8fafc] rounded-[12px] sm:rounded-[14px] border border-[#e2e8f0] p-3 sm:p-4 lg:p-5 flex items-center justify-center overflow-hidden transition-colors duration-200 group-hover:border-[#2F941B]">
         {image ? (
           <img
             src={image}

@@ -3,6 +3,7 @@ import { X, ChevronRight, Phone, ShieldCheck, User, MessageCircle, Mail } from '
 import { Link, useSearchParams } from 'react-router-dom';
 import businessConfig from '../../config/businessConfig';
 import { fetchCategories } from '../../services/api';
+import logoImg from '../../assets/logo.png';
 
 export default function MobileMenu({ isOpen, onClose, onOpenAccountModal }) {
   const [categoriesList, setCategoriesList] = useState([]);
@@ -30,24 +31,21 @@ export default function MobileMenu({ isOpen, onClose, onOpenAccountModal }) {
       />
 
       {/* Drawer */}
-      <div className="relative w-full max-w-xs bg-white h-full shadow-2xl flex flex-col z-10 overflow-y-auto">
-        <div className="p-4 border-b border-neutral-800 flex items-center justify-between bg-[#171717] text-white">
-          <div className="flex items-center gap-2.5">
+      <div className="relative w-[86vw] max-w-xs bg-white h-[100dvh] shadow-2xl flex flex-col z-10 overflow-y-auto">
+        <div className="p-4 border-b border-[#E5E5E5] flex items-center justify-between bg-white text-[#222222]">
+          <div className="flex items-center gap-2.5 min-w-0">
             <img
-              src="/logo.jpeg"
+              src={logoImg}
               alt={businessConfig.companyName}
-              className="h-9 w-auto object-contain rounded-sm"
-              onError={e => {
-                e.target.style.display = 'none';
-              }}
+              className="h-9 w-auto object-contain rounded-md flex-shrink-0"
             />
-            <span className="font-['Manrope'] font-bold text-sm tracking-tight uppercase">
+            <span className="font-headline font-bold text-sm tracking-tight text-[#222222] truncate">
               {businessConfig.companyName}
             </span>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+            className="p-1.5 rounded-lg text-[#555555] hover:text-[#222222] hover:bg-[#F3F4F6] transition-colors cursor-pointer flex-shrink-0"
             aria-label="Close menu"
           >
             <X className="w-5 h-5" />
@@ -55,20 +53,20 @@ export default function MobileMenu({ isOpen, onClose, onOpenAccountModal }) {
         </div>
 
         {/* Customer Account Quick Link */}
-        <div className="p-3.5 bg-neutral-100 border-b border-neutral-200">
+        <div className="p-3.5 bg-[#F7F7F7] border-b border-[#E5E5E5]">
           <button
             onClick={() => {
               onClose();
               if (onOpenAccountModal) onOpenAccountModal();
             }}
-            className="w-full flex items-center gap-2.5 px-3 py-2 bg-white rounded-lg border border-neutral-300 text-left hover:border-black transition-colors"
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 bg-white rounded-lg border border-[#E5E5E5] text-left hover:border-[#2F941B] transition-colors cursor-pointer"
           >
-            <User className="w-4 h-4 text-neutral-700" />
+            <User className="w-4 h-4 text-[#2F941B]" />
             <div>
-              <span className="text-xs font-bold text-black block leading-none">
+              <span className="text-xs font-bold text-[#222222] block leading-none">
                 My Account
               </span>
-              <span className="text-[10px] text-neutral-500 block leading-tight mt-0.5">
+              <span className="text-[11px] text-[#777777] block leading-tight mt-0.5">
                 Sign In / Register
               </span>
             </div>
@@ -76,20 +74,20 @@ export default function MobileMenu({ isOpen, onClose, onOpenAccountModal }) {
         </div>
 
         <div className="flex-1 py-3">
-          <div className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-            Navigation &amp; Categories
+          <div className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#777777]">
+            Categories
           </div>
           <nav className="space-y-0.5 px-2">
             {/* All Products */}
             <Link
               to="/products"
               onClick={onClose}
-              className={`flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                !currentCategory ? 'bg-black text-[#ffdf9c] font-bold' : 'text-neutral-800 hover:bg-neutral-100'
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                !currentCategory ? 'bg-[#EAF6E9] text-[#2F941B] font-bold' : 'text-[#222222] hover:bg-[#F7F7F7]'
               }`}
             >
               <span>All Products</span>
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4 flex-shrink-0" />
             </Link>
 
             {/* Dynamic Categories */}
@@ -102,25 +100,36 @@ export default function MobileMenu({ isOpen, onClose, onOpenAccountModal }) {
                   key={cat._id || cat.slug}
                   to={`/products?category=${catSlug}`}
                   onClick={onClose}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                    isActive ? 'bg-black text-[#ffdf9c] font-bold' : 'text-neutral-800 hover:bg-neutral-100'
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    isActive ? 'bg-[#EAF6E9] text-[#2F941B] font-bold' : 'text-[#222222] hover:bg-[#F7F7F7]'
                   }`}
                 >
-                  <span>{cat.name}</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <span className="truncate pr-2">{cat.name}</span>
+                  <ChevronRight className="w-4 h-4 flex-shrink-0" />
                 </Link>
               );
             })}
 
-            {/* Contact Us */}
-            <Link
-              to="/contact"
-              onClick={onClose}
-              className="flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium text-neutral-800 hover:bg-neutral-100 transition-colors"
-            >
-              <span>Contact Us</span>
-              <ChevronRight className="w-4 h-4" />
-            </Link>
+            <div className="pt-3 pb-1 px-2 text-[11px] font-bold uppercase tracking-wider text-[#777777]">
+              Quick Links
+            </div>
+            {[
+              { label: 'Track Order', to: '/track-order' },
+              { label: 'Price Lists', to: '/pages/price-lists' },
+              { label: 'About Us', to: '/about' },
+              { label: 'FAQs', to: '/faq' },
+              { label: 'Contact Us', to: '/contact' }
+            ].map(item => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={onClose}
+                className="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-[#222222] hover:bg-[#F7F7F7] transition-colors"
+              >
+                <span>{item.label}</span>
+                <ChevronRight className="w-4 h-4 flex-shrink-0" />
+              </Link>
+            ))}
           </nav>
         </div>
 
