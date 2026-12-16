@@ -53,6 +53,21 @@
   animation: skeleton-shimmer 1.4s infinite linear;
 }
 
+@keyframes search-placeholder-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-search-placeholder {
+  animation: search-placeholder-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
