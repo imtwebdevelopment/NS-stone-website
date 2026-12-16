@@ -33,6 +33,7 @@ export default function Products() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(24);
 
   // Filter states initialized from URL params (search params or /categories/:slug route)
   const categoryParam = searchParams.get('category') || routeParams.slug || 'All Categories';
@@ -108,6 +109,7 @@ export default function Products() {
     const loadProducts = async () => {
       setLoading(true);
       setLoadError('');
+      setVisibleCount(24);
       try {
         const params = { limit: 500, fields: 'card' };
         const isAllSelected = !categoryParam || categoryParam === 'All Categories' || categoryParam === 'All Products' || categoryParam === 'All';
@@ -376,14 +378,27 @@ export default function Products() {
                 </button>
               </div>
             ) : (
-              <div
-                key={`${categoryParam}-${brandParam}-${sortParam}`}
-                className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 lg:gap-5"
-              >
-                {products.map(product => (
-                  <ProductCard key={product.id || product._id || product.sku} product={product} />
-                ))}
-              </div>
+              <>
+                <div
+                  key={`${categoryParam}-${brandParam}-${sortParam}`}
+                  className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 lg:gap-5"
+                >
+                  {products.slice(0, visibleCount).map(product => (
+                    <ProductCard key={product.id || product._id || product.sku} product={product} />
+                  ))}
+                </div>
+                {products.length > visibleCount && (
+                  <div className="mt-8 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount(prev => prev + 24)}
+                      className="px-6 py-2.5 rounded-lg bg-white hover:bg-[#F9FAFB] border border-[#D1D5DB] text-sm font-semibold text-[#111827] cursor-pointer transition-colors"
+                    >
+                      Show More Products ({products.length - visibleCount} remaining)
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </main>
         </div>

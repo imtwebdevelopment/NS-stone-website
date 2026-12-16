@@ -60,23 +60,31 @@ export default function ProductDetail() {
     setLoading(true);
     setLoadError('');
     fetchProductById(id)
-      .then(async found => {
+      .then(found => {
         if (!active) return;
         setProduct(found);
         setSelectedImage(found.primaryImage || found.image || (Array.isArray(found.productImages) ? found.productImages[0] : ''));
+        setLoading(false);
         window.scrollTo(0, 0);
-        const related = await fetchProducts({ category: found.category, limit: 5 });
-        if (active) {
-          setRelatedProducts((related.products || [])
-            .filter(item => String(item._id || item.id || item.slug) !== String(found._id || found.id || found.slug))
-            .slice(0, 4));
+
+        // Load related products in the background without blocking the main product view
+        if (found.category) {
+          fetchProducts({ category: found.category, limit: 5, fields: 'card' })
+            .then(related => {
+              if (active) {
+                setRelatedProducts((related.products || [])
+                  .filter(item => String(item._id || item.id || item.slug) !== String(found._id || found.id || found.slug))
+                  .slice(0, 4));
+              }
+            })
+            .catch(() => {});
         }
       })
       .catch(error => {
-        if (active) setLoadError(error.message || 'Unable to load this product');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoadError(error.message || 'Unable to load this product');
+          setLoading(false);
+        }
       });
     return () => { active = false; };
   }, [id]);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/layout/Header';
 import Navbar from './components/layout/Navbar';
@@ -10,30 +10,30 @@ import CheckoutModal from './components/checkout/CheckoutModal';
 import AccountModal from './components/account/AccountModal';
 import ScrollToTop from './components/common/ScrollToTop';
 
-// Pages
+// Core Pages (eager)
 import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
-import Cart from './pages/Cart';
-import Checkout from './pages/Checkout';
-import OrderSuccess from './pages/OrderSuccess';
-import TrackOrder from './pages/TrackOrder';
-import AuthPage from './pages/AuthPage';
-import Account from './pages/Account';
-import WishlistPage from './pages/WishlistPage';
-import Contact from './pages/Contact';
-import About from './pages/About';
-import FAQ from './pages/FAQ';
-import PriceLists from './pages/PriceLists';
-import PriceListDetail from './pages/PriceListDetail';
-import ShopByCategory from './pages/ShopByCategory';
-import AdminDashboard from './pages/AdminDashboard';
-import {
-  ShippingPolicy,
-  ReturnPolicy,
-  PrivacyPolicy,
-  TermsConditions
-} from './pages/PolicyPages';
+
+// Secondary Pages (code-split for faster initial load)
+const Cart = lazy(() => import('./pages/Cart'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const OrderSuccess = lazy(() => import('./pages/OrderSuccess'));
+const TrackOrder = lazy(() => import('./pages/TrackOrder'));
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const Account = lazy(() => import('./pages/Account'));
+const WishlistPage = lazy(() => import('./pages/WishlistPage'));
+const Contact = lazy(() => import('./pages/Contact'));
+const About = lazy(() => import('./pages/About'));
+const FAQ = lazy(() => import('./pages/FAQ'));
+const PriceLists = lazy(() => import('./pages/PriceLists'));
+const PriceListDetail = lazy(() => import('./pages/PriceListDetail'));
+const ShopByCategory = lazy(() => import('./pages/ShopByCategory'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const ShippingPolicy = lazy(() => import('./pages/PolicyPages').then(m => ({ default: m.ShippingPolicy })));
+const ReturnPolicy = lazy(() => import('./pages/PolicyPages').then(m => ({ default: m.ReturnPolicy })));
+const PrivacyPolicy = lazy(() => import('./pages/PolicyPages').then(m => ({ default: m.PrivacyPolicy })));
+const TermsConditions = lazy(() => import('./pages/PolicyPages').then(m => ({ default: m.TermsConditions })));
 
 // Context Providers
 import { CartProvider } from './context/CartContext';
@@ -77,7 +77,8 @@ export default function App() {
               <Navbar />
 
               <main className="flex-grow">
-                <Routes>
+                <Suspense fallback={<div className="site-container py-16 text-center text-sm text-[#6B7280]">Loading...</div>}>
+                  <Routes>
                   {/* Customer Core Routes */}
                   <Route path="/" element={<Home />} />
                   <Route path="/products" element={<Products />} />
@@ -133,7 +134,8 @@ export default function App() {
 
                   {/* 404 Fallback */}
                   <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
+                  </Routes>
+                </Suspense>
               </main>
 
               <Footer />

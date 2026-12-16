@@ -56,22 +56,22 @@ export const submitEnquiryApi = enquiryData =>
   api.post('/enquiries', enquiryData).then(responseData);
 
 export const fetchProducts = (params = {}) =>
-  cachedGet(stableKey('products', params), () => api.get('/products', { params }).then(responseData), 30000);
+  cachedGet(stableKey('products', params), () => api.get('/products', { params }).then(responseData), 120000);
 
 export const fetchCategoryFilters = (category = '') =>
-  cachedGet(`filters:${category || 'all'}`, () => api.get('/products/filters', { params: category ? { category } : {} }).then(responseData), 60000);
+  cachedGet(`filters:${category || 'all'}`, () => api.get('/products/filters', { params: category ? { category } : {} }).then(responseData), 300000);
 
 export const fetchProductsByCategory = (category, params = {}) =>
-  cachedGet(stableKey(`catProducts:${category}`, params), () => api.get(`/products/category/${encodeURIComponent(category)}`, { params }).then(responseData), 30000);
+  cachedGet(stableKey(`catProducts:${category}`, params), () => api.get(`/products/category/${encodeURIComponent(category)}`, { params }).then(responseData), 120000);
 
 export const fetchFeaturedProducts = () =>
-  cachedGet('featuredProducts', () => api.get('/products/featured').then(responseData), 30000);
+  cachedGet('featuredProducts', () => api.get('/products/featured').then(responseData), 120000);
 
 export const fetchProductById = id =>
-  api.get(`/products/${encodeURIComponent(id)}`).then(responseData);
+  cachedGet(`product:${id}`, () => api.get(`/products/${encodeURIComponent(id)}`).then(responseData), 120000);
 
 export const fetchCategories = () =>
-  cachedGet('categories', () => api.get('/categories').then(responseData), 60000);
+  cachedGet('categories', () => api.get('/categories').then(responseData), 300000);
 
 export const fetchPriceLists = () =>
   api.get('/price-lists').then(responseData);
@@ -80,7 +80,7 @@ export const fetchPriceListBySlug = slug =>
   api.get(`/price-lists/${encodeURIComponent(slug)}`).then(responseData);
 
 export const fetchBrands = (params = {}) =>
-  cachedGet(stableKey('brands', params), () => api.get('/brands', { params }).then(responseData), 60000);
+  cachedGet(stableKey('brands', params), () => api.get('/brands', { params }).then(responseData), 300000);
 
 export const createOrder = orderData =>
   api.post('/orders', orderData).then(responseData);
