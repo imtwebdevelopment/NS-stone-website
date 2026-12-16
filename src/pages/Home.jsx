@@ -24,69 +24,51 @@ export default function Home() {
   const [categories, setCategories] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
   const [featuredProducts, setFeaturedProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [bestSellersLoading, setBestSellersLoading] = useState(false);
+  const [catsLoading, setCatsLoading] = useState(true);
+  const [prodsLoading, setProdsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
-  const loadData = async () => {
+  const loadData = () => {
     setLoadError('');
-    try {
-      const [catsRes, prodsRes, featuredRes] = await Promise.allSettled([
-        fetchCategories(),
-        fetchProducts({ limit: 50, fields: 'card' }),
-        fetchFeaturedProducts()
-      ]);
+    setCatsLoading(true);
+    setProdsLoading(true);
 
-      const errors = [];
-
-      if (catsRes.status === 'fulfilled') {
-        const cats = catsRes.value;
+    // Load categories independently so they render immediately without waiting for product payloads
+    fetchCategories()
+      .then(cats => {
         setCategories(Array.isArray(cats) ? cats : (cats?.categories || []));
-      } else {
-        errors.push(catsRes.reason?.message || 'Failed to load categories');
-      }
+      })
+      .catch(err => {
+        setLoadError(prev => prev || err?.message || 'Failed to load categories');
+      })
+      .finally(() => {
+        setCatsLoading(false);
+      });
 
-      if (prodsRes.status === 'fulfilled') {
-        const prodsData = prodsRes.value;
+    fetchProducts({ limit: 24, fields: 'card' })
+      .then(prodsData => {
         const productList = Array.isArray(prodsData)
           ? prodsData
           : (prodsData?.products || []);
         setAllProducts(productList);
-      } else {
-        errors.push(prodsRes.reason?.message || 'Failed to load products');
-      }
+      })
+      .catch(err => {
+        setLoadError(prev => prev || err?.message || 'Failed to load products');
+      })
+      .finally(() => {
+        setProdsLoading(false);
+      });
 
-      if (featuredRes.status === 'fulfilled') {
-        const featured = featuredRes.value;
+    fetchFeaturedProducts()
+      .then(featured => {
         const rawFeaturedList = Array.isArray(featured)
           ? featured
           : (featured?.products || []);
-        const bestSellerList = rawFeaturedList.filter(p => p.isBestSeller === true);
-        if (bestSellerList.length > 0) {
-          setFeaturedProducts(bestSellerList);
-          setBestSellersLoading(true);
-          setTimeout(() => {
-            setBestSellersLoading(false);
-          }, 300);
-        } else {
-          setFeaturedProducts([]);
-          setBestSellersLoading(false);
-        }
-      } else {
+        setFeaturedProducts(rawFeaturedList.filter(p => p.isBestSeller === true));
+      })
+      .catch(() => {
         setFeaturedProducts([]);
-        setBestSellersLoading(false);
-      }
-
-      if (errors.length > 0 && catsRes.status === 'rejected' && prodsRes.status === 'rejected') {
-        setLoadError(errors[0]);
-      }
-    } catch (err) {
-      setLoadError(err.message || 'Store data is currently unavailable.');
-      console.error('Error loading home data:', err);
-      setBestSellersLoading(false);
-    } finally {
-      setLoading(false);
-    }
+      });
   };
 
   useEffect(() => {
@@ -132,7 +114,7 @@ export default function Home() {
         <div className="site-container">
           {/* Category Grid: 2-col mobile, 3-col tablet, 4-col desktop */}
           <div className="w-full">
-            {loading ? (
+            {catsLoading ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-start">
                 {[0, 1, 2, 3, 4, 5].map(idx => (
                   <CategorySkeletonCard key={idx} keyIndex={idx} />
@@ -185,7 +167,7 @@ export default function Home() {
             </ScrollReveal>
 
             {/* Product Cards Grid: Show skeletons only for confirmed products while data/images finalize, otherwise render actual cards */}
-            {bestSellersLoading ? (
+            {prodsLoading ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
                 {featuredProducts.slice(0, 10).map((_, idx) => (
                   <ProductCardSkeleton key={idx} />
@@ -220,7 +202,7 @@ export default function Home() {
       {/* =========================================================================
           SECTION 5: EXPLORE ALL PRODUCTS (ON HOMEPAGE)
           ========================================================================= */}
-      <ExploreAllProducts products={allProducts} categories={categories} loading={loading} />
+      <ExploreAllProducts products={allProducts} categories={categories} loading={prodsLoading} />
 
       {/* =========================================================================
           SECTION 6: NEW PROMOTIONAL BANNER (BEFORE CUSTOMER REVIEWS)
@@ -230,10 +212,10 @@ export default function Home() {
       {/* =========================================================================
           SECTION 6B: FEATURED 4 CATEGORIES SHOWCASE (BELOW BANNER)
           ========================================================================= */}
-      {(loading || categories.length > 0) && (
+      {(catsLoading || categories.length > 0) && (
         <section className="pt-2 pb-10 sm:pb-14 bg-white">
           <div className="site-container">
-            {loading ? (
+            {catsLoading ? (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-start">
                 {[0, 1, 2, 3].map(idx => (
                   <CategorySkeletonCard key={idx} keyIndex={idx} />

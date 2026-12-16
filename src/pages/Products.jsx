@@ -33,7 +33,9 @@ export default function Products() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(24);
+  const [page, setPage] = useState(1);
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   // Filter states initialized from URL params (search params or /categories/:slug route)
   const categoryParam = searchParams.get('category') || routeParams.slug || 'All Categories';
@@ -109,9 +111,9 @@ export default function Products() {
     const loadProducts = async () => {
       setLoading(true);
       setLoadError('');
-      setVisibleCount(24);
+      setPage(1);
       try {
-        const params = { limit: 500, fields: 'card' };
+        const params = { page: 1, limit: 24, fields: 'card' };
         const isAllSelected = !categoryParam || categoryParam === 'All Categories' || categoryParam === 'All Products' || categoryParam === 'All';
         
         const selectedCategory = !isAllSelected
@@ -131,6 +133,7 @@ export default function Products() {
           : await fetchProducts(params);
         if (!isCancelled) {
           setProducts(data.products || []);
+          setTotalProducts(data.total || (data.products || []).length);
         }
       } catch (err) {
         if (!isCancelled) {
@@ -149,6 +152,36 @@ export default function Products() {
       isCancelled = true;
     };
   }, [categoryParam, activeCategoryObj?.slug, brandParam, searchParam, sortParam, inStockParam, selectedVariantFilters]);
+
+  const handleLoadMore = async () => {
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const params = { page: nextPage, limit: 24, fields: 'card' };
+      const isAllSelected = !categoryParam || categoryParam === 'All Categories' || categoryParam === 'All Products' || categoryParam === 'All';
+      const selectedCategory = !isAllSelected
+        ? activeCategoryObj?.slug || categoryParam
+        : null;
+      if (brandParam && brandParam !== 'All Brands') params.brand = brandParam;
+      if (searchParam) params.search = searchParam;
+      if (sortParam) params.sort = sortParam;
+      if (inStockParam) params.inStock = 'true';
+      const activeVariantEntries = Object.entries(selectedVariantFilters).filter(([, vals]) => Array.isArray(vals) && vals.length > 0);
+      if (activeVariantEntries.length > 0) {
+        params.variantFilters = JSON.stringify(Object.fromEntries(activeVariantEntries));
+      }
+      const data = selectedCategory
+        ? await fetchProductsByCategory(selectedCategory, params)
+        : await fetchProducts(params);
+      const nextItems = data.products || [];
+      setProducts(prev => [...prev, ...nextItems]);
+      setPage(nextPage);
+    } catch (err) {
+      setLoadError(err.message || 'Failed to load more products');
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   // Load dynamic category filters from MongoDB product variants
   useEffect(() => {
@@ -383,18 +416,19 @@ export default function Products() {
                   key={`${categoryParam}-${brandParam}-${sortParam}`}
                   className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 lg:gap-5"
                 >
-                  {products.slice(0, visibleCount).map(product => (
+                  {products.map(product => (
                     <ProductCard key={product.id || product._id || product.sku} product={product} />
                   ))}
                 </div>
-                {products.length > visibleCount && (
+                {products.length < totalProducts && (
                   <div className="mt-8 flex justify-center">
                     <button
                       type="button"
-                      onClick={() => setVisibleCount(prev => prev + 24)}
-                      className="px-6 py-2.5 rounded-lg bg-white hover:bg-[#F9FAFB] border border-[#D1D5DB] text-sm font-semibold text-[#111827] cursor-pointer transition-colors"
+                      disabled={loadingMore}
+                      onClick={handleLoadMore}
+                      className="px-6 py-2.5 rounded-lg bg-white hover:bg-[#F9FAFB] border border-[#D1D5DB] text-sm font-semibold text-[#111827] cursor-pointer transition-colors disabled:opacity-60"
                     >
-                      Show More Products ({products.length - visibleCount} remaining)
+                      {loadingMore ? 'Loading...' : `Show More Products (${totalProducts - products.length} remaining)`}
                     </button>
                   </div>
                 )}

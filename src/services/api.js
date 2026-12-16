@@ -6,9 +6,48 @@ const responseData = response => response.data;
 
 const apiCache = new Map();
 const inFlightRequests = new Map();
+const STORAGE_PREFIX = 'ns_stone_cache_v1:';
+
+const readStorageCache = key => {
+  if (typeof sessionStorage === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(STORAGE_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Date.now() < parsed.expiresAt) {
+      return parsed.data;
+    }
+    sessionStorage.removeItem(STORAGE_PREFIX + key);
+  } catch {
+    return null;
+  }
+  return null;
+};
+
+const writeStorageCache = (key, data, ttlMs) => {
+  if (typeof sessionStorage === 'undefined') return;
+  try {
+    const serialized = JSON.stringify({ data, expiresAt: Date.now() + ttlMs });
+    // Skip storing oversized base64-heavy payloads (> 750 KB) to avoid quota issues
+    if (serialized.length <= 750000) {
+      sessionStorage.setItem(STORAGE_PREFIX + key, serialized);
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+};
 
 export const invalidateCatalogCache = () => {
   apiCache.clear();
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      Object.keys(sessionStorage)
+        .filter(k => k.startsWith(STORAGE_PREFIX))
+        .forEach(k => sessionStorage.removeItem(k));
+    } catch {
+      // Ignore storage errors
+    }
+  }
 };
 
 const cachedGet = (key, fetcher, ttlMs = 30000) => {
@@ -16,12 +55,18 @@ const cachedGet = (key, fetcher, ttlMs = 30000) => {
   if (cached && Date.now() < cached.expiresAt) {
     return Promise.resolve(cached.data);
   }
+  const persisted = readStorageCache(key);
+  if (persisted !== null) {
+    apiCache.set(key, { data: persisted, expiresAt: Date.now() + ttlMs });
+    return Promise.resolve(persisted);
+  }
   if (inFlightRequests.has(key)) {
     return inFlightRequests.get(key);
   }
   const promise = fetcher()
     .then(data => {
       apiCache.set(key, { data, expiresAt: Date.now() + ttlMs });
+      writeStorageCache(key, data, ttlMs);
       inFlightRequests.delete(key);
       return data;
     })
