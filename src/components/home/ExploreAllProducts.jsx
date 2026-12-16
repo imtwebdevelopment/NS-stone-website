@@ -95,18 +95,18 @@ export default function ExploreAllProducts({ products = [], categories = [], loa
   }, [safeProducts, selectedCategory, searchQuery, sortBy, tabCategories]);
 
   return (
-    <section id="all-products-section" className="py-8 sm:py-16 bg-[#f9f9f7]">
+    <section id="all-products-section" className="py-8 sm:py-16 bg-white">
       <div className="site-container">
         
-        {/* Responsive Product Grid: Show 8 skeletons while loading, matching 4 per row on desktop */}
+        {/* Responsive Product Grid: 5 per row on desktop matching reference */}
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-            {[0, 1, 2, 3, 4, 5, 6, 7].map(idx => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(idx => (
               <ProductCardSkeleton key={idx} />
             ))}
           </div>
         ) : filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
             {filteredProducts.map(product => (
               <ProductCard key={product.id || product._id || product.sku} product={product} />
             ))}

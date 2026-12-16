@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Link, useSearchParams, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, LayoutGrid, X, Search, ChevronRight, ChevronDown, ArrowLeft, Package } from 'lucide-react';
+import { Menu, X, Search, ChevronRight, ChevronDown, ArrowLeft, Package } from 'lucide-react';
 import { fetchCategories, fetchProducts, fetchCategoryFilters } from '../../services/api';
 
 export default function Navbar() {
@@ -207,9 +207,9 @@ export default function Navbar() {
   return (
     <>
       {/* Mobile & Tablet Quick Category Strip (< 1024px) */}
-      <div className="lg:hidden bg-[#F7F7F7] border-b border-[#E5E5E5] text-[#222222] text-[12px] font-medium font-body select-none">
+      <div className="lg:hidden bg-white border-b border-[#E5E7EB] text-[#111827] text-[13px] font-semibold font-body select-none">
         <div className="site-container">
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-2">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-2.5">
             <button
               type="button"
               onClick={() => {
@@ -217,9 +217,9 @@ export default function Navbar() {
                 setDrawerSearch('');
                 setDrawerOpen(true);
               }}
-              className="px-3 py-1.5 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#2F941B] text-[#222222] font-semibold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer shadow-2xs"
+              className="px-2.5 py-1.5 text-[#111827] font-semibold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer"
             >
-              <LayoutGrid className="w-3.5 h-3.5 text-[#2F941B]" />
+              <Menu className="w-4 h-4 text-[#222222]" />
               <span>All Categories</span>
             </button>
 
@@ -231,10 +231,10 @@ export default function Navbar() {
                 <Link
                   key={catKey}
                   to={`/products?category=${targetSlug}`}
-                  className={`px-3 py-1.5 rounded-full border whitespace-nowrap flex-shrink-0 transition-colors ${
+                  className={`px-3 py-1.5 rounded-full border whitespace-nowrap flex-shrink-0 ${
                     active
-                      ? 'bg-[#2F941B] text-white border-[#2F941B] font-semibold'
-                      : 'bg-white text-[#222222] border-[#E5E7EB] hover:border-[#2F941B] hover:text-[#2F941B]'
+                      ? 'bg-[#111827] text-white border-[#111827] font-semibold'
+                      : 'bg-white text-[#111827] border-[#E5E7EB]'
                   }`}
                 >
                   {cat.name}
@@ -248,13 +248,13 @@ export default function Navbar() {
       {/* Desktop Category Bar (>= 1024px) */}
       <nav
         ref={navRef}
-        className="hidden lg:block sticky top-14 sm:top-16 lg:top-20 z-30 bg-[#F7F7F7] border-b border-[#E5E5E5] text-[#222222] text-[12px] xl:text-[12.5px] font-medium font-body select-none"
+        className="hidden lg:block sticky top-14 sm:top-16 lg:top-20 z-30 bg-white border-b border-[#E5E7EB] text-[#111827] text-[13px] xl:text-[14px] font-semibold font-body select-none"
       >
         <div className="site-container">
           <div className="flex items-center w-full min-w-0">
             <div
               onScroll={() => { if (openCategoryId) setOpenCategoryId(null); }}
-              className="flex flex-nowrap items-center justify-start gap-1.5 xl:gap-2 overflow-x-auto no-scrollbar py-1 w-full min-w-0"
+              className="flex flex-nowrap items-center justify-start gap-1.5 xl:gap-2 overflow-x-auto no-scrollbar py-2.5 w-full min-w-0"
             >
               {/* All Categories Hamburger Button */}
               <button
@@ -264,9 +264,9 @@ export default function Navbar() {
                   setDrawerSearch('');
                   setDrawerOpen(true);
                 }}
-                className="px-3 py-1.5 xl:px-3.5 xl:py-2 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#2F941B] hover:text-[#2F941B] text-[#222222] font-semibold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer transition-colors shadow-2xs"
+                className="px-2 py-3 xl:px-2.5 xl:py-3.5 text-[#111827] font-semibold flex items-center gap-2 whitespace-nowrap flex-shrink-0 cursor-pointer"
               >
-                <LayoutGrid className="w-4 h-4 text-[#2F941B]" />
+                <Menu className="w-4 h-4 text-[#111827]" />
                 <span>All Categories</span>
               </button>
 
@@ -289,15 +289,14 @@ export default function Navbar() {
                       setDropdownPos({ top: rect.bottom + 4, left: clampedLeft });
                       setOpenCategoryId(prev => (prev === catKey ? null : catKey));
                     }}
-                    className={`px-2 py-2 xl:px-2.5 xl:py-2.5 transition-all border-b-2 flex items-center gap-1 whitespace-nowrap cursor-pointer ${active || isOpen
-                      ? 'border-[#2F941B] text-[#2F941B] font-bold bg-white'
-                      : 'border-transparent text-[#222222] hover:text-[#2F941B] hover:border-[#CCCCCC]'
+                    className={`px-2 py-3 xl:px-2.5 xl:py-3.5 border-b-2 flex items-center gap-1 whitespace-nowrap cursor-pointer focus:outline-none ${active || isOpen
+                      ? 'border-[#111827] text-[#111827] font-bold bg-white'
+                      : 'border-transparent text-[#111827]'
                       }`}
                   >
                     <span>{cat.name}</span>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#2F941B]' : 'text-[#777777]'
-                        }`}
+                      className={`w-3.5 h-3.5 ${isOpen ? 'rotate-180 text-[#111827]' : 'text-[#555555]'}`}
                     />
                   </button>
 
@@ -323,12 +322,12 @@ export default function Navbar() {
                                     key={String(prodId)}
                                     to={`/products/${prodId}`}
                                     onClick={() => setOpenCategoryId(null)}
-                                    className="group min-h-[48px] flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-[#EAF6E9] transition-colors"
+                                    className="group min-h-[48px] flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-[#F3F4F6]"
                                   >
-                                    <span className="text-[13px] font-medium text-[#222222] group-hover:text-[#278A24] leading-snug">
+                                    <span className="text-[13px] font-medium text-[#111827] leading-snug">
                                       {prod.name}
                                     </span>
-                                    <ChevronRight className="w-3.5 h-3.5 text-[#278A24] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                                    <ChevronRight className="w-3.5 h-3.5 text-[#4B5563] opacity-0 group-hover:opacity-100 shrink-0" />
                                   </Link>
                                 );
                               })}
@@ -353,12 +352,12 @@ export default function Navbar() {
                                 key={brandName}
                                 to={`/products?category=${encodeURIComponent(targetSlug)}&brand=${encodeURIComponent(brandName)}`}
                                 onClick={() => setOpenCategoryId(null)}
-                                className="group min-h-[48px] flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-[#EAF6E9] transition-colors"
+                                className="group min-h-[48px] flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-[#F3F4F6]"
                               >
-                                <span className="text-[13px] font-medium text-[#222222] group-hover:text-[#278A24] leading-snug">
+                                <span className="text-[13px] font-medium text-[#111827] leading-snug">
                                   {brandName}
                                 </span>
-                                <ChevronRight className="w-3.5 h-3.5 text-[#278A24] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                                <ChevronRight className="w-3.5 h-3.5 text-[#4B5563] opacity-0 group-hover:opacity-100 shrink-0" />
                               </Link>
                             ))}
                           </div>
@@ -367,14 +366,6 @@ export default function Navbar() {
                             No brands available
                           </div>
                         )}
-                        <Link
-                          to={`/products?category=${targetSlug}`}
-                          onClick={() => setOpenCategoryId(null)}
-                          className="flex items-center justify-between px-3.5 py-2.5 bg-[#F8FAF7] hover:bg-[#EAF6E9] border-t border-[#E5E7EB] text-[12.5px] font-semibold text-[#278A24] transition-colors"
-                        >
-                          <span>View All Products</span>
-                          <ChevronRight className="w-4 h-4" />
-                        </Link>
                       </div>
                     );
                   })()}
@@ -397,48 +388,48 @@ export default function Navbar() {
               role="dialog"
               aria-modal="true"
               aria-label="All Categories"
-              className="relative z-10 w-[92vw] sm:w-[480px] max-w-full h-[100dvh] bg-white shadow-2xl flex flex-col overflow-hidden"
+              className="relative z-10 w-[92vw] sm:w-[440px] max-w-full h-[100dvh] bg-white shadow-2xl flex flex-col overflow-hidden"
             >
-              <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] shrink-0">
+              <div className="flex items-center justify-between px-5 pt-5 pb-3 bg-white shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
                   {selectedDrawerCategory && (
                     <button
                       type="button"
                       onClick={() => setSelectedDrawerCategory(null)}
-                      className="p-1.5 -ml-1.5 rounded-lg text-[#555555] hover:text-[#278A24] hover:bg-[#EAF6E9] cursor-pointer transition-colors"
+                      className="p-1.5 -ml-1.5 rounded-lg text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6] cursor-pointer transition-colors"
                       aria-label="Back to All Categories"
                     >
                       <ArrowLeft className="w-5 h-5" />
                     </button>
                   )}
-                  <h2 className="text-[17px] font-bold text-[#222222] truncate">
+                  <h2 className="text-[20px] font-bold text-[#111827] tracking-tight truncate">
                     {selectedDrawerCategory ? selectedDrawerCategory.name : 'All Categories'}
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="p-1.5 rounded-lg text-[#555555] hover:text-[#222222] hover:bg-[#F3F4F6] cursor-pointer transition-colors"
+                  className="p-1.5 rounded-lg text-[#111827] hover:bg-[#F3F4F6] cursor-pointer transition-colors"
                   aria-label="Close categories menu"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5 stroke-[1.8]" />
                 </button>
               </div>
 
-              <div className="px-5 py-3 border-b border-[#E5E7EB] bg-[#FAFAFA] shrink-0">
+              <div className="px-5 pt-1 pb-4 bg-white shrink-0">
                 <div className="relative">
-                  <Search className="w-4 h-4 text-[#777777] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-[18px] h-[18px] text-[#111827] stroke-[1.8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={drawerSearch}
                     onChange={e => setDrawerSearch(e.target.value)}
                     placeholder="Search for products or categories"
-                    className="w-full h-[40px] pl-9 pr-3 bg-white border border-[#E5E7EB] rounded-lg text-[13.5px] text-[#222222] placeholder-[#9CA3AF] focus:outline-none focus:border-[#278A24]"
+                    className="w-full h-[46px] pl-10 pr-4 bg-white border border-[#E5E7EB] rounded-xl text-[14px] text-[#111827] placeholder-[#6B7280] focus:outline-none focus:border-[#9CA3AF]"
                   />
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto divide-y divide-[#E5E7EB]">
+              <div className="flex-1 overflow-y-auto divide-y divide-[#F1F5F9]">
                 {!selectedDrawerCategory ? (
                   (() => {
                     const q = drawerSearch.trim().toLowerCase();
@@ -451,7 +442,7 @@ export default function Navbar() {
                     });
                     if (filtered.length === 0) {
                       return (
-                        <div className="px-5 py-12 text-center text-[13.5px] text-[#777777]">
+                        <div className="px-5 py-12 text-center text-[14px] text-[#6B7280]">
                           No categories found matching "{drawerSearch}".
                         </div>
                       );
@@ -474,20 +465,23 @@ export default function Navbar() {
                               navigate(`/products?category=${targetSlug}`);
                             }
                           }}
-                          className={`w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors cursor-pointer ${active ? 'bg-[#EAF6E9] text-[#278A24]' : 'bg-white hover:bg-[#F3F8F2] text-[#222222]'
-                            }`}
+                          className={`w-full flex items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors cursor-pointer ${
+                            active ? 'bg-[#F8FAFC]' : 'bg-white hover:bg-[#F9FAFB]'
+                          } text-[#111827]`}
                         >
-                          <div className="flex items-center gap-3.5 min-w-0">
-                            <div className="w-11 h-11 rounded-lg bg-[#F7F8F7] border border-[#E5E7EB] flex items-center justify-center overflow-hidden shrink-0">
+                          <div className="flex items-center gap-4 min-w-0">
+                            <div className="w-14 h-14 rounded-xl bg-[#EAF3FA] border border-[#BFDBFE] p-1.5 flex items-center justify-center overflow-hidden shrink-0">
                               {cat.image ? (
-                                <img src={cat.image} alt={cat.name} className="w-full h-full object-cover" />
+                                <img src={cat.image} alt={cat.name} className="w-full h-full object-contain" />
                               ) : (
-                                <Package className="w-5 h-5 text-[#278A24]" />
+                                <Package className="w-6 h-6 text-[#60A5FA]" />
                               )}
                             </div>
-                            <span className="text-[14px] font-semibold truncate">{cat.name}</span>
+                            <span className="text-[15px] font-medium text-[#111827] leading-snug">
+                              {cat.name}
+                            </span>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-[#777777] shrink-0" />
+                          <ChevronRight className="w-[18px] h-[18px] text-[#4B5563] shrink-0" />
                         </button>
                       );
                     });
@@ -508,13 +502,13 @@ export default function Navbar() {
                             setDrawerOpen(false);
                             navigate(`/products?category=${targetSlug}`);
                           }}
-                          className="w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left bg-[#EAF6E9]/60 hover:bg-[#EAF6E9] text-[#176B20] font-semibold text-[13.5px] cursor-pointer transition-colors"
+                          className="w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#111827] font-semibold text-[14px] cursor-pointer transition-colors"
                         >
                           <span>View all in {selectedDrawerCategory.name}</span>
-                          <ChevronRight className="w-4 h-4 shrink-0" />
+                          <ChevronRight className="w-[18px] h-[18px] text-[#4B5563] shrink-0" />
                         </button>
                         {subs.length === 0 ? (
-                          <div className="px-5 py-10 text-center text-[13.5px] text-[#777777]">
+                          <div className="px-5 py-10 text-center text-[14px] text-[#6B7280]">
                             No subcategories found.
                           </div>
                         ) : (
@@ -529,19 +523,21 @@ export default function Navbar() {
                                   setDrawerOpen(false);
                                   navigate(`/products?category=${targetSlug}&subcategory=${encodeURIComponent(subName)}`);
                                 }}
-                                className="w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left bg-white hover:bg-[#F3F8F2] text-[#222222] transition-colors cursor-pointer"
+                                className="w-full flex items-center justify-between gap-4 px-5 py-3.5 text-left bg-white hover:bg-[#F9FAFB] text-[#111827] transition-colors cursor-pointer"
                               >
-                                <div className="flex items-center gap-3.5 min-w-0">
-                                  <div className="w-10 h-10 rounded-lg bg-[#F7F8F7] border border-[#E5E7EB] flex items-center justify-center overflow-hidden shrink-0">
+                                <div className="flex items-center gap-4 min-w-0">
+                                  <div className="w-12 h-12 rounded-xl bg-[#EAF3FA] border border-[#BFDBFE] p-1.5 flex items-center justify-center overflow-hidden shrink-0">
                                     {subImage ? (
-                                      <img src={subImage} alt={subName} className="w-full h-full object-cover" />
+                                      <img src={subImage} alt={subName} className="w-full h-full object-contain" />
                                     ) : (
-                                      <Package className="w-4 h-4 text-[#278A24]" />
+                                      <Package className="w-5 h-5 text-[#60A5FA]" />
                                     )}
                                   </div>
-                                  <span className="text-[14px] font-medium truncate">{subName}</span>
+                                  <span className="text-[15px] font-medium text-[#111827] leading-snug">
+                                    {subName}
+                                  </span>
                                 </div>
-                                <ChevronRight className="w-4 h-4 text-[#777777] shrink-0" />
+                                <ChevronRight className="w-[18px] h-[18px] text-[#4B5563] shrink-0" />
                               </button>
                             );
                           })

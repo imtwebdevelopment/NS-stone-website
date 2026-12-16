@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Search,
@@ -36,9 +37,16 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
     'Other Items'
   ]);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [voiceModalOpen, setVoiceModalOpen] = useState(false);
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [voiceTranscript, setVoiceTranscript] = useState('');
+  const [voiceError, setVoiceError] = useState('');
   const [isScrolled, setIsScrolled] = useState(false);
   const navigate = useNavigate();
   const headerRef = useRef(null);
+  const desktopInputRef = useRef(null);
+  const mobileInputRef = useRef(null);
+  const recognitionRef = useRef(null);
   const { cartCount, setIsCartOpen } = useCart();
   const { wishlistCount } = useWishlist();
   const { user, isAuthenticated } = useAuth();
@@ -157,27 +165,120 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
     }
   };
 
-  const handleVoiceSearch = () => {
+  const stopRecognition = () => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.onresult = null;
+        recognitionRef.current.onerror = null;
+        recognitionRef.current.onend = null;
+        recognitionRef.current.stop();
+      } catch {
+        // Ignore stop errors if recognition has already ended
+      }
+      recognitionRef.current = null;
+    }
+    setVoiceListening(false);
+  };
+
+  const closeVoiceModal = ({ focusInput = false } = {}) => {
+    stopRecognition();
+    setVoiceModalOpen(false);
+    setVoiceTranscript('');
+    setVoiceError('');
+    if (focusInput) {
+      setTimeout(() => {
+        if (window.innerWidth >= 768) {
+          desktopInputRef.current?.focus();
+        } else {
+          mobileInputRef.current?.focus();
+        }
+      }, 60);
+    }
+  };
+
+  const startVoiceRecognition = () => {
+    stopRecognition();
+    setVoiceError('');
+    setVoiceTranscript('');
+
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      // Fallback: submit current search or navigate to products
-      if (searchTerm.trim()) {
-        navigate(`/products?search=${encodeURIComponent(searchTerm.trim())}`);
-      }
+      setVoiceError('Voice search is not supported in this browser. Try Chrome or Edge.');
       return;
     }
-    const recognition = new SpeechRecognition();
-    recognition.lang = 'en-IN';
-    recognition.interimResults = false;
-    recognition.onresult = event => {
-      const transcript = event.results?.[0]?.[0]?.transcript || '';
-      if (transcript.trim()) {
-        setSearchTerm(transcript.trim());
-        setShowSuggestions(true);
-      }
-    };
-    recognition.start();
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+      recognitionRef.current = recognition;
+
+      setVoiceListening(true);
+
+      recognition.onresult = event => {
+        let interimText = '';
+        let finalText = '';
+        for (let i = 0; i < event.results.length; i += 1) {
+          const result = event.results[i];
+          const text = result[0]?.transcript || '';
+          if (result.isFinal) {
+            finalText += text;
+          } else {
+            interimText += text;
+          }
+        }
+
+        const spoken = (finalText || interimText).trim();
+        if (spoken) {
+          setVoiceTranscript(spoken);
+        }
+
+        if (finalText.trim()) {
+          const query = finalText.trim();
+          stopRecognition();
+          setVoiceModalOpen(false);
+          setVoiceTranscript('');
+          setSearchTerm(query);
+          setShowSuggestions(false);
+          navigate(`/products?search=${encodeURIComponent(query)}`);
+        }
+      };
+
+      recognition.onerror = event => {
+        const code = event?.error || '';
+        setVoiceListening(false);
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          setVoiceError('Microphone access denied. Please allow mic permission in your browser.');
+        } else if (code === 'no-speech') {
+          setVoiceError('No speech detected. Tap the mic and try again.');
+        } else if (code === 'audio-capture') {
+          setVoiceError('No microphone detected on this device.');
+        } else {
+          setVoiceError('Could not capture voice. Tap the mic to retry.');
+        }
+      };
+
+      recognition.onend = () => {
+        setVoiceListening(false);
+      };
+
+      recognition.start();
+    } catch {
+      setVoiceListening(false);
+      setVoiceError('Unable to start microphone. Please check browser permissions.');
+    }
   };
+
+  const handleVoiceSearch = () => {
+    setVoiceModalOpen(true);
+    startVoiceRecognition();
+  };
+
+  useEffect(() => {
+    return () => stopRecognition();
+  }, []);
 
   const renderSuggestionsDropdown = () => {
     if (!showSuggestions || searchTerm.trim().length < 2) return null;
@@ -357,6 +458,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
                   </div>
                 )}
                 <input
+                  ref={desktopInputRef}
                   type="text"
                   value={searchTerm}
                   onFocus={() => setShowSuggestions(true)}
@@ -386,7 +488,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
                 aria-label="Voice search"
                 className="px-4 text-[#167333] hover:text-[#125C29] flex items-center justify-center cursor-pointer flex-shrink-0"
               >
-                <Mic className="w-5 h-5 stroke-[1.8]" />
+                <Mic className="w-6 h-6 stroke-[1.9]" />
               </button>
             </div>
             {renderSuggestionsDropdown()}
@@ -411,7 +513,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
                   <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-[#167333] ring-2 ring-white" />
                 )}
               </div>
-              <span className="hidden sm:block text-[12px] font-normal text-[#555555] mt-1 leading-none max-w-[72px] truncate">
+              <span className="hidden sm:block text-[12px] font-bold text-[#333333] mt-1 leading-none max-w-[72px] truncate">
                 {isAuthenticated && user
                   ? (user.name || user.fullName || user.email?.split('@')[0])
                   : 'Login'}
@@ -433,7 +535,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
                   </span>
                 )}
               </div>
-              <span className="hidden sm:block text-[12px] font-normal text-[#555555] mt-1 leading-none">
+              <span className="hidden sm:block text-[12px] font-bold text-[#333333] mt-1 leading-none">
                 Wishlist
               </span>
             </Link>
@@ -457,7 +559,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
                   </span>
                 )}
               </div>
-              <span className="hidden sm:block text-[12px] font-normal text-[#555555] mt-1 leading-none">
+              <span className="hidden sm:block text-[12px] font-bold text-[#333333] mt-1 leading-none">
                 Cart
               </span>
             </button>
@@ -490,6 +592,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
                 </div>
               )}
               <input
+                ref={mobileInputRef}
                 type="text"
                 value={searchTerm}
                 onFocus={() => setShowSuggestions(true)}
@@ -519,12 +622,96 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
               aria-label="Voice search"
               className="px-3 text-[#167333] flex items-center justify-center cursor-pointer flex-shrink-0"
             >
-              <Mic className="w-4 h-4 stroke-[1.8]" />
+              <Mic className="w-5 h-5 stroke-[1.9]" />
             </button>
           </form>
           {renderSuggestionsDropdown()}
         </div>
       </div>
+
+      {/* Voice Search Modal */}
+      {voiceModalOpen && createPortal(
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Voice Search"
+        >
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+            onClick={() => closeVoiceModal()}
+          />
+          <div className="relative z-10 w-full max-w-[540px] bg-white rounded-2xl shadow-2xl border border-[#E5E7EB] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 pt-5 pb-3">
+              <h2 className="text-[18px] sm:text-[19px] font-semibold text-[#111827]">
+                What are you looking for?
+              </h2>
+              <button
+                type="button"
+                onClick={() => closeVoiceModal()}
+                className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] cursor-pointer transition-colors"
+                aria-label="Close voice search"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="px-6 pt-4 pb-8 flex flex-col items-center text-center">
+              <p className="text-[22px] sm:text-[24px] font-bold text-[#111827]">
+                {voiceTranscript ? `"${voiceTranscript}"` : 'Try Saying'}
+              </p>
+              <p className="text-[14px] text-[#4B5563] mt-2">
+                {voiceError
+                  ? voiceError
+                  : '“Akemi Platinum” or “Tile Adhesives”'}
+              </p>
+
+              {/* Animated Green Mic Button */}
+              <div className="relative my-8 flex items-center justify-center">
+                {voiceListening && (
+                  <span className="absolute w-24 h-24 rounded-full bg-[#00A859]/20 animate-ping" />
+                )}
+                <button
+                  type="button"
+                  onClick={() => (voiceListening ? stopRecognition() : startVoiceRecognition())}
+                  aria-label={voiceListening ? 'Stop listening' : 'Tap to speak'}
+                  className={`relative w-20 h-20 rounded-full flex items-center justify-center text-white shadow-md transition-all cursor-pointer active:scale-95 ring-8 ${
+                    voiceListening
+                      ? 'bg-[#00A859] hover:bg-[#00914C] ring-[#E6F7EE]'
+                      : 'bg-[#167333] hover:bg-[#125C29] ring-[#F3F4F6]'
+                  }`}
+                >
+                  <Mic className="w-8 h-8 stroke-[2]" />
+                </button>
+              </div>
+
+              <p className="text-[13px] text-[#6B7280]">
+                Supports ಕನ್ನಡ, हिंदी, English
+              </p>
+
+              <div className="mt-4 flex items-center justify-center gap-3 text-[13.5px]">
+                <span className={`font-medium ${voiceError ? 'text-[#D9304F]' : 'text-[#6B7280]'}`}>
+                  {voiceListening
+                    ? 'Your mic is on'
+                    : voiceError
+                      ? 'Tap mic to retry'
+                      : 'Mic paused'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => closeVoiceModal({ focusInput: true })}
+                  className="font-semibold text-[#167333] hover:text-[#125C29] cursor-pointer"
+                >
+                  Type instead
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </header>
   );
 }

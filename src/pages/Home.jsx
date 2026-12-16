@@ -98,112 +98,20 @@ export default function Home() {
 
       {/* =========================================================================
           SECTION 1: HERO PROMOTIONAL BANNER SECTION
-          Mobile-first responsive architecture:
-          - Mobile: Stacked content with dedicated product image card or dark gradient container
-          - Tablet/Desktop: Wide cinematic landscape with crisp text overlay
           ========================================================================= */}
       <section className="site-container pt-3 sm:pt-6 pb-4 sm:pb-6">
         <ScrollReveal direction="fade" duration={700}>
-          <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-md sm:shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-neutral-800 bg-[#0d0f12]">
-
-            {/* Desktop / Tablet Background Image */}
-            <div
-              className="hidden md:block absolute inset-0 bg-cover bg-no-repeat bg-right"
-              style={{
-                backgroundImage: `url(${heroImage})`
-              }}
+          <Link
+            to="/products"
+            className="block relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-md sm:shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-[#E5E7EB] bg-white"
+            aria-label="Shop All Products"
+          >
+            <img
+              src={heroImage}
+              alt="NS Stone Chemicals Promotional Banner"
+              className="w-full h-auto block object-cover"
             />
-
-            {/* Mobile Hero Content Layout (< 768px) */}
-            <div
-              className="md:hidden relative w-full min-h-[205px] sm:min-h-[240px] flex items-center overflow-hidden bg-cover bg-[position:85%_center] bg-no-repeat rounded-2xl"
-              style={{
-                backgroundImage: `url(${heroImage})`
-              }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/15 pointer-events-none" />
-              {/* Compact Left Text & CTA Section */}
-              <div className="relative z-10 w-[82%] sm:w-[70%] p-4 sm:p-6 flex flex-col justify-center space-y-2.5">
-                <span className="inline-flex items-center self-start gap-1 bg-[#FFD000] text-[#222222] px-2.5 py-0.5 rounded-full font-body text-[9.5px] font-bold tracking-wider uppercase shadow-xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#2F941B]" />
-                  PREMIUM STONE CARE PRODUCTS
-                </span>
-
-                <h1 className="font-headline font-bold text-[17px] sm:text-[22px] text-[#171717] tracking-tight leading-tight">
-                  Premium Stone Care &amp; Surface Solutions
-                </h1>
-
-                <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                  <a
-                    href="#all-products-section"
-                    className="bg-[#328F1B] hover:bg-[#287515] text-white font-body font-semibold text-[11px] sm:text-xs px-3 py-1.5 rounded-md inline-flex items-center justify-center gap-1 shadow-sm active:scale-98 whitespace-nowrap"
-                  >
-                    <span>Shop All Products</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </a>
-
-                  <a
-                    href="#shop-by-category-section"
-                    className="bg-[#FFD500] hover:bg-[#F2C400] text-[#222222] font-body font-semibold text-[11px] sm:text-xs px-2.5 py-1.5 rounded-md shadow-sm transition-colors whitespace-nowrap"
-                  >
-                    Explore Categories
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* Tablet & Desktop Content Overlay (>= 768px) */}
-            <div className="hidden md:flex relative z-10 w-full p-8 lg:p-14 min-h-[440px] lg:min-h-[500px] items-center">
-              <div className="max-w-lg lg:max-w-[540px] flex flex-col justify-center space-y-4 lg:space-y-5">
-
-                {/* Badge */}
-                <ScrollReveal direction="up" delay={100} duration={600} distance={15}>
-                  <span className="inline-flex items-center gap-1.5 bg-[#FFD000] text-[#222222] px-3.5 py-1 rounded-full font-body text-[11px] font-bold tracking-wider uppercase shadow-xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#2F941B]" />
-                    PREMIUM STONE CARE PRODUCTS
-                  </span>
-                </ScrollReveal>
-
-                {/* Heading */}
-                <ScrollReveal direction="up" delay={200} duration={600} distance={20}>
-                  <h1 className="font-headline font-bold text-3xl lg:text-[42px] text-[#171717] tracking-tight leading-[1.14]">
-                    Premium Stone Care &amp; Surface Solutions
-                  </h1>
-                </ScrollReveal>
-
-                {/* Description */}
-                <ScrollReveal direction="up" delay={300} duration={600} distance={20}>
-                  <p className="font-body text-sm sm:text-base leading-[1.7] max-w-lg">
-                    <span className="inline bg-[#FFD500] text-[#222222] font-medium px-2.5 py-1 rounded-sm box-decoration-clone">
-                      Explore premium marble and granite polishing materials, adhesives, sealers, cleaners and professional tools from trusted brands.
-                    </span>
-                  </p>
-                </ScrollReveal>
-
-                {/* CTA Buttons */}
-                <ScrollReveal direction="up" delay={400} duration={600} distance={20}>
-                  <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1 sm:pt-2">
-                    <a
-                      href="#all-products-section"
-                      className="bg-[#328F1B] hover:bg-[#287515] text-white font-body font-semibold text-sm px-6 py-3 rounded-lg inline-flex items-center gap-2 shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
-                    >
-                      <span>Shop All Products</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </a>
-
-                    <a
-                      href="#shop-by-category-section"
-                      className="bg-[#FFD500] hover:bg-[#F2C400] text-[#222222] font-body font-semibold text-sm px-5 py-3 rounded-lg shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
-                    >
-                      Explore Categories
-                    </a>
-                  </div>
-                </ScrollReveal>
-
-              </div>
-            </div>
-
-          </div>
+          </Link>
         </ScrollReveal>
       </section>
 
@@ -222,10 +130,10 @@ export default function Home() {
           ========================================================================= */}
       <section id="shop-by-category-section" className="pt-6 sm:pt-10 pb-8 sm:pb-12">
         <div className="site-container">
-          {/* Category Grid: 2-col mobile, 3-col tablet & desktop (2 rows) */}
-          <div className="max-w-[900px] mx-auto">
+          {/* Category Grid: 2-col mobile, 3-col tablet, 4-col desktop */}
+          <div className="w-full">
             {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 items-start">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-start">
                 {[0, 1, 2, 3, 4, 5].map(idx => (
                   <CategorySkeletonCard key={idx} keyIndex={idx} />
                 ))}
@@ -233,7 +141,7 @@ export default function Home() {
             ) : (
               <StaggerContainer
                 staggerDelay={50}
-                className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 items-start"
+                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-start"
               >
                 {categories.slice(0, 6).map(cat => (
                   <CategoryCard key={cat.id || cat.slug || cat._id} category={cat} />
@@ -278,15 +186,15 @@ export default function Home() {
 
             {/* Product Cards Grid: Show skeletons only for confirmed products while data/images finalize, otherwise render actual cards */}
             {bestSellersLoading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-                {featuredProducts.slice(0, 8).map((_, idx) => (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+                {featuredProducts.slice(0, 10).map((_, idx) => (
                   <ProductCardSkeleton key={idx} />
                 ))}
               </div>
             ) : (
               <StaggerContainer
                 staggerDelay={70}
-                className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"
+                className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"
               >
                 {featuredProducts.slice(0, 8).map(product => (
                   <ProductCard key={product.id || product._id} product={product} />
