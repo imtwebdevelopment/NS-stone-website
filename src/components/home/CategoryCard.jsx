@@ -17,7 +17,7 @@ export default function CategoryCard({ category }) {
           <img
             src={image}
             alt={name}
-            className="w-full h-full object-contain"
+            className="w-full h-full object-contain transition-transform duration-300 ease-out group-hover:scale-106"
             loading="lazy"
             onError={(e) => {
               e.target.style.display = 'none';

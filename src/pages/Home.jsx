@@ -228,6 +228,63 @@ export default function Home() {
       <PromotionalBanner />
 
       {/* =========================================================================
+          SECTION 6B: FEATURED 4 CATEGORIES SHOWCASE (BELOW BANNER)
+          ========================================================================= */}
+      {(loading || categories.length > 0) && (
+        <section className="pt-2 pb-10 sm:pb-14 bg-white">
+          <div className="site-container">
+            {loading ? (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-start">
+                {[0, 1, 2, 3].map(idx => (
+                  <CategorySkeletonCard key={idx} keyIndex={idx} />
+                ))}
+              </div>
+            ) : (
+              <StaggerContainer
+                staggerDelay={50}
+                className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 items-stretch"
+              >
+                {[...categories].reverse().slice(0, 4).map((cat, idx) => {
+                  const targetCategory = cat.slug || cat.name;
+                  const bgShades = ['bg-[#E8F3F5]', 'bg-[#F1F3F5]', 'bg-[#EFEFEF]', 'bg-[#EFEFEF]'];
+                  const subtitle = idx % 2 === 1 ? 'Original products' : 'Great prices';
+                  return (
+                    <Link
+                      key={`featured-${cat.id || cat.slug || cat._id}`}
+                      to={`/products?category=${encodeURIComponent(targetCategory)}`}
+                      className="group flex flex-col items-start text-left h-full"
+                    >
+                      <div className={`w-full aspect-square rounded-xl ${bgShades[idx % bgShades.length]} p-3 sm:p-4 flex items-center justify-center overflow-hidden`}>
+                        {cat.image ? (
+                          <img
+                            src={cat.image}
+                            alt={cat.name}
+                            className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                            loading="lazy"
+                          />
+                        ) : null}
+                      </div>
+                      <h3 className="mt-3 font-body font-semibold text-[14px] sm:text-[16px] text-[#111827] leading-snug line-clamp-2">
+                        {cat.name}
+                      </h3>
+                      <p className="mt-1 font-body text-[12.5px] sm:text-[13px] text-[#6B7280]">
+                        {subtitle}
+                      </p>
+                      <span className="mt-auto pt-3">
+                        <span className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white group-hover:bg-[#F9FAFB] border border-[#E5E7EB] text-[12.5px] sm:text-[13px] font-semibold text-[#111827] transition-colors">
+                          Shop Now
+                        </span>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </StaggerContainer>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* =========================================================================
           SECTION 7: CUSTOMER REVIEWS & RATINGS (BEFORE FOOTER)
           ========================================================================= */}
       <CustomerReviews />
