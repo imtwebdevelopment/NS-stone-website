@@ -102,23 +102,23 @@ export default function CartDrawer() {
       <div className="relative z-10 w-full sm:w-[560px] max-w-full bg-white h-full shadow-2xl flex flex-col overflow-hidden">
         
         {/* Cart Header */}
-        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-[#2F941B] text-white flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center text-white flex-shrink-0">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-white border-b border-[#E5E7EB] flex items-center justify-between flex-shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#E8F7EE] border border-[#BBF7D0] flex items-center justify-center text-[#167333] flex-shrink-0">
               <ShoppingBag className="w-4 h-4" />
             </div>
             <div className="flex items-baseline gap-2">
-              <h2 className="font-headline font-bold text-lg sm:text-[22px] text-white leading-tight">
+              <h2 className="font-headline font-bold text-lg sm:text-[20px] text-[#111827] leading-tight">
                 Shopping Cart
               </h2>
-              <span className="text-xs sm:text-sm text-white/85">
+              <span className="text-xs sm:text-sm text-[#6B7280] font-medium">
                 ({cartCount} {cartCount === 1 ? 'item' : 'items'})
               </span>
             </div>
           </div>
           <button
             onClick={() => setIsCartOpen(false)}
-            className="p-1.5 rounded-lg text-white/85 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
             aria-label="Close cart"
           >
             <X className="w-5 h-5" />
@@ -126,15 +126,15 @@ export default function CartDrawer() {
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto bg-[#F7F7F7] p-3.5 sm:p-5 space-y-4 min-h-0">
+        <div className="flex-1 overflow-y-auto bg-[#F8FAFC] p-3.5 sm:p-5 space-y-3.5 min-h-0">
           
           {/* Delivery Location Bar */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[10px] p-3.5 flex items-center justify-between gap-3">
+          <div className="bg-white border border-[#E5E7EB] rounded-xl p-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <MapPin className="w-4 h-4 text-[#2F941B] flex-shrink-0" />
+              <MapPin className="w-4 h-4 text-[#167333] flex-shrink-0" />
               <div className="text-xs sm:text-sm truncate">
-                <span className="text-[#777777]">Delivery Location: </span>
-                <span className="font-bold text-[#222222]">
+                <span className="text-[#6B7280]">Delivery Location: </span>
+                <span className="font-bold text-[#111827]">
                   {location?.pincode || 'Select Pincode'}
                 </span>
               </div>
@@ -142,7 +142,7 @@ export default function CartDrawer() {
             <button
               type="button"
               onClick={() => setIsLocationModalOpen(true)}
-              className="text-xs font-bold text-[#2F941B] hover:text-[#167333] cursor-pointer flex-shrink-0"
+              className="text-xs font-bold text-[#167333] hover:text-[#125C29] cursor-pointer flex-shrink-0"
             >
               Change
             </button>
@@ -334,20 +334,20 @@ export default function CartDrawer() {
 
         {/* Fixed Bottom Checkout Section */}
         {cartItems.length > 0 && (
-          <div className="bg-white border-t border-[#E5E5E5] p-4 sm:p-5 flex-shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
-            <div className="flex items-center justify-between text-xs text-[#777777] mb-1">
+          <div className="bg-white border-t border-[#E5E7EB] p-4 sm:p-5 flex-shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+            <div className="flex items-center justify-between text-xs text-[#6B7280] mb-1">
               <span>Subtotal: ₹{cartSubtotal.toLocaleString('en-IN')}</span>
               <span>Shipping: {deliveryCharge === 0 ? 'FREE' : `₹${deliveryCharge.toLocaleString('en-IN')}`}</span>
             </div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-sm font-bold text-[#222222]">Total Amount</span>
-              <span className="text-lg font-bold text-[#222222]">₹{finalTotal.toLocaleString('en-IN')}</span>
+              <span className="text-sm font-bold text-[#111827]">Total Amount</span>
+              <span className="text-lg font-bold text-[#111827]">₹{finalTotal.toLocaleString('en-IN')}</span>
             </div>
             <button
               type="button"
               disabled={hasUnpricedItems}
               onClick={handleCheckoutClick}
-              className="w-full btn-primary py-3.5 px-4 flex items-center justify-center gap-2 text-[15px] font-bold cursor-pointer"
+              className="w-full bg-[#167333] hover:bg-[#125C29] text-white rounded-xl py-3.5 px-4 flex items-center justify-center gap-2 text-[15px] font-bold cursor-pointer transition-colors disabled:opacity-60"
             >
               <span>{isAuthenticated ? 'Proceed to Order' : 'Login to Place Order'}</span>
               <ArrowRight className="w-4 h-4" />

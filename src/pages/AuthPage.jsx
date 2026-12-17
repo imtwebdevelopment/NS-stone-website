@@ -61,16 +61,19 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="bg-white min-h-[calc(100vh-220px)] py-10 sm:py-16 md:py-20 flex items-center justify-center px-4">
+    <div className="bg-[#F8FAFC] min-h-[calc(100vh-220px)] py-10 sm:py-16 md:py-20 flex items-center justify-center px-4">
       {/* Centered Login Card with strictly bounded max width (480px - 520px) */}
-      <div className="w-[94%] max-w-[500px] bg-white rounded-2xl border border-[#e2e3e1] p-6 sm:p-9 shadow-sm hover:shadow-md transition-shadow">
+      <div className="w-[94%] max-w-[480px] bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-9 shadow-sm">
         
         {/* Header */}
         <div className="text-center mb-6 sm:mb-7">
-          <h1 className="font-['Manrope'] font-bold text-2xl sm:text-[26px] text-[#111111] tracking-tight leading-tight">
+          <div className="w-11 h-11 rounded-xl bg-[#E8F7EE] border border-[#BBF7D0] flex items-center justify-center text-[#167333] mx-auto mb-3">
+            <User className="w-5 h-5" />
+          </div>
+          <h1 className="font-headline font-bold text-2xl sm:text-[26px] text-[#111827] tracking-tight leading-tight">
             {isLogin ? 'Customer Sign In' : 'Create Customer Account'}
           </h1>
-          <p className="font-['Inter'] text-xs sm:text-[13px] text-neutral-500 mt-2 leading-relaxed max-w-sm mx-auto">
+          <p className="font-body text-xs sm:text-[13.5px] text-[#6B7280] mt-2 leading-relaxed max-w-sm mx-auto">
             {isLogin
               ? 'Sign in to access your orders, saved addresses and wishlist.'
               : 'Register for fast checkout, saved addresses and real-time order tracking.'}
@@ -101,7 +104,7 @@ export default function AuthPage() {
                     placeholder="e.g. Anand Sharma"
                     value={formData.name}
                     onChange={handleChange}
-                    className="w-full h-[48px] bg-[#fbfbfa] pl-10 pr-3 text-xs sm:text-sm rounded-xl border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all text-neutral-900 placeholder:text-neutral-400"
+                    className="w-full h-[46px] bg-[#F9FAFB] pl-10 pr-3 text-xs sm:text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:border-[#167333] focus:bg-white transition-all text-[#111827] placeholder:text-[#9CA3AF]"
                   />
                 </div>
               </div>
@@ -119,7 +122,7 @@ export default function AuthPage() {
                     placeholder="+91 98765 43210"
                     value={formData.phone}
                     onChange={handleChange}
-                    className="w-full h-[48px] bg-[#fbfbfa] pl-10 pr-3 text-xs sm:text-sm rounded-xl border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all text-neutral-900 placeholder:text-neutral-400"
+                    className="w-full h-[46px] bg-[#F9FAFB] pl-10 pr-3 text-xs sm:text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:border-[#167333] focus:bg-white transition-all text-[#111827] placeholder:text-[#9CA3AF]"
                   />
                 </div>
               </div>
@@ -157,7 +160,7 @@ export default function AuthPage() {
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={handleChange}
-                className="w-full h-[48px] bg-[#fbfbfa] pl-10 pr-11 text-xs sm:text-sm rounded-xl border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all text-neutral-900 placeholder:text-neutral-400"
+                className="w-full h-[46px] bg-[#F9FAFB] pl-10 pr-11 text-xs sm:text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:border-[#167333] focus:bg-white transition-all text-[#111827] placeholder:text-[#9CA3AF]"
               />
               <button
                 type="button"
@@ -173,33 +176,33 @@ export default function AuthPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-[50px] bg-[#111111] hover:bg-black text-[#ffdf9c] font-['Manrope'] font-bold text-xs sm:text-sm rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer active:scale-98 disabled:opacity-60 disabled:cursor-not-allowed border border-neutral-800 mt-2"
+            className="w-full h-[48px] bg-[#167333] hover:bg-[#125C29] text-white font-body font-semibold text-sm rounded-xl shadow-xs transition-all cursor-pointer active:scale-98 disabled:opacity-60 disabled:cursor-not-allowed mt-2"
           >
             {loading ? 'Please wait...' : isLogin ? 'Sign In' : 'Create Account'}
           </button>
         </form>
 
         {/* Registration / Sign In Link */}
-        <div className="text-center pt-5 mt-5 border-t border-neutral-100">
+        <div className="text-center pt-5 mt-5 border-t border-[#F1F5F9]">
           <button
             type="button"
             onClick={() => {
               setIsLogin(p => !p);
               setError('');
             }}
-            className="text-xs sm:text-[13px] text-neutral-600 hover:text-black cursor-pointer font-['Inter']"
+            className="text-xs sm:text-[13px] text-[#6B7280] hover:text-[#111827] cursor-pointer font-body"
           >
             {isLogin ? (
               <span>
                 Don't have an account?{' '}
-                <span className="font-bold text-[#b8862d] hover:text-[#d4af37] underline decoration-[#ffdf9c] underline-offset-2">
+                <span className="font-semibold text-[#167333] hover:text-[#125C29] hover:underline">
                   Register here
                 </span>
               </span>
             ) : (
               <span>
                 Already have an account?{' '}
-                <span className="font-bold text-[#b8862d] hover:text-[#d4af37] underline decoration-[#ffdf9c] underline-offset-2">
+                <span className="font-semibold text-[#167333] hover:text-[#125C29] hover:underline">
                   Sign In
                 </span>
               </span>

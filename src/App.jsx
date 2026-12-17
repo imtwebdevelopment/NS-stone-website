@@ -70,11 +70,13 @@ export default function App() {
           <Router>
             <ScrollToTop />
             <div className="flex flex-col min-h-screen bg-white font-body text-[#222222]">
-              <Header
-                onOpenMobileMenu={() => setMobileMenuOpen(true)}
-                onOpenAccountModal={() => setAccountModalOpen(true)}
-              />
-              <Navbar />
+              <div className="sticky top-0 z-40 bg-white w-full">
+                <Header
+                  onOpenMobileMenu={() => setMobileMenuOpen(true)}
+                  onOpenAccountModal={() => setAccountModalOpen(true)}
+                />
+                <Navbar />
+              </div>
 
               <main className="flex-grow">
                 <Suspense fallback={<div className="site-container py-16 text-center text-sm text-[#6B7280]">Loading...</div>}>

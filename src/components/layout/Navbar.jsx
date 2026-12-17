@@ -248,7 +248,7 @@ export default function Navbar() {
       {/* Desktop Category Bar (>= 1024px) */}
       <nav
         ref={navRef}
-        className="hidden lg:block sticky top-14 sm:top-16 lg:top-20 z-30 bg-white border-b border-[#E5E7EB] text-[#111827] text-[13px] xl:text-[14px] font-semibold font-body select-none"
+        className="hidden lg:block relative bg-white border-b border-[#E5E7EB] text-[#111827] text-[13px] xl:text-[14px] font-semibold font-body select-none"
       >
         <div className="site-container">
           <div className="flex items-center w-full min-w-0">

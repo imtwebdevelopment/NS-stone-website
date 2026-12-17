@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ChevronRight, Phone, ShieldCheck, User, MessageCircle, Mail } from 'lucide-react';
+import { X, ChevronRight, Phone, ShieldCheck, User, MessageCircle, Mail, Package, LayoutGrid } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import businessConfig from '../../config/businessConfig';
 import { fetchCategories } from '../../services/api';
@@ -74,20 +74,27 @@ export default function MobileMenu({ isOpen, onClose, onOpenAccountModal }) {
         </div>
 
         <div className="flex-1 py-3">
-          <div className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#777777]">
+          <div className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
             Categories
           </div>
-          <nav className="space-y-0.5 px-2">
+          <nav className="divide-y divide-[#F1F5F9]">
             {/* All Products */}
             <Link
               to="/products"
               onClick={onClose}
-              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                !currentCategory ? 'bg-[#EAF6E9] text-[#2F941B] font-bold' : 'text-[#222222] hover:bg-[#F7F7F7]'
-              }`}
+              className={`flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
+                !currentCategory ? 'bg-[#F8FAFC]' : 'bg-white hover:bg-[#F9FAFB]'
+              } text-[#111827]`}
             >
-              <span>All Products</span>
-              <ChevronRight className="w-4 h-4 flex-shrink-0" />
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-12 h-12 rounded-xl bg-[#EAF3FA] border border-[#BFDBFE] flex items-center justify-center shrink-0">
+                  <LayoutGrid className="w-5 h-5 text-[#0071CE]" />
+                </div>
+                <span className="text-[14.5px] font-medium text-[#111827] leading-snug">
+                  All Products
+                </span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#4B5563] flex-shrink-0" />
             </Link>
 
             {/* Dynamic Categories */}
@@ -100,19 +107,32 @@ export default function MobileMenu({ isOpen, onClose, onOpenAccountModal }) {
                   key={cat._id || cat.slug}
                   to={`/products?category=${catSlug}`}
                   onClick={onClose}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                    isActive ? 'bg-[#EAF6E9] text-[#2F941B] font-bold' : 'text-[#222222] hover:bg-[#F7F7F7]'
-                  }`}
+                  className={`flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
+                    isActive ? 'bg-[#F8FAFC]' : 'bg-white hover:bg-[#F9FAFB]'
+                  } text-[#111827]`}
                 >
-                  <span className="truncate pr-2">{cat.name}</span>
-                  <ChevronRight className="w-4 h-4 flex-shrink-0" />
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-12 h-12 rounded-xl bg-[#EAF3FA] border border-[#BFDBFE] p-1.5 flex items-center justify-center overflow-hidden shrink-0">
+                      {cat.image ? (
+                        <img src={cat.image} alt={cat.name} className="w-full h-full object-contain" />
+                      ) : (
+                        <Package className="w-5 h-5 text-[#60A5FA]" />
+                      )}
+                    </div>
+                    <span className="text-[14.5px] font-medium text-[#111827] leading-snug">
+                      {cat.name}
+                    </span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#4B5563] flex-shrink-0" />
                 </Link>
               );
             })}
+          </nav>
 
-            <div className="pt-3 pb-1 px-2 text-[11px] font-bold uppercase tracking-wider text-[#777777]">
-              Quick Links
-            </div>
+          <div className="pt-4 pb-1 px-4 text-[11px] font-bold uppercase tracking-wider text-[#6B7280] border-t border-[#E5E7EB] mt-2">
+            Quick Links
+          </div>
+          <nav className="space-y-0.5 px-2">
             {[
               { label: 'Track Order', to: '/track-order' },
               { label: 'Price Lists', to: '/pages/price-lists' },
@@ -124,10 +144,10 @@ export default function MobileMenu({ isOpen, onClose, onOpenAccountModal }) {
                 key={item.to}
                 to={item.to}
                 onClick={onClose}
-                className="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-[#222222] hover:bg-[#F7F7F7] transition-colors"
+                className="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-[#111827] hover:bg-[#F9FAFB] transition-colors"
               >
                 <span>{item.label}</span>
-                <ChevronRight className="w-4 h-4 flex-shrink-0" />
+                <ChevronRight className="w-4 h-4 text-[#4B5563] flex-shrink-0" />
               </Link>
             ))}
           </nav>

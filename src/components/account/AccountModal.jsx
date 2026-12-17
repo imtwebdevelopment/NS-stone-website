@@ -259,16 +259,16 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
       />
 
       {/* Modal Dialog Card */}
-      <div className="relative w-full max-w-[440px] bg-white rounded-2xl shadow-2xl z-10 overflow-hidden my-auto border border-neutral-100 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-[440px] bg-white rounded-2xl shadow-2xl z-10 overflow-hidden my-auto border border-[#E5E7EB] animate-in fade-in zoom-in-95 duration-200">
         
-        {/* Header - Green & White Theme */}
-        <div className="bg-[#16803C] px-5 py-4 text-white flex items-center justify-between border-b border-[#146c33]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center text-white">
+        {/* Clean Professional Header matching website theme */}
+        <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-[#E5E7EB]">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#E8F7EE] border border-[#BBF7D0] flex items-center justify-center text-[#167333]">
               <User className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-['Manrope'] font-bold text-sm sm:text-base text-white leading-tight">
+              <h3 className="font-headline font-bold text-[15px] sm:text-[16px] text-[#111827] leading-tight">
                 {isAuthenticated
                   ? 'My Account'
                   : activeTab === 'signin'
@@ -277,14 +277,14 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                   ? 'Create Customer Account'
                   : 'Reset Password'}
               </h3>
-              <p className="font-['Inter'] text-[10px] text-emerald-100">
+              <p className="font-body text-[11px] text-[#6B7280] mt-0.5">
                 {businessConfig.companyName}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-emerald-100 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -297,42 +297,42 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
             /* Logged In View */
             <div className="space-y-4">
               {/* Customer Profile Card */}
-              <div className="p-3.5 bg-neutral-50 rounded-xl border border-neutral-200/80">
+              <div className="p-4 bg-[#F3F8FC] rounded-2xl border border-[#C5DFF5]">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-11 h-11 rounded-full bg-[#16803C] text-white border border-emerald-200 flex items-center justify-center font-bold text-base shadow-xs flex-shrink-0">
+                  <div className="w-11 h-11 rounded-full bg-[#167333] text-white flex items-center justify-center font-headline font-bold text-base shadow-xs flex-shrink-0">
                     {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <h4 className="font-['Manrope'] font-bold text-sm text-neutral-900 truncate">
+                      <h4 className="font-headline font-bold text-[15px] text-[#111827] truncate">
                         {user.name || 'Valued Customer'}
                       </h4>
-                      <span className="text-[10px] bg-amber-100 text-amber-900 font-semibold px-1.5 py-0.2 rounded border border-amber-300/60">
+                      <span className="text-[10px] bg-[#E8F7EE] text-[#167333] font-semibold px-2 py-0.5 rounded-full border border-[#BBF7D0]">
                         Verified
                       </span>
                     </div>
-                    <p className="text-xs text-neutral-500 truncate">{user.email}</p>
-                    {user.phone && <p className="text-[11px] text-neutral-400">+91 {user.phone.replace(/^91/, '')}</p>}
+                    <p className="text-xs text-[#4B5563] truncate">{user.email}</p>
+                    {user.phone && <p className="text-[11px] text-[#6B7280]">+91 {user.phone.replace(/^91/, '')}</p>}
                   </div>
                 </div>
 
                 {/* Dynamic Quick Stats Bar */}
-                <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-neutral-200/60 text-center">
-                  <div className="bg-white p-2 rounded-lg border border-neutral-200/60">
-                    <span className="text-[10px] uppercase font-bold text-neutral-400 block">Orders</span>
-                    <span className="text-xs font-bold text-black font-['Manrope']">
+                <div className="grid grid-cols-3 gap-2 mt-3.5 pt-3.5 border-t border-[#DCE8F5] text-center">
+                  <div className="bg-white p-2.5 rounded-xl border border-[#E5E7EB]">
+                    <span className="text-[10px] uppercase font-bold text-[#6B7280] block">Orders</span>
+                    <span className="text-sm font-bold text-[#111827] font-headline">
                       {loadingStats ? '…' : quickOrders.length}
                     </span>
                   </div>
-                  <div className="bg-white p-2 rounded-lg border border-neutral-200/60">
-                    <span className="text-[10px] uppercase font-bold text-amber-600 block">Active</span>
-                    <span className="text-xs font-bold text-black font-['Manrope']">
+                  <div className="bg-white p-2.5 rounded-xl border border-[#E5E7EB]">
+                    <span className="text-[10px] uppercase font-bold text-[#167333] block">Active</span>
+                    <span className="text-sm font-bold text-[#111827] font-headline">
                       {loadingStats ? '…' : quickOrders.filter(o => ['Order Placed', 'Confirmed', 'Processing', 'Shipped', 'Out for Delivery'].includes(o.orderStatus)).length}
                     </span>
                   </div>
-                  <div className="bg-white p-2 rounded-lg border border-neutral-200/60">
-                    <span className="text-[10px] uppercase font-bold text-neutral-400 block">Saved</span>
-                    <span className="text-xs font-bold text-black font-['Manrope']">
+                  <div className="bg-white p-2.5 rounded-xl border border-[#E5E7EB]">
+                    <span className="text-[10px] uppercase font-bold text-[#6B7280] block">Saved</span>
+                    <span className="text-sm font-bold text-[#111827] font-headline">
                       {user?.addresses?.length || 0} addr
                     </span>
                   </div>
@@ -340,19 +340,21 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
               </div>
 
               {/* Navigation Options - Enhanced with full dashboard access */}
-              <div className="space-y-1 text-xs">
+              <div className="space-y-1 text-[13px]">
                 <button
                   onClick={() => {
                     onClose();
                     navigate('/account?tab=overview');
                   }}
-                  className="w-full text-left p-3 rounded-xl hover:bg-neutral-100 flex items-center justify-between text-neutral-800 transition-colors cursor-pointer group"
+                  className="w-full text-left p-2.5 rounded-xl border border-transparent hover:border-[#E5E7EB] hover:bg-[#F8FAFC] flex items-center justify-between text-[#111827] transition-all cursor-pointer group"
                 >
-                  <span className="flex items-center gap-2.5 font-medium">
-                    <User className="w-4 h-4 text-[#D4A83F] group-hover:text-black transition-colors" />
+                  <span className="flex items-center gap-3 font-medium">
+                    <span className="w-8 h-8 rounded-lg bg-[#E8F7EE] text-[#167333] flex items-center justify-center flex-shrink-0">
+                      <User className="w-4 h-4" />
+                    </span>
                     Account Dashboard &amp; Overview
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-black transition-colors" />
+                  <ArrowRight className="w-4 h-4 text-[#9CA3AF] group-hover:text-[#111827] transition-colors" />
                 </button>
 
                 <button
@@ -360,19 +362,21 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                     onClose();
                     navigate('/account?tab=orders');
                   }}
-                  className="w-full text-left p-3 rounded-xl hover:bg-neutral-100 flex items-center justify-between text-neutral-800 transition-colors cursor-pointer group"
+                  className="w-full text-left p-2.5 rounded-xl border border-transparent hover:border-[#E5E7EB] hover:bg-[#F8FAFC] flex items-center justify-between text-[#111827] transition-all cursor-pointer group"
                 >
-                  <span className="flex items-center gap-2.5 font-medium">
-                    <Package className="w-4 h-4 text-neutral-600 group-hover:text-black transition-colors" />
+                  <span className="flex items-center gap-3 font-medium">
+                    <span className="w-8 h-8 rounded-lg bg-[#F3F4F6] text-[#374151] group-hover:bg-[#E8F7EE] group-hover:text-[#167333] flex items-center justify-center flex-shrink-0 transition-colors">
+                      <Package className="w-4 h-4" />
+                    </span>
                     My Orders &amp; Tracking
                   </span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     {quickOrders.length > 0 && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-neutral-200 font-bold text-black">
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#E8F7EE] font-bold text-[#167333]">
                         {quickOrders.length}
                       </span>
                     )}
-                    <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-black transition-colors" />
+                    <ArrowRight className="w-4 h-4 text-[#9CA3AF] group-hover:text-[#111827] transition-colors" />
                   </div>
                 </button>
 
@@ -381,13 +385,15 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                     onClose();
                     navigate('/account?tab=profile');
                   }}
-                  className="w-full text-left p-3 rounded-xl hover:bg-neutral-100 flex items-center justify-between text-neutral-800 transition-colors cursor-pointer group"
+                  className="w-full text-left p-2.5 rounded-xl border border-transparent hover:border-[#E5E7EB] hover:bg-[#F8FAFC] flex items-center justify-between text-[#111827] transition-all cursor-pointer group"
                 >
-                  <span className="flex items-center gap-2.5 font-medium">
-                    <ShieldCheck className="w-4 h-4 text-neutral-600 group-hover:text-black transition-colors" />
+                  <span className="flex items-center gap-3 font-medium">
+                    <span className="w-8 h-8 rounded-lg bg-[#F3F4F6] text-[#374151] group-hover:bg-[#E8F7EE] group-hover:text-[#167333] flex items-center justify-center flex-shrink-0 transition-colors">
+                      <ShieldCheck className="w-4 h-4" />
+                    </span>
                     My Profile &amp; Contact Info
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-black transition-colors" />
+                  <ArrowRight className="w-4 h-4 text-[#9CA3AF] group-hover:text-[#111827] transition-colors" />
                 </button>
 
                 <button
@@ -395,13 +401,15 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                     onClose();
                     navigate('/account?tab=addresses');
                   }}
-                  className="w-full text-left p-3 rounded-xl hover:bg-neutral-100 flex items-center justify-between text-neutral-800 transition-colors cursor-pointer group"
+                  className="w-full text-left p-2.5 rounded-xl border border-transparent hover:border-[#E5E7EB] hover:bg-[#F8FAFC] flex items-center justify-between text-[#111827] transition-all cursor-pointer group"
                 >
-                  <span className="flex items-center gap-2.5 font-medium">
-                    <MapPin className="w-4 h-4 text-neutral-600 group-hover:text-black transition-colors" />
+                  <span className="flex items-center gap-3 font-medium">
+                    <span className="w-8 h-8 rounded-lg bg-[#F3F4F6] text-[#374151] group-hover:bg-[#E8F7EE] group-hover:text-[#167333] flex items-center justify-center flex-shrink-0 transition-colors">
+                      <MapPin className="w-4 h-4" />
+                    </span>
                     Saved Addresses
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-black transition-colors" />
+                  <ArrowRight className="w-4 h-4 text-[#9CA3AF] group-hover:text-[#111827] transition-colors" />
                 </button>
 
                 <button
@@ -409,20 +417,22 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                     onClose();
                     navigate('/account?tab=wishlist');
                   }}
-                  className="w-full text-left p-3 rounded-xl hover:bg-neutral-100 flex items-center justify-between text-neutral-800 transition-colors cursor-pointer group"
+                  className="w-full text-left p-2.5 rounded-xl border border-transparent hover:border-[#E5E7EB] hover:bg-[#F8FAFC] flex items-center justify-between text-[#111827] transition-all cursor-pointer group"
                 >
-                  <span className="flex items-center gap-2.5 font-medium">
-                    <Heart className="w-4 h-4 text-neutral-600 group-hover:text-black transition-colors" />
+                  <span className="flex items-center gap-3 font-medium">
+                    <span className="w-8 h-8 rounded-lg bg-[#F3F4F6] text-[#374151] group-hover:bg-[#E8F7EE] group-hover:text-[#167333] flex items-center justify-center flex-shrink-0 transition-colors">
+                      <Heart className="w-4 h-4" />
+                    </span>
                     Saved Wishlist
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-black transition-colors" />
+                  <ArrowRight className="w-4 h-4 text-[#9CA3AF] group-hover:text-[#111827] transition-colors" />
                 </button>
               </div>
 
-              <div className="pt-3 border-t border-neutral-100">
+              <div className="pt-3 border-t border-[#F1F5F9]">
                 <button
                   onClick={logout}
-                  className="w-full bg-neutral-100 text-neutral-700 hover:text-rose-600 hover:bg-rose-50 font-semibold text-xs py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full bg-white text-[#4B5563] hover:text-rose-600 hover:bg-rose-50 border border-[#E5E7EB] hover:border-rose-200 font-semibold text-xs py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   Sign Out
@@ -434,14 +444,14 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
             <div>
               {/* Tab Selector: Sign In vs Register */}
               {activeTab !== 'forgot' && (
-                <div className="flex border-b border-neutral-200 mb-5">
+                <div className="grid grid-cols-2 bg-[#F3F4F6] p-1 rounded-xl mb-5">
                   <button
                     type="button"
                     onClick={() => handleTabSwitch('signin')}
-                    className={`flex-1 pb-2.5 text-xs font-semibold text-center border-b-2 transition-all cursor-pointer ${
+                    className={`py-2 text-xs font-semibold text-center rounded-lg transition-all cursor-pointer ${
                       activeTab === 'signin'
-                        ? 'border-black text-black font-bold'
-                        : 'border-transparent text-neutral-400 hover:text-neutral-700'
+                        ? 'bg-white text-[#111827] font-bold shadow-2xs'
+                        : 'text-[#6B7280] hover:text-[#111827]'
                     }`}
                   >
                     Sign In
@@ -449,10 +459,10 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                   <button
                     type="button"
                     onClick={() => handleTabSwitch('register')}
-                    className={`flex-1 pb-2.5 text-xs font-semibold text-center border-b-2 transition-all cursor-pointer ${
+                    className={`py-2 text-xs font-semibold text-center rounded-lg transition-all cursor-pointer ${
                       activeTab === 'register'
-                        ? 'border-black text-black font-bold'
-                        : 'border-transparent text-neutral-400 hover:text-neutral-700'
+                        ? 'bg-white text-[#111827] font-bold shadow-2xs'
+                        : 'text-[#6B7280] hover:text-[#111827]'
                     }`}
                   >
                     Register
@@ -495,10 +505,10 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                           }
                         }}
                         placeholder="e.g. name@example.com or 9876543210"
-                        className={`w-full bg-[#f9f9f7] text-xs sm:text-sm pl-9 pr-3 py-2.5 rounded-xl border transition-all focus:outline-none ${
+                        className={`w-full bg-[#F9FAFB] text-xs sm:text-sm pl-9 pr-3 py-2.5 rounded-xl border transition-all focus:outline-none ${
                           fieldErrors.signInIdentifier
                             ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
-                            : 'border-neutral-300 focus:border-black focus:bg-white'
+                            : 'border-[#E5E7EB] focus:border-[#167333] focus:bg-white'
                         }`}
                       />
                     </div>
@@ -519,7 +529,7 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                       <button
                         type="button"
                         onClick={() => handleTabSwitch('forgot')}
-                        className="text-[11px] font-medium text-amber-700 hover:text-black hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-[#167333] hover:text-[#125C29] hover:underline cursor-pointer"
                       >
                         Forgot Password?
                       </button>
@@ -536,10 +546,10 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                           }
                         }}
                         placeholder="••••••••"
-                        className={`w-full bg-[#f9f9f7] text-xs sm:text-sm pl-9 pr-10 py-2.5 rounded-xl border transition-all focus:outline-none ${
+                        className={`w-full bg-[#F9FAFB] text-xs sm:text-sm pl-9 pr-10 py-2.5 rounded-xl border transition-all focus:outline-none ${
                           fieldErrors.signInPassword
                             ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
-                            : 'border-neutral-300 focus:border-black focus:bg-white'
+                            : 'border-[#E5E7EB] focus:border-[#167333] focus:bg-white'
                         }`}
                       />
                       <button
@@ -563,11 +573,11 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-black hover:bg-neutral-800 text-[#ffdf9c] font-bold text-xs sm:text-sm py-3 rounded-xl shadow-xs transition-all cursor-pointer active:scale-[0.99] disabled:opacity-60 flex items-center justify-center gap-2 mt-4"
+                    className="w-full bg-[#167333] hover:bg-[#125C29] text-white font-semibold text-xs sm:text-sm py-3 rounded-xl shadow-xs transition-all cursor-pointer active:scale-[0.99] disabled:opacity-60 flex items-center justify-center gap-2 mt-4"
                   >
                     {loading ? (
                       <span className="flex items-center gap-2">
-                        <span className="w-3.5 h-3.5 border-2 border-[#ffdf9c] border-t-transparent rounded-full animate-spin" />
+                        <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                         Signing in...
                       </span>
                     ) : (
@@ -575,12 +585,12 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                     )}
                   </button>
 
-                  <div className="pt-2 text-center text-xs text-neutral-500">
+                  <div className="pt-2 text-center text-xs text-[#6B7280]">
                     Don't have an account?{' '}
                     <button
                       type="button"
                       onClick={() => handleTabSwitch('register')}
-                      className="text-black font-semibold hover:underline cursor-pointer"
+                      className="text-[#167333] hover:text-[#125C29] font-semibold hover:underline cursor-pointer"
                     >
                       Register now
                     </button>
@@ -768,11 +778,11 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-black hover:bg-neutral-800 text-[#ffdf9c] font-bold text-xs sm:text-sm py-3 rounded-xl shadow-xs transition-all cursor-pointer active:scale-[0.99] disabled:opacity-60 flex items-center justify-center gap-2 mt-4"
+                    className="w-full bg-[#167333] hover:bg-[#125C29] text-white font-semibold text-xs sm:text-sm py-3 rounded-xl shadow-xs transition-all cursor-pointer active:scale-[0.99] disabled:opacity-60 flex items-center justify-center gap-2 mt-4"
                   >
                     {loading ? (
                       <span className="flex items-center gap-2">
-                        <span className="w-3.5 h-3.5 border-2 border-[#ffdf9c] border-t-transparent rounded-full animate-spin" />
+                        <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                         Creating Account...
                       </span>
                     ) : (
@@ -780,12 +790,12 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                     )}
                   </button>
 
-                  <div className="pt-2 text-center text-xs text-neutral-500">
+                  <div className="pt-2 text-center text-xs text-[#6B7280]">
                     Already registered?{' '}
                     <button
                       type="button"
                       onClick={() => handleTabSwitch('signin')}
-                      className="text-black font-semibold hover:underline cursor-pointer"
+                      className="text-[#167333] hover:text-[#125C29] font-semibold hover:underline cursor-pointer"
                     >
                       Sign In
                     </button>
@@ -813,7 +823,7 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                         href={`https://wa.me/919738893424?text=${encodeURIComponent(`Hi NS Stone Chemicals support, I need to reset password for ${forgotIdentifier}`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-block bg-black text-[#ffdf9c] text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-neutral-800 transition-colors"
+                        className="inline-block bg-[#167333] text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-[#125C29] transition-colors"
                       >
                         Contact Support on WhatsApp
                       </a>
@@ -851,7 +861,7 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
 
                       <button
                         type="submit"
-                        className="w-full bg-black hover:bg-neutral-800 text-[#ffdf9c] font-bold text-xs sm:text-sm py-3 rounded-xl transition-all cursor-pointer"
+                        className="w-full bg-[#167333] hover:bg-[#125C29] text-white font-semibold text-xs sm:text-sm py-3 rounded-xl transition-all cursor-pointer"
                       >
                         Send Reset Link
                       </button>

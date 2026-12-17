@@ -352,7 +352,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-40 bg-white transition-all duration-200 border-b ${
+      className={`relative bg-white transition-shadow duration-200 border-b ${
         isScrolled
           ? 'border-[#D4D4D8] shadow-[0_2px_10px_rgba(0,0,0,0.06)]'
           : 'border-[#E5E7EB]'
@@ -360,46 +360,25 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
     >
       <div className="w-full max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8">
         {/* Top Navbar Row */}
-        <div className="flex items-center justify-between h-14 sm:h-16 lg:h-20 gap-2 sm:gap-3 lg:gap-5">
-          {/* Left: Mobile Menu Trigger + Brand + Vertical Divider + Delivery Location */}
-          <div className="flex items-center gap-2 sm:gap-4 lg:gap-5 min-w-0 flex-1 md:flex-initial">
+        <div className="flex items-center justify-between h-14 sm:h-16 lg:h-20 gap-2 sm:gap-4 lg:gap-5">
+          {/* Left: Mobile Menu Trigger + Brand + Vertical Divider + Desktop Delivery Location */}
+          <div className="flex items-center gap-2 sm:gap-4 lg:gap-5 min-w-0">
             <button
               type="button"
               onClick={onOpenMobileMenu}
-              className="lg:hidden w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#1F2937] flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer"
+              className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F4F4F4] hover:bg-[#EAEAEA] text-[#1F2937] flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer"
               aria-label="Open navigation menu"
             >
               <Menu className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-2 min-w-0">
-              <Link to="/" className="flex items-center group select-none flex-shrink-0">
-                <img
-                  src={logoImg}
-                  alt={businessConfig.companyName}
-                  className="h-11 w-auto sm:h-14 lg:h-16 object-contain rounded-md transition-transform duration-300 group-hover:scale-105 flex-shrink-0"
-                />
-              </Link>
-
-              {/* Mobile Compact Delivery Location */}
-              <div className="flex flex-col justify-center min-w-0 sm:hidden">
-                <button
-                  type="button"
-                  onClick={() => setIsLocationModalOpen(true)}
-                  className="sm:hidden flex flex-col items-start text-left cursor-pointer min-w-0"
-                  title="Change delivery location"
-                >
-                  <span className={`text-[12px] font-bold leading-tight truncate ${location?.serviceable !== false ? 'text-[#111827]' : 'text-[#D9304F]'}`}>
-                    {location?.serviceable !== false
-                      ? (location?.estimatedDelivery || 'Delivery in 60–90 mins')
-                      : 'Unavailable'}
-                  </span>
-                  <span className="text-[11px] font-medium text-[#4B5563] leading-tight truncate">
-                    {location?.pincode ? `${location.pincode} ▾` : 'Select Location ▾'}
-                  </span>
-                </button>
-              </div>
-            </div>
+            <Link to="/" className="flex items-center group select-none flex-shrink-0">
+              <img
+                src={logoImg}
+                alt={businessConfig.companyName}
+                className="h-9 w-auto sm:h-14 lg:h-16 object-contain rounded-md transition-transform duration-300 group-hover:scale-105 flex-shrink-0"
+              />
+            </Link>
 
             {/* Subtle Vertical Divider matching reference */}
             <div className="hidden sm:block h-10 lg:h-11 w-[1px] bg-[#E5E7EB] flex-shrink-0" />
@@ -494,18 +473,18 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
             {renderSuggestionsDropdown()}
           </form>
 
-          {/* Right: Circular Light-Gray Icon Buttons with Labels Underneath (equal spacing) */}
+          {/* Right: Circular Light-Gray Icon Buttons with Labels Underneath (equal spacing, visible on mobile & desktop) */}
           <div className="flex items-center gap-2 sm:gap-3.5 flex-shrink-0">
             {/* Login / Account */}
             <button
               type="button"
               onClick={onOpenAccountModal}
-              className="group flex flex-col items-center justify-center sm:w-14 cursor-pointer flex-shrink-0"
+              className="group flex flex-col items-center justify-center w-11 sm:w-14 cursor-pointer flex-shrink-0"
               title={isAuthenticated && user?.name ? `My Account (${user.name})` : 'Login'}
               aria-label={isAuthenticated && user?.name ? `My Account (${user.name})` : 'Login'}
             >
-              <div className="relative w-10 h-10 rounded-full bg-[#F4F4F4] group-hover:bg-[#EAEAEA] flex items-center justify-center text-[#3D3D3D] transition-colors">
-                <svg className="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <div className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#F4F4F4] group-hover:bg-[#EAEAEA] flex items-center justify-center text-[#3D3D3D] transition-colors">
+                <svg className="w-[18px] h-[18px] sm:w-[21px] sm:h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="8" r="3.6" />
                   <path d="M5.5 19.5c0-3.2 2.9-5.2 6.5-5.2s6.5 2 6.5 5.2" />
                 </svg>
@@ -513,7 +492,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
                   <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-[#167333] ring-2 ring-white" />
                 )}
               </div>
-              <span className="hidden sm:block text-[12px] font-bold text-[#333333] mt-1 leading-none max-w-[72px] truncate">
+              <span className="text-[10px] sm:text-[12px] font-bold text-[#333333] mt-1 leading-none max-w-[48px] sm:max-w-[72px] truncate">
                 {isAuthenticated && user
                   ? (user.name || user.fullName || user.email?.split('@')[0])
                   : 'Login'}
@@ -523,19 +502,19 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
             {/* Wishlist */}
             <Link
               to="/wishlist"
-              className="group flex flex-col items-center justify-center sm:w-14 flex-shrink-0"
+              className="group flex flex-col items-center justify-center w-11 sm:w-14 flex-shrink-0"
               title="My Wishlist"
               aria-label="Wishlist"
             >
-              <div className="relative w-10 h-10 rounded-full bg-[#F4F4F4] group-hover:bg-[#EAEAEA] flex items-center justify-center text-[#3D3D3D] transition-colors">
-                <Heart className={`w-[19px] h-[19px] stroke-[1.9] ${wishlistCount > 0 ? 'text-rose-600 fill-rose-600/15' : ''}`} />
+              <div className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#F4F4F4] group-hover:bg-[#EAEAEA] flex items-center justify-center text-[#3D3D3D] transition-colors">
+                <Heart className={`w-[17px] h-[17px] sm:w-[19px] sm:h-[19px] stroke-[1.9] ${wishlistCount > 0 ? 'text-rose-600 fill-rose-600/15' : ''}`} />
                 {wishlistCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 bg-[#FFD000] text-[#111827] text-[9px] font-extrabold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center leading-none ring-2 ring-white">
                     {wishlistCount}
                   </span>
                 )}
               </div>
-              <span className="hidden sm:block text-[12px] font-bold text-[#333333] mt-1 leading-none">
+              <span className="text-[10px] sm:text-[12px] font-bold text-[#333333] mt-1 leading-none">
                 Wishlist
               </span>
             </Link>
@@ -544,11 +523,11 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="group flex flex-col items-center justify-center sm:w-14 cursor-pointer flex-shrink-0"
+              className="group flex flex-col items-center justify-center w-11 sm:w-14 cursor-pointer flex-shrink-0"
               aria-label="Shopping Cart"
             >
-              <div className="relative w-10 h-10 rounded-full bg-[#F4F4F4] group-hover:bg-[#EAEAEA] flex items-center justify-center text-[#3D3D3D] transition-colors">
-                <svg className="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <div className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#F4F4F4] group-hover:bg-[#EAEAEA] flex items-center justify-center text-[#3D3D3D] transition-colors">
+                <svg className="w-[18px] h-[18px] sm:w-[21px] sm:h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M2.5 4h2.6l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.75L20.5 7.5H6.2" />
                   <circle cx="9.2" cy="19" r="1.4" fill="currentColor" stroke="none" />
                   <circle cx="17.2" cy="19" r="1.4" fill="currentColor" stroke="none" />
@@ -559,11 +538,31 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
                   </span>
                 )}
               </div>
-              <span className="hidden sm:block text-[12px] font-bold text-[#333333] mt-1 leading-none">
+              <span className="text-[10px] sm:text-[12px] font-bold text-[#333333] mt-1 leading-none">
                 Cart
               </span>
             </button>
           </div>
+        </div>
+
+        {/* Mobile Delivery Location Bar (full width, never clipped or overlapped) */}
+        <div className="sm:hidden pb-2 pt-0.5 flex items-center justify-between border-t border-[#F3F4F6]">
+          <button
+            type="button"
+            onClick={() => setIsLocationModalOpen(true)}
+            className="w-full flex items-center justify-between text-left cursor-pointer py-1"
+            title="Change delivery location"
+          >
+            <span className={`text-[12px] font-bold leading-tight ${location?.serviceable !== false ? 'text-[#111827]' : 'text-[#D9304F]'}`}>
+              {location?.serviceable !== false
+                ? (location?.estimatedDelivery || 'Delivery in 60–90 mins')
+                : 'Currently unavailable'}
+            </span>
+            <span className="text-[11.5px] font-medium text-[#4B5563] leading-tight flex items-center gap-1 flex-shrink-0">
+              <span>{location?.pincode ? `${location.city || 'Bengaluru'} · ${location.pincode}` : 'Select Location'}</span>
+              <span className="text-[9px]">▼</span>
+            </span>
+          </button>
         </div>
 
         {/* Mobile Search Bar below header */}

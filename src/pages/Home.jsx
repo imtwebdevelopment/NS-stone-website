@@ -76,7 +76,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="bg-white min-h-screen overflow-x-hidden">
+    <div className="bg-white min-h-screen overflow-x-clip">
 
       {/* =========================================================================
           SECTION 1: HERO PROMOTIONAL BANNER SECTION
