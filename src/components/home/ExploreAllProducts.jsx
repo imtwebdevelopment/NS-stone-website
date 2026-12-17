@@ -95,9 +95,14 @@ export default function ExploreAllProducts({ products = [], categories = [], loa
   }, [safeProducts, selectedCategory, searchQuery, sortBy, tabCategories]);
 
   return (
-    <section id="all-products-section" className="py-8 sm:py-16 bg-white">
+    <section id="all-products-section" className="py-8 sm:py-14 bg-white">
       <div className="site-container">
-        
+        <div className="mb-5 sm:mb-6">
+          <h2 className="font-headline font-bold text-xl sm:text-2xl lg:text-[26px] text-[#111827] tracking-tight">
+            New Products
+          </h2>
+        </div>
+
         {/* Responsive Product Grid: 5 per row on desktop matching reference */}
         {loading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
