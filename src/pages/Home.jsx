@@ -45,7 +45,7 @@ export default function Home() {
         setCatsLoading(false);
       });
 
-    fetchProducts({ limit: 24, fields: 'card' })
+    fetchProducts({ limit: 12, fields: 'card' })
       .then(prodsData => {
         const productList = Array.isArray(prodsData)
           ? prodsData

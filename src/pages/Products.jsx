@@ -113,7 +113,7 @@ export default function Products() {
       setLoadError('');
       setPage(1);
       try {
-        const params = { page: 1, limit: 24, fields: 'card' };
+        const params = { page: 1, limit: 12, fields: 'card' };
         const isAllSelected = !categoryParam || categoryParam === 'All Categories' || categoryParam === 'All Products' || categoryParam === 'All';
         
         const selectedCategory = !isAllSelected
@@ -157,7 +157,7 @@ export default function Products() {
     const nextPage = page + 1;
     setLoadingMore(true);
     try {
-      const params = { page: nextPage, limit: 24, fields: 'card' };
+      const params = { page: nextPage, limit: 12, fields: 'card' };
       const isAllSelected = !categoryParam || categoryParam === 'All Categories' || categoryParam === 'All Products' || categoryParam === 'All';
       const selectedCategory = !isAllSelected
         ? activeCategoryObj?.slug || categoryParam

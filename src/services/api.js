@@ -6,18 +6,18 @@ const responseData = response => response.data;
 
 const apiCache = new Map();
 const inFlightRequests = new Map();
-const STORAGE_PREFIX = 'ns_stone_cache_v1:';
+const STORAGE_PREFIX = 'ns_stone_cache_v2:';
 
 const readStorageCache = key => {
-  if (typeof sessionStorage === 'undefined') return null;
+  if (typeof localStorage === 'undefined') return null;
   try {
-    const raw = sessionStorage.getItem(STORAGE_PREFIX + key);
+    const raw = localStorage.getItem(STORAGE_PREFIX + key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed && Date.now() < parsed.expiresAt) {
-      return parsed.data;
+    if (parsed && parsed.data !== undefined) {
+      return { data: parsed.data, isFresh: Date.now() < parsed.expiresAt };
     }
-    sessionStorage.removeItem(STORAGE_PREFIX + key);
+    localStorage.removeItem(STORAGE_PREFIX + key);
   } catch {
     return null;
   }
@@ -25,12 +25,11 @@ const readStorageCache = key => {
 };
 
 const writeStorageCache = (key, data, ttlMs) => {
-  if (typeof sessionStorage === 'undefined') return;
+  if (typeof localStorage === 'undefined') return;
   try {
     const serialized = JSON.stringify({ data, expiresAt: Date.now() + ttlMs });
-    // Skip storing oversized base64-heavy payloads (> 750 KB) to avoid quota issues
-    if (serialized.length <= 750000) {
-      sessionStorage.setItem(STORAGE_PREFIX + key, serialized);
+    if (serialized.length <= 2500000) {
+      localStorage.setItem(STORAGE_PREFIX + key, serialized);
     }
   } catch {
     // Ignore storage quota errors
@@ -39,11 +38,11 @@ const writeStorageCache = (key, data, ttlMs) => {
 
 export const invalidateCatalogCache = () => {
   apiCache.clear();
-  if (typeof sessionStorage !== 'undefined') {
+  if (typeof localStorage !== 'undefined') {
     try {
-      Object.keys(sessionStorage)
+      Object.keys(localStorage)
         .filter(k => k.startsWith(STORAGE_PREFIX))
-        .forEach(k => sessionStorage.removeItem(k));
+        .forEach(k => localStorage.removeItem(k));
     } catch {
       // Ignore storage errors
     }
@@ -57,8 +56,21 @@ const cachedGet = (key, fetcher, ttlMs = 30000) => {
   }
   const persisted = readStorageCache(key);
   if (persisted !== null) {
-    apiCache.set(key, { data: persisted, expiresAt: Date.now() + ttlMs });
-    return Promise.resolve(persisted);
+    apiCache.set(key, { data: persisted.data, expiresAt: Date.now() + ttlMs });
+    if (!persisted.isFresh && !inFlightRequests.has(key)) {
+      const bg = fetcher()
+        .then(data => {
+          apiCache.set(key, { data, expiresAt: Date.now() + ttlMs });
+          writeStorageCache(key, data, ttlMs);
+          inFlightRequests.delete(key);
+          return data;
+        })
+        .catch(() => {
+          inFlightRequests.delete(key);
+        });
+      inFlightRequests.set(key, bg);
+    }
+    return Promise.resolve(persisted.data);
   }
   if (inFlightRequests.has(key)) {
     return inFlightRequests.get(key);
