@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, MapPin, LocateFixed, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { useLocationContext } from '../../context/LocationContext';
 
@@ -53,6 +53,7 @@ export default function LocationModal() {
   const [detecting, setDetecting] = useState(false);
   const [statusResult, setStatusResult] = useState(null);
   const [error, setError] = useState('');
+  const autoCloseTimerRef = useRef(null);
 
   useEffect(() => {
     if (isLocationModalOpen) {
@@ -60,17 +61,32 @@ export default function LocationModal() {
       setStatusResult(null);
       setError('');
     }
+    return () => {
+      if (autoCloseTimerRef.current) {
+        clearTimeout(autoCloseTimerRef.current);
+        autoCloseTimerRef.current = null;
+      }
+    };
   }, [isLocationModalOpen, location?.pincode]);
 
   if (!isLocationModalOpen) return null;
 
   const verifyPincode = async clean => {
+    if (autoCloseTimerRef.current) {
+      clearTimeout(autoCloseTimerRef.current);
+      autoCloseTimerRef.current = null;
+    }
     setChecking(true);
     setError('');
     setStatusResult(null);
     try {
       const result = await checkAndSetPincode(clean);
       setStatusResult(result);
+      if (result?.serviceable) {
+        autoCloseTimerRef.current = setTimeout(() => {
+          setIsLocationModalOpen(false);
+        }, 900);
+      }
     } catch (err) {
       setError(err.message || 'Unable to verify pincode availability.');
     } finally {
