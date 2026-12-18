@@ -4,20 +4,15 @@ import { useAuth } from './AuthContext';
 
 const LocationContext = createContext();
 
-const DEFAULT_GUEST_LOCATION = {
-  pincode: '560001',
-  city: 'Bengaluru',
-  state: 'Karnataka',
-  serviceable: true,
-  distanceKm: 0,
-  warehouseName: 'Bengaluru Central Hub',
-  estimatedDelivery: 'Delivery in 60 mins',
-  deliveryMessage: 'Express dispatch available from our Bengaluru hub.'
+const getUserLocationKey = user => {
+  const userId = user?._id || user?.id;
+  return userId ? `ns_stone_user_location_${userId}` : null;
 };
 
 export const LocationProvider = ({ children }) => {
   const { user, isAuthenticated, updateProfile } = useAuth();
   const prevAuthRef = useRef(isAuthenticated);
+  const hasAutoPromptedRef = useRef(false);
 
   const [location, setLocation] = useState(() => {
     try {
@@ -27,7 +22,7 @@ export const LocationProvider = ({ children }) => {
         if (parsed && parsed.pincode) return parsed;
       }
     } catch (e) {}
-    return DEFAULT_GUEST_LOCATION;
+    return null;
   });
 
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
@@ -66,13 +61,32 @@ export const LocationProvider = ({ children }) => {
             });
           });
       } else {
-        setLocation(null);
+        let savedUserLoc = null;
+        try {
+          const userKey = getUserLocationKey(user);
+          const raw = userKey ? localStorage.getItem(userKey) : null;
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.pincode) savedUserLoc = parsed;
+          }
+        } catch (e) {}
+        setLocation(savedUserLoc);
+        if (!savedUserLoc && !hasAutoPromptedRef.current) {
+          hasAutoPromptedRef.current = true;
+          setIsLocationModalOpen(true);
+        }
       }
     } else if (prevAuthRef.current && !isAuthenticated) {
-      // User just logged out: clear authenticated location and reset to guest default
+      // User just logged out: clear authenticated location and prompt to set location
       localStorage.removeItem('ns_stone_guest_location');
       localStorage.removeItem('ns_stone_location');
-      setLocation(DEFAULT_GUEST_LOCATION);
+      setLocation(null);
+      hasAutoPromptedRef.current = true;
+      setIsLocationModalOpen(true);
+    } else if (!isAuthenticated && !location?.pincode && !hasAutoPromptedRef.current) {
+      // First visit as guest with no saved location: automatically open location modal
+      hasAutoPromptedRef.current = true;
+      setIsLocationModalOpen(true);
     }
 
     prevAuthRef.current = isAuthenticated;
@@ -142,6 +156,15 @@ export const LocationProvider = ({ children }) => {
         );
         await updateProfile({ addresses: updatedAddresses });
       }
+    }
+
+    if (isAuthenticated && user) {
+      try {
+        const userKey = getUserLocationKey(user);
+        if (userKey) {
+          localStorage.setItem(userKey, JSON.stringify(nextLocation));
+        }
+      } catch (e) {}
     }
 
     setLocation(nextLocation);

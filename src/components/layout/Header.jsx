@@ -390,18 +390,20 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
               className="hidden sm:flex flex-col items-start text-left cursor-pointer flex-shrink-0 hover:opacity-80 transition-opacity"
               title="Change delivery location"
             >
-              <span className={`text-[16px] lg:text-[19px] font-extrabold leading-tight tracking-tight ${location?.serviceable !== false ? 'text-[#111827]' : 'text-[#D9304F]'}`}>
-                {location?.serviceable !== false
-                  ? (location?.estimatedDelivery || 'Delivery in 60–90 mins')
-                  : 'Currently unavailable'}
+              <span className={`text-[16px] lg:text-[19px] font-extrabold leading-tight tracking-tight ${location?.serviceable === false ? 'text-[#D9304F]' : 'text-[#111827]'}`}>
+                {!location?.pincode
+                  ? 'Select Location'
+                  : location.serviceable !== false
+                    ? (location.estimatedDelivery || 'Delivery available')
+                    : 'Currently unavailable'}
               </span>
               <span className="flex items-center gap-1.5 text-[13px] lg:text-[14px] font-medium text-[#4B5563] mt-0.5">
                 {location?.pincode ? (
                   <span>
-                    Deliver to {location.city || 'Bengaluru'} · {location.pincode}
+                    Deliver to {location.city ? `${location.city} · ` : ''}{location.pincode}
                   </span>
                 ) : (
-                  <span>Select Location</span>
+                  <span>Set delivery pincode</span>
                 )}
                 <span className="text-[10px] leading-none text-[#4B5563]">▼</span>
               </span>
@@ -557,13 +559,19 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
             className="w-full flex items-center justify-between text-left cursor-pointer py-1"
             title="Change delivery location"
           >
-            <span className={`text-[12px] font-bold leading-tight ${location?.serviceable !== false ? 'text-[#111827]' : 'text-[#D9304F]'}`}>
-              {location?.serviceable !== false
-                ? (location?.estimatedDelivery || 'Delivery in 60–90 mins')
-                : 'Currently unavailable'}
+            <span className={`text-[12px] font-bold leading-tight ${location?.serviceable === false ? 'text-[#D9304F]' : 'text-[#111827]'}`}>
+              {!location?.pincode
+                ? 'Select Location'
+                : location.serviceable !== false
+                  ? (location.estimatedDelivery || 'Delivery available')
+                  : 'Currently unavailable'}
             </span>
             <span className="text-[11.5px] font-medium text-[#4B5563] leading-tight flex items-center gap-1 flex-shrink-0">
-              <span>{location?.pincode ? `${location.city || 'Bengaluru'} · ${location.pincode}` : 'Select Location'}</span>
+              <span>
+                {location?.pincode
+                  ? `${location.city ? `${location.city} · ` : ''}${location.pincode}`
+                  : 'Set pincode'}
+              </span>
               <span className="text-[9px]">▼</span>
             </span>
           </button>
