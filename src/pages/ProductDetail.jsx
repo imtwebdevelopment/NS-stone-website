@@ -491,11 +491,35 @@ export default function ProductDetail() {
                 {/* Dynamic Pincode Delivery Estimate */}
                 <div className="mt-2.5 flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#e2e3e1] text-[14px]">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Truck className={`w-4 h-4 flex-shrink-0 ${deliveryLocation?.serviceable ? 'text-[#16803C]' : 'text-rose-600'}`} />
-                    <span className={`font-medium truncate ${deliveryLocation?.serviceable ? 'text-[#171717]' : 'text-rose-700'}`}>
-                      {deliveryLocation?.serviceable
-                        ? `${deliveryLocation.estimatedDelivery} to ${deliveryLocation.city} (${deliveryLocation.pincode})`
-                        : `Currently unavailable at ${deliveryLocation?.pincode}`}
+                    <Truck
+                      className={`w-4 h-4 flex-shrink-0 ${
+                        !deliveryLocation?.pincode
+                          ? 'text-neutral-500'
+                          : deliveryLocation.serviceable
+                            ? 'text-[#16803C]'
+                            : 'text-rose-600'
+                      }`}
+                    />
+                    <span
+                      className={`font-medium truncate ${
+                        !deliveryLocation?.pincode || deliveryLocation.serviceable
+                          ? 'text-[#171717]'
+                          : 'text-rose-700'
+                      }`}
+                    >
+                      {!deliveryLocation?.pincode
+                        ? 'Select location to check delivery availability'
+                        : deliveryLocation.serviceable
+                          ? `${deliveryLocation.estimatedDelivery || 'Available for delivery'} to ${
+                              deliveryLocation.city
+                                ? `${deliveryLocation.city} (${deliveryLocation.pincode})`
+                                : deliveryLocation.pincode
+                            }`
+                          : `Currently unavailable for delivery at ${
+                              deliveryLocation.city
+                                ? `${deliveryLocation.city} (${deliveryLocation.pincode})`
+                                : deliveryLocation.pincode
+                            }`}
                     </span>
                   </div>
                   <button
@@ -503,7 +527,7 @@ export default function ProductDetail() {
                     onClick={() => setIsLocationModalOpen(true)}
                     className="text-[11px] font-bold text-black hover:underline flex-shrink-0 cursor-pointer"
                   >
-                    Change
+                    {deliveryLocation?.pincode ? 'Change' : 'Select'}
                   </button>
                 </div>
               </div>

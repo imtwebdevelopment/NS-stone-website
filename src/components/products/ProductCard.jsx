@@ -3,15 +3,19 @@ import { Link } from 'react-router-dom';
 import { Heart, Star, Check, Package } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
+import { useLocationContext } from '../../context/LocationContext';
 import { getProductPricing } from '../../utils/productPricing';
 
 export default function ProductCard({ product }) {
   const { addToCart, setIsCartOpen } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
+  const { location } = useLocationContext();
   const [addedAnimation, setAddedAnimation] = useState(false);
   const productId = product.id || product._id || product.slug;
   const isWishlisted = isInWishlist(productId);
   const { originalPrice, effectivePrice, discountPercent, hasPrice } = getProductPricing(product);
+  const isLocationChecked = Boolean(location?.pincode);
+  const isDeliverableToLocation = !isLocationChecked || location?.serviceable !== false;
 
   const availableStock = Number.isSafeInteger(product.stock) && product.stock >= 0
     ? product.stock
@@ -167,6 +171,11 @@ export default function ProductCard({ product }) {
             >
               {availability}
             </span>
+            {isLocationChecked && !isDeliverableToLocation && (
+              <span className="bg-rose-50 text-rose-700 text-[10.5px] sm:text-[11px] font-medium px-2 py-0.5 rounded">
+                Unavailable at {location.pincode}
+              </span>
+            )}
             {product.rating != null && (
               <span className="inline-flex items-center gap-0.5 bg-[#FFFBEB] text-[#92400E] text-[10.5px] sm:text-[11px] font-medium px-1.5 py-0.5 rounded">
                 <Star className="w-2.5 h-2.5 fill-amber-500 text-amber-500" />
