@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { resolveImageUrl } from '../services/apiClient';
-import { fetchProductById } from '../services/api';
+import { fetchProductById, fetchDeliveryQuoteApi } from '../services/api';
 import { getProductPricing } from '../utils/productPricing';
+import { useLocationContext } from './LocationContext';
 
 const DEFAULT_CART_CONTEXT = {
   cartItems: [],
@@ -10,6 +11,8 @@ const DEFAULT_CART_CONTEXT = {
   cartSubtotal: 0,
   cartTotal: 0,
   cartDeliveryCharge: 0,
+  deliveryQuote: null,
+  deliveryQuoteLoading: false,
   cartPricingLoading: false,
   cartPricingError: '',
   cartStockError: '',
@@ -29,6 +32,7 @@ const DEFAULT_CART_CONTEXT = {
 const CartContext = createContext(DEFAULT_CART_CONTEXT);
 
 export const CartProvider = ({ children }) => {
+  const { location } = useLocationContext();
   const [cartItems, setCartItems] = useState(() => {
     try {
       const saved = localStorage.getItem('ns_stone_cart');
@@ -46,6 +50,9 @@ export const CartProvider = ({ children }) => {
   const [cartPricingLoading, setCartPricingLoading] = useState(false);
   const [cartPricingError, setCartPricingError] = useState('');
   const [cartStockMessage, setCartStockMessage] = useState('');
+  const [deliveryQuote, setDeliveryQuote] = useState(null);
+  const [deliveryQuoteLoading, setDeliveryQuoteLoading] = useState(false);
+  const quoteRequestIdRef = useRef(0);
 
   useEffect(() => {
     if (cartItems.length === 0) return undefined;
@@ -232,6 +239,44 @@ export const CartProvider = ({ children }) => {
     return '';
   }, '') || cartStockMessage;
   const cartSubtotal = cartItems.reduce((sum, item) => sum + (Number(item.price) || 0) * item.quantity, 0);
+
+  // Fetch location-based delivery quote whenever selected pincode or product subtotal changes
+  useEffect(() => {
+    const cleanPin = String(location?.pincode || '').trim();
+    const reqId = ++quoteRequestIdRef.current;
+
+    // Immediately invalidate previous quote so stale charges are never shown
+    setDeliveryQuote(null);
+
+    if (cartItems.length === 0 || !/^[1-9][0-9]{5}$/.test(cleanPin)) {
+      setDeliveryQuoteLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setDeliveryQuoteLoading(true);
+    fetchDeliveryQuoteApi(cleanPin, cartSubtotal)
+      .then(quote => {
+        if (!cancelled && reqId === quoteRequestIdRef.current && String(quote?.pincode || '').trim() === cleanPin) {
+          setDeliveryQuote(quote);
+        }
+      })
+      .catch(() => {
+        if (!cancelled && reqId === quoteRequestIdRef.current) {
+          setDeliveryQuote(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled && reqId === quoteRequestIdRef.current) {
+          setDeliveryQuoteLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [location?.pincode, cartSubtotal, cartItems.length]);
+
   const couponDiscount = couponCode === 'STONE10'
     ? Math.min(Math.round(cartSubtotal * 0.1), 1000)
     : couponCode === 'WELCOME100'
@@ -255,10 +300,17 @@ export const CartProvider = ({ children }) => {
   };
   const removeCoupon = () => setCouponCode('');
 
-  const cartDeliveryCharge = cartItems.reduce(
-    (sum, item) => sum + (Math.max(0, Number(item.deliveryCharge) || 0) * (Number(item.quantity) || 1)),
-    0
-  );
+  const activeDeliveryQuote =
+    deliveryQuote && String(deliveryQuote.pincode || '').trim() === String(location?.pincode || '').trim()
+      ? deliveryQuote
+      : null;
+
+  const cartDeliveryCharge =
+    cartItems.length === 0
+      ? 0
+      : activeDeliveryQuote && activeDeliveryQuote.serviceable
+        ? Math.max(0, Number(activeDeliveryQuote.deliveryCharge) || 0)
+        : 0;
 
   return (
     <CartContext.Provider
@@ -273,6 +325,8 @@ export const CartProvider = ({ children }) => {
         cartSubtotal,
         cartTotal: cartSubtotal,
         cartDeliveryCharge,
+        deliveryQuote: activeDeliveryQuote,
+        deliveryQuoteLoading,
         cartPricingLoading,
         cartPricingError,
         cartStockError,

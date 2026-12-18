@@ -28,6 +28,8 @@ export default function CartDrawer() {
     cartCount,
     cartSubtotal,
     cartDeliveryCharge,
+    deliveryQuote,
+    deliveryQuoteLoading,
     cartStockError,
     cartStockMessage
   } = useCart();
@@ -76,6 +78,7 @@ export default function CartDrawer() {
   };
 
   const deliveryCharge = Math.max(0, Number(cartDeliveryCharge) || 0);
+  const isLocationUnserviceable = Boolean(location?.pincode && (location?.serviceable === false || deliveryQuote?.serviceable === false));
   const finalTotal = Math.max(0, cartSubtotal - appliedDiscount + deliveryCharge);
   const hasUnpricedItems = cartItems.some(
     item => item.price === null || item.price === undefined || !Number.isFinite(Number(item.price))
@@ -101,7 +104,7 @@ export default function CartDrawer() {
 
       {/* Right-side Slide-in Drawer: 100% width on mobile, ~560px on desktop */}
       <div className="relative z-10 w-full sm:w-[560px] max-w-full bg-white h-full shadow-2xl flex flex-col overflow-hidden">
-        
+
         {/* Cart Header */}
         <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-white border-b border-[#E5E7EB] flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-3">
@@ -128,7 +131,7 @@ export default function CartDrawer() {
 
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto bg-[#F8FAFC] p-3.5 sm:p-5 space-y-3.5 min-h-0">
-          
+
           {/* Delivery Location Bar */}
           <div className="bg-white border border-[#E5E7EB] rounded-xl p-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -319,9 +322,22 @@ export default function CartDrawer() {
                     <div className="flex justify-between text-[#666666]">
                       <span>Delivery Charge</span>
                       <span className="font-semibold text-[#222222]">
-                        {deliveryCharge === 0 ? 'FREE' : `₹${deliveryCharge.toLocaleString('en-IN')}`}
+                        {!location?.pincode
+                          ? 'Select location'
+                          : deliveryQuoteLoading
+                            ? <span className="text-[#6B7280] font-medium">Calculating...</span>
+                            : isLocationUnserviceable
+                              ? <span className="text-rose-600">Unavailable</span>
+                              : deliveryCharge === 0
+                                ? <span className="text-[#167333] font-bold">FREE</span>
+                                : `₹${deliveryCharge.toLocaleString('en-IN')}`}
                       </span>
                     </div>
+                    {deliveryQuote?.serviceable && deliveryQuote?.amountForFreeDelivery > 0 && (
+                      <p className="text-[11px] text-[#167333] font-medium">
+                        Add ₹{Number(deliveryQuote.amountForFreeDelivery).toLocaleString('en-IN')} more for FREE delivery
+                      </p>
+                    )}
                     <div className="flex justify-between pt-2 border-t border-[#E5E5E5] font-bold text-base text-[#222222]">
                       <span>Grand Total</span>
                       <span>₹{finalTotal.toLocaleString('en-IN')}</span>
@@ -338,15 +354,31 @@ export default function CartDrawer() {
           <div className="bg-white border-t border-[#E5E7EB] p-4 sm:p-5 flex-shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
             <div className="flex items-center justify-between text-xs text-[#6B7280] mb-1">
               <span>Subtotal: ₹{cartSubtotal.toLocaleString('en-IN')}</span>
-              <span>Shipping: {deliveryCharge === 0 ? 'FREE' : `₹${deliveryCharge.toLocaleString('en-IN')}`}</span>
+              <span>
+                Delivery:{' '}
+                {!location?.pincode
+                  ? 'Select location'
+                  : deliveryQuoteLoading
+                    ? 'Calculating...'
+                    : isLocationUnserviceable
+                      ? 'Unavailable'
+                      : deliveryCharge === 0
+                        ? 'FREE'
+                        : `₹${deliveryCharge.toLocaleString('en-IN')}`}
+              </span>
             </div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm font-bold text-[#111827]">Total Amount</span>
               <span className="text-lg font-bold text-[#111827]">₹{finalTotal.toLocaleString('en-IN')}</span>
             </div>
+            {isLocationUnserviceable && (
+              <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 mb-2.5">
+                Delivery is unavailable at pincode {location.pincode}. Change location to place an order.
+              </p>
+            )}
             <button
               type="button"
-              disabled={hasUnpricedItems}
+              disabled={hasUnpricedItems || isLocationUnserviceable || deliveryQuoteLoading}
               onClick={handleCheckoutClick}
               className="w-full bg-[#167333] hover:bg-[#125C29] text-white rounded-xl py-3.5 px-4 flex items-center justify-center gap-2 text-[15px] font-bold cursor-pointer transition-colors disabled:opacity-60"
             >

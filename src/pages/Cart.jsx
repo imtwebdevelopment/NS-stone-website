@@ -14,6 +14,7 @@ import {
   Package
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useLocationContext } from '../context/LocationContext';
 
 export default function Cart() {
   const {
@@ -22,6 +23,9 @@ export default function Cart() {
     updateQuantity,
     cartTotal,
     cartCount,
+    cartDeliveryCharge,
+    deliveryQuote,
+    deliveryQuoteLoading,
     couponCode,
     couponDiscount,
     cartStockError,
@@ -30,6 +34,7 @@ export default function Cart() {
     cartPricingLoading,
     cartPricingError
   } = useCart();
+  const { location } = useLocationContext();
 
   const [inputCoupon, setInputCoupon] = React.useState('');
   const [couponError, setCouponError] = React.useState('');
@@ -47,10 +52,8 @@ export default function Cart() {
     }
   };
 
-  const finalShipping = cart.reduce(
-    (sum, item) => sum + (Math.max(0, Number(item.deliveryCharge) || 0) * (Number(item.quantity) || 1)),
-    0
-  );
+  const finalShipping = Math.max(0, Number(cartDeliveryCharge) || 0);
+  const isLocationUnserviceable = Boolean(location?.pincode && (location?.serviceable === false || deliveryQuote?.serviceable === false));
   const finalTotal = Math.max(0, cartTotal + finalShipping - couponDiscount);
   const hasUnpricedItems = cart.some(item => item.price === null || item.price === undefined || !Number.isFinite(Number(item.price)));
 
@@ -252,15 +255,26 @@ export default function Cart() {
               )}
 
               <div className="flex justify-between">
-                <span>Estimated Shipping:</span>
+                <span>Delivery Charge:</span>
                 <span className="font-semibold text-black">
-                  {finalShipping === 0 ? (
+                  {!location?.pincode ? (
+                    <span className="text-neutral-500 font-medium">Select location</span>
+                  ) : deliveryQuoteLoading ? (
+                    <span className="text-neutral-500 font-medium">Calculating...</span>
+                  ) : isLocationUnserviceable ? (
+                    <span className="text-rose-600 font-bold">Unavailable</span>
+                  ) : finalShipping === 0 ? (
                     <span className="text-emerald-700 font-bold uppercase text-[11px]">FREE</span>
                   ) : (
-                    `₹${finalShipping}`
+                    `₹${finalShipping.toLocaleString('en-IN')}`
                   )}
                 </span>
               </div>
+              {deliveryQuote?.serviceable && deliveryQuote?.amountForFreeDelivery > 0 && (
+                <p className="text-[11px] text-emerald-700 font-medium">
+                  Add ₹{Number(deliveryQuote.amountForFreeDelivery).toLocaleString('en-IN')} more for FREE delivery
+                </p>
+              )}
 
               <div className="flex justify-between pt-3 border-t border-neutral-200 text-base font-bold text-black">
                 <span>Total Amount:</span>
@@ -292,9 +306,14 @@ export default function Cart() {
                   {cartStockError}
                 </p>
               )}
+              {isLocationUnserviceable && (
+                <p role="alert" className="mb-3 text-xs text-rose-900 bg-rose-50 border border-rose-200 rounded-xl p-3">
+                  Delivery is unavailable at pincode {location.pincode}. Please change your delivery location before checkout.
+                </p>
+              )}
               <button
                 onClick={() => navigate('/checkout')}
-                disabled={hasUnpricedItems || Boolean(cartStockError)}
+                disabled={hasUnpricedItems || Boolean(cartStockError) || isLocationUnserviceable || deliveryQuoteLoading}
                 className="w-full bg-[#328F1B] hover:bg-[#287515] text-white font-bold text-sm py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>Proceed to Checkout</span>

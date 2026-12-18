@@ -12,10 +12,10 @@ import {
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
-import { createOrder } from '../services/api';
+import { createOrder, fetchDeliveryQuoteApi } from '../services/api';
 
 export default function Checkout() {
-  const { cart, cartTotal, couponDiscount, cartStockError, clearCart } = useCart();
+  const { cart, cartTotal, couponCode, couponDiscount, cartStockError, clearCart } = useCart();
   const { user } = useAuth();
   const { location: deliveryLocation, checkAndSetPincode } = useLocationContext();
   const navigate = useNavigate();
@@ -39,15 +39,53 @@ export default function Checkout() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [checkoutQuote, setCheckoutQuote] = useState(null);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const quoteReqIdRef = React.useRef(0);
   const idempotencyKeyRef = React.useRef(
     typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID()
       : `ord-${Date.now()}-${Math.random().toString(36).slice(2)}`
   );
 
-  const shippingPrice = cart.reduce(
-    (sum, item) => sum + (Math.max(0, Number(item.deliveryCharge) || 0) * (Number(item.quantity) || 1)),
-    0
+  React.useEffect(() => {
+    const cleanPin = String(formData.pincode || '').trim();
+    const reqId = ++quoteReqIdRef.current;
+    setCheckoutQuote(null);
+    if (!/^[1-9][0-9]{5}$/.test(cleanPin)) {
+      setQuoteLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setQuoteLoading(true);
+    fetchDeliveryQuoteApi(cleanPin, cartTotal)
+      .then(quote => {
+        if (!cancelled && reqId === quoteReqIdRef.current && String(quote?.pincode || '').trim() === cleanPin) {
+          setCheckoutQuote(quote);
+        }
+      })
+      .catch(() => {
+        if (!cancelled && reqId === quoteReqIdRef.current) {
+          setCheckoutQuote(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled && reqId === quoteReqIdRef.current) {
+          setQuoteLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [formData.pincode, cartTotal]);
+
+  const shippingPrice = checkoutQuote?.serviceable
+    ? Math.max(0, Number(checkoutQuote.deliveryCharge) || 0)
+    : 0;
+  const isPincodeUnserviceable = Boolean(
+    /^[1-9][0-9]{5}$/.test(String(formData.pincode || '').trim()) &&
+    checkoutQuote &&
+    !checkoutQuote.serviceable
   );
   const totalPrice = Math.max(0, cartTotal + shippingPrice - couponDiscount);
   const hasUnpricedItems = cart.some(item =>
@@ -173,6 +211,7 @@ export default function Checkout() {
         itemsPrice: cartTotal,
         shippingPrice,
         discountAmount: couponDiscount,
+        couponCode,
         totalPrice
       };
 
@@ -452,26 +491,45 @@ export default function Checkout() {
 
               <div className="space-y-2 text-xs sm:text-sm pt-3 border-t border-neutral-200">
                 <div className="flex justify-between text-neutral-600">
-                  <span>Subtotal</span>
+                  <span>Product Subtotal</span>
                   <span className="font-semibold text-black">₹{cartTotal.toLocaleString('en-IN')}</span>
                 </div>
+                <div className="flex justify-between text-neutral-600">
+                  <span>Delivery Charge</span>
+                  <span className="font-semibold text-black">
+                    {quoteLoading ? (
+                      <span className="text-neutral-500">Calculating...</span>
+                    ) : isPincodeUnserviceable ? (
+                      <span className="text-rose-600 font-bold">Unavailable</span>
+                    ) : shippingPrice === 0 ? (
+                      <strong className="text-emerald-700">FREE</strong>
+                    ) : (
+                      `₹${shippingPrice.toLocaleString('en-IN')}`
+                    )}
+                  </span>
+                </div>
+                {checkoutQuote?.serviceable && checkoutQuote?.amountForFreeDelivery > 0 && (
+                  <p className="text-[11px] text-emerald-700 font-medium">
+                    Add ₹{Number(checkoutQuote.amountForFreeDelivery).toLocaleString('en-IN')} more for FREE delivery
+                  </p>
+                )}
                 {couponDiscount > 0 && (
                   <div className="flex justify-between text-emerald-700">
-                    <span>Coupon Discount</span>
+                    <span>Discount</span>
                     <span className="font-semibold">-₹{couponDiscount.toLocaleString('en-IN')}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-neutral-600">
-                  <span>Delivery Charges</span>
-                  <span className="font-semibold text-black">
-                    {shippingPrice === 0 ? <strong className="text-emerald-700">FREE</strong> : `₹${shippingPrice}`}
-                  </span>
-                </div>
                 <div className="flex justify-between pt-3 border-t border-neutral-200 text-lg font-bold text-black font-['Manrope']">
-                  <span>Total Amount</span>
+                  <span>Final Order Total</span>
                   <span>₹{totalPrice.toLocaleString('en-IN')}</span>
                 </div>
               </div>
+
+              {isPincodeUnserviceable && (
+                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
+                  {checkoutQuote?.message || 'Delivery is unavailable for the entered pincode.'}
+                </div>
+              )}
 
               {error && (
                 <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
@@ -486,7 +544,7 @@ export default function Checkout() {
 
               <button
                 type="submit"
-                disabled={isSubmitting || Boolean(cartStockError)}
+                disabled={isSubmitting || Boolean(cartStockError) || isPincodeUnserviceable || quoteLoading}
                 className="w-full bg-[#328F1B] hover:bg-[#287515] text-white font-bold text-sm py-3.5 rounded-lg shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <span>{isSubmitting ? 'Placing Order...' : `Place Order (₹${totalPrice.toLocaleString('en-IN')})`}</span>
