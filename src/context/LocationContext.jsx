@@ -10,7 +10,7 @@ const getUserLocationKey = user => {
 };
 
 export const LocationProvider = ({ children }) => {
-  const { user, isAuthenticated, updateProfile } = useAuth();
+  const { user, isAuthenticated, loading: authLoading, updateProfile } = useAuth();
   const prevAuthRef = useRef(isAuthenticated);
   const hasAutoPromptedRef = useRef(false);
 
@@ -29,6 +29,8 @@ export const LocationProvider = ({ children }) => {
 
   // Sync location when auth state or user's default address changes
   useEffect(() => {
+    if (authLoading) return;
+
     let active = true;
 
     if (isAuthenticated && user) {
@@ -93,7 +95,7 @@ export const LocationProvider = ({ children }) => {
     return () => {
       active = false;
     };
-  }, [isAuthenticated, user]);
+  }, [authLoading, isAuthenticated, user]);
 
   // Persist guest location only when not authenticated
   useEffect(() => {
