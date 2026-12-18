@@ -1780,14 +1780,19 @@ export default function Account() {
             onClick={() => setAddressModalOpen(false)}
           />
 
-          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl z-10 overflow-hidden my-auto border border-neutral-100 animate-in fade-in zoom-in-95 duration-150">
-            <div className="bg-[#111111] px-5 py-4 text-white flex items-center justify-between">
-              <h3 className="font-['Manrope'] font-bold text-base text-white">
-                {editingAddressIdx !== null ? 'Edit Delivery Address' : 'Add New Delivery Address'}
-              </h3>
+          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl z-10 overflow-hidden my-auto border border-[#E5E7EB] animate-in fade-in zoom-in-95 duration-150">
+            <div className="bg-white px-6 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#E8F7EE] border border-[#BBF7D0] flex items-center justify-center text-[#167333]">
+                  <MapPin className="w-4 h-4" />
+                </div>
+                <h3 className="font-headline font-bold text-[16px] text-[#111827]">
+                  {editingAddressIdx !== null ? 'Edit Delivery Address' : 'Add New Delivery Address'}
+                </h3>
+              </div>
               <button
                 onClick={() => setAddressModalOpen(false)}
-                className="p-1 rounded-md text-neutral-400 hover:text-white"
+                className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1811,7 +1816,7 @@ export default function Account() {
                     required
                     value={addressFormData.fullName}
                     onChange={e => setAddressFormData({ ...addressFormData, fullName: e.target.value })}
-                    className="w-full bg-white text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                    className="w-full bg-[#F9FAFB] text-xs p-2.5 rounded-xl border border-[#E5E7EB] focus:border-[#167333] focus:bg-white focus:outline-none transition-colors"
                     placeholder="Recipient's Name"
                   />
                 </div>
@@ -1825,7 +1830,7 @@ export default function Account() {
                     maxLength={10}
                     value={addressFormData.phone}
                     onChange={e => setAddressFormData({ ...addressFormData, phone: e.target.value.replace(/\D/g, '') })}
-                    className="w-full bg-white text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                    className="w-full bg-[#F9FAFB] text-xs p-2.5 rounded-xl border border-[#E5E7EB] focus:border-[#167333] focus:bg-white focus:outline-none transition-colors"
                     placeholder="10-digit mobile"
                   />
                 </div>
@@ -1869,7 +1874,7 @@ export default function Account() {
                     required
                     value={addressFormData.city}
                     onChange={e => setAddressFormData({ ...addressFormData, city: e.target.value })}
-                    className="w-full bg-white text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                    className="w-full bg-[#F9FAFB] text-xs p-2.5 rounded-xl border border-[#E5E7EB] focus:border-[#167333] focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
                 <div>
@@ -1881,7 +1886,7 @@ export default function Account() {
                     required
                     value={addressFormData.state}
                     onChange={e => setAddressFormData({ ...addressFormData, state: e.target.value })}
-                    className="w-full bg-white text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                    className="w-full bg-[#F9FAFB] text-xs p-2.5 rounded-xl border border-[#E5E7EB] focus:border-[#167333] focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
                 <div>
@@ -1894,7 +1899,7 @@ export default function Account() {
                     maxLength={6}
                     value={addressFormData.pincode}
                     onChange={e => setAddressFormData({ ...addressFormData, pincode: e.target.value.replace(/\D/g, '') })}
-                    className="w-full bg-white text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                    className="w-full bg-[#F9FAFB] text-xs p-2.5 rounded-xl border border-[#E5E7EB] focus:border-[#167333] focus:bg-white focus:outline-none transition-colors"
                     placeholder="6 digits"
                   />
                 </div>
@@ -1913,8 +1918,8 @@ export default function Account() {
                       onClick={() => setAddressFormData({ ...addressFormData, type })}
                       className={`text-xs px-3.5 py-1.5 rounded-xl font-semibold border transition-all cursor-pointer ${
                         addressFormData.type === type
-                          ? 'bg-[#278A24] text-white border-[#278A24]'
-                          : 'bg-white text-neutral-600 border-[#E8E5DF]'
+                          ? 'bg-[#167333] text-white border-[#167333]'
+                          : 'bg-white text-[#4B5563] border-[#E5E7EB] hover:border-[#D1D5DB]'
                       }`}
                     >
                       {type}
@@ -1929,25 +1934,25 @@ export default function Account() {
                   type="checkbox"
                   checked={addressFormData.isDefault}
                   onChange={e => setAddressFormData({ ...addressFormData, isDefault: e.target.checked })}
-                  className="rounded text-black focus:ring-black"
+                  className="rounded accent-[#167333] focus:ring-[#167333]"
                 />
-                <span className="text-xs text-neutral-700 font-medium">
+                <span className="text-xs text-[#374151] font-medium">
                   Make this my default delivery address
                 </span>
               </label>
 
-              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#E8E5DF]">
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#F1F5F9]">
                 <button
                   type="button"
                   onClick={() => setAddressModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-xs font-semibold text-neutral-700 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-xs font-semibold text-[#374151] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={addressSaving}
-                  className="px-5 py-2 rounded-xl bg-[#278A24] hover:bg-[#176B20] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2 rounded-xl bg-[#167333] hover:bg-[#125C29] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {addressSaving ? 'Saving...' : 'Save Address'}
                 </button>
