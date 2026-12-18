@@ -45,7 +45,10 @@ export default function Checkout() {
       : `ord-${Date.now()}-${Math.random().toString(36).slice(2)}`
   );
 
-  const shippingPrice = cartTotal > 1999 || cartTotal === 0 ? 0 : 150;
+  const shippingPrice = cart.reduce(
+    (sum, item) => sum + (Math.max(0, Number(item.deliveryCharge) || 0) * (Number(item.quantity) || 1)),
+    0
+  );
   const totalPrice = Math.max(0, cartTotal + shippingPrice - couponDiscount);
   const hasUnpricedItems = cart.some(item =>
     item.price === null || item.price === undefined || !Number.isFinite(Number(item.price))

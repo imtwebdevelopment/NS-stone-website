@@ -47,7 +47,10 @@ export default function Cart() {
     }
   };
 
-  const finalShipping = cartTotal > 1999 || cartTotal === 0 ? 0 : 150;
+  const finalShipping = cart.reduce(
+    (sum, item) => sum + (Math.max(0, Number(item.deliveryCharge) || 0) * (Number(item.quantity) || 1)),
+    0
+  );
   const finalTotal = Math.max(0, cartTotal + finalShipping - couponDiscount);
   const hasUnpricedItems = cart.some(item => item.price === null || item.price === undefined || !Number.isFinite(Number(item.price)));
 
@@ -84,7 +87,7 @@ export default function Cart() {
             Shopping Cart ({cartCount} {cartCount === 1 ? 'item' : 'items'})
           </h1>
           <p className="font-['Inter'] text-xs sm:text-sm text-neutral-500 mt-1">
-            Free shipping automatically applied for orders over ₹1,999.
+            Delivery charges are calculated dynamically based on your selected products.
           </p>
         </div>
 

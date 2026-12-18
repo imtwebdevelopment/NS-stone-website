@@ -9,6 +9,7 @@ const DEFAULT_CART_CONTEXT = {
   cartCount: 0,
   cartSubtotal: 0,
   cartTotal: 0,
+  cartDeliveryCharge: 0,
   cartPricingLoading: false,
   cartPricingError: '',
   cartStockError: '',
@@ -95,6 +96,7 @@ export const CartProvider = ({ children }) => {
           id: item.id,
           quantity: item.quantity,
           price: effectivePrice,
+          deliveryCharge: Math.max(0, Number(result.product.deliveryCharge) || 0),
           stock: effectiveStock,
           size: item.size || matchedVariant?.size || result.product.size || '',
           variantId: item.variantId || (matchedVariant?._id ? String(matchedVariant._id) : ''),
@@ -125,6 +127,7 @@ export const CartProvider = ({ children }) => {
         slug: item.slug,
         brand: item.brand,
         price: item.price,
+        deliveryCharge: Math.max(0, Number(item.deliveryCharge) || 0),
         stock: item.stock,
         quantity: item.quantity,
         size: item.size,
@@ -252,6 +255,11 @@ export const CartProvider = ({ children }) => {
   };
   const removeCoupon = () => setCouponCode('');
 
+  const cartDeliveryCharge = cartItems.reduce(
+    (sum, item) => sum + (Math.max(0, Number(item.deliveryCharge) || 0) * (Number(item.quantity) || 1)),
+    0
+  );
+
   return (
     <CartContext.Provider
       value={{
@@ -264,6 +272,7 @@ export const CartProvider = ({ children }) => {
         cartCount,
         cartSubtotal,
         cartTotal: cartSubtotal,
+        cartDeliveryCharge,
         cartPricingLoading,
         cartPricingError,
         cartStockError,
