@@ -48,7 +48,10 @@ export const LocationProvider = ({ children }) => {
               state: data.state || defaultAddr.state || '',
               serviceable: Boolean(data.serviceable),
               estimatedDelivery: data.estimatedDelivery || '',
-              deliveryMessage: data.deliveryMessage || data.message || ''
+              deliveryMessage: data.deliveryMessage || data.message || '',
+              deliveryCharge: data.deliveryCharge ?? null,
+              baseDeliveryCharge: data.baseDeliveryCharge ?? null,
+              freeDeliveryMinOrder: data.freeDeliveryMinOrder ?? null
             });
           })
           .catch(() => {
@@ -128,7 +131,10 @@ export const LocationProvider = ({ children }) => {
           state: data.state,
           serviceable: true,
           estimatedDelivery: data.estimatedDelivery,
-          deliveryMessage: data.deliveryMessage || ''
+          deliveryMessage: data.deliveryMessage || '',
+          deliveryCharge: data.deliveryCharge ?? null,
+          baseDeliveryCharge: data.baseDeliveryCharge ?? null,
+          freeDeliveryMinOrder: data.freeDeliveryMinOrder ?? null
         }
       : {
           pincode: cleanPin,

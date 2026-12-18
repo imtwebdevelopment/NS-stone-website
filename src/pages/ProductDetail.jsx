@@ -514,6 +514,10 @@ export default function ProductDetail() {
                               deliveryLocation.city
                                 ? `${deliveryLocation.city} (${deliveryLocation.pincode})`
                                 : deliveryLocation.pincode
+                            }${
+                              Number(deliveryLocation.baseDeliveryCharge ?? deliveryLocation.deliveryCharge) > 0
+                                ? ` • Delivery ₹${Number(deliveryLocation.baseDeliveryCharge ?? deliveryLocation.deliveryCharge).toLocaleString('en-IN')}`
+                                : ''
                             }`
                           : `Currently unavailable for delivery at ${
                               deliveryLocation.city
