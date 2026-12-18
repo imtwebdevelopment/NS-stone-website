@@ -93,29 +93,29 @@ export default function TrackOrder() {
   };
 
   return (
-    <div className="bg-white min-h-[calc(100vh-220px)] py-10 sm:py-14 md:py-16">
+    <div className="bg-[#F8FAFC] min-h-[calc(100vh-220px)] py-10 sm:py-14 md:py-16">
       {/* Centered Main Page Container (bounded max-w around 950px - 1000px) */}
       <div className="w-[94%] max-w-[960px] mx-auto space-y-6 sm:space-y-8">
         
         {/* Track Order Header */}
         <div className="text-center max-w-lg mx-auto">
-          <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#b8862d] bg-[#fbf3dc] px-3.5 py-1 rounded-full inline-block mb-2.5 border border-[#eedc9e]">
+          <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#167333] bg-[#E8F7EE] px-3.5 py-1 rounded-full inline-block mb-2.5 border border-[#BBF7D0]">
             ORDER STATUS &amp; DISPATCH
           </span>
-          <h1 className="font-['Manrope'] font-bold text-2xl sm:text-3xl text-[#111111] tracking-tight">
+          <h1 className="font-headline font-bold text-2xl sm:text-3xl text-[#111827] tracking-tight">
             Track Your Order
           </h1>
-          <p className="font-['Inter'] text-xs sm:text-[13px] text-neutral-500 mt-1.5 leading-relaxed">
+          <p className="font-body text-xs sm:text-[13.5px] text-[#6B7280] mt-1.5 leading-relaxed">
             Enter your Order ID (from your confirmation screen or SMS) to check live status.
           </p>
         </div>
 
         {/* Order Search Form Card (max-w around 860px centered) */}
-        <div className="max-w-[880px] mx-auto w-full bg-white rounded-2xl p-5 sm:p-7 border border-[#e2e3e1] shadow-2xs hover:shadow-xs transition-shadow">
+        <div className="max-w-[880px] mx-auto w-full bg-white rounded-2xl p-5 sm:p-7 border border-[#E5E7EB] shadow-sm">
           <form onSubmit={handleTrack} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
+                <label className="block text-xs font-semibold text-[#374151] mb-1.5">
                   Order Number *
                 </label>
                 <div className="relative">
@@ -125,13 +125,13 @@ export default function TrackOrder() {
                     placeholder="e.g. NSC-2026-83829"
                     value={orderNumber}
                     onChange={e => setOrderNumber(e.target.value)}
-                    className="w-full h-[46px] bg-[#fbfbfa] px-3.5 text-xs sm:text-sm rounded-xl border border-neutral-300 focus:outline-none focus:border-black focus:bg-white uppercase font-mono transition-all text-neutral-900 placeholder:text-neutral-400 placeholder:font-sans"
+                    className="w-full h-[46px] bg-[#F9FAFB] px-3.5 text-xs sm:text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:border-[#167333] focus:bg-white uppercase font-mono transition-all text-[#111827] placeholder:text-[#9CA3AF] placeholder:font-sans"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
+                <label className="block text-xs font-semibold text-[#374151] mb-1.5">
                   Registered Mobile Number (Optional verification)
                 </label>
                 <div className="relative">
@@ -140,7 +140,7 @@ export default function TrackOrder() {
                     placeholder="e.g. 9876543210"
                     value={phone}
                     onChange={e => setPhone(e.target.value)}
-                    className="w-full h-[46px] bg-[#fbfbfa] px-3.5 text-xs sm:text-sm rounded-xl border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all text-neutral-900 placeholder:text-neutral-400"
+                    className="w-full h-[46px] bg-[#F9FAFB] px-3.5 text-xs sm:text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:border-[#167333] focus:bg-white transition-all text-[#111827] placeholder:text-[#9CA3AF]"
                   />
                 </div>
               </div>
@@ -149,9 +149,9 @@ export default function TrackOrder() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-[48px] bg-[#111111] hover:bg-black text-[#ffdf9c] font-['Manrope'] font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-98 disabled:opacity-60 border border-neutral-800"
+              className="w-full h-[48px] bg-[#167333] hover:bg-[#125C29] text-white font-body font-semibold text-sm rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-98 disabled:opacity-60"
             >
-              <Search className="w-4 h-4 text-[#ffdf9c]" />
+              <Search className="w-4 h-4 text-white" />
               <span>{loading ? 'Searching...' : 'Check Status'}</span>
             </button>
           </form>
@@ -166,18 +166,18 @@ export default function TrackOrder() {
 
         {/* Order Results Section (matches 880px max-w card) */}
         {order && (
-          <div className="max-w-[880px] mx-auto w-full bg-white rounded-2xl p-5 sm:p-7 border border-[#e2e3e1] shadow-2xs space-y-6 animate-in fade-in duration-200">
+          <div className="max-w-[880px] mx-auto w-full bg-white rounded-2xl p-5 sm:p-7 border border-[#E5E7EB] shadow-sm space-y-6 animate-in fade-in duration-200">
             
             {/* Order Top Meta Banner */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-neutral-100 gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#F1F5F9] gap-3">
               <div>
-                <span className="text-[10px] uppercase font-bold text-neutral-400 block tracking-wider">
+                <span className="text-[10px] uppercase font-bold text-[#6B7280] block tracking-wider">
                   Order Reference
                 </span>
-                <span className="font-mono font-bold text-base sm:text-lg text-black block mt-0.5">
+                <span className="font-mono font-bold text-base sm:text-lg text-[#111827] block mt-0.5">
                   {order.orderNumber}
                 </span>
-                <span className="text-[11px] text-neutral-500 block mt-0.5">
+                <span className="text-[11px] text-[#6B7280] block mt-0.5">
                   Placed on {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', {
                     day: '2-digit',
                     month: 'short',
@@ -186,7 +186,7 @@ export default function TrackOrder() {
                 </span>
               </div>
               <div className="sm:text-right">
-                <span className="text-[10px] uppercase font-bold text-neutral-400 block tracking-wider">
+                <span className="text-[10px] uppercase font-bold text-[#6B7280] block tracking-wider">
                   Order Status
                 </span>
                 <span className={`inline-block border px-3 py-1 rounded-full text-xs font-bold mt-1 ${getStatusBadge(order.orderStatus)}`}>
@@ -196,8 +196,8 @@ export default function TrackOrder() {
             </div>
 
             {/* Visual Order Tracking Timeline */}
-            <div className="p-4 sm:p-6 bg-[#fbfbfa] rounded-2xl border border-neutral-200/90 space-y-3">
-              <h3 className="font-['Manrope'] font-bold text-xs uppercase tracking-wider text-neutral-600">
+            <div className="p-4 sm:p-6 bg-[#F3F8FC] rounded-2xl border border-[#C5DFF5] space-y-3">
+              <h3 className="font-headline font-bold text-xs uppercase tracking-wider text-[#374151]">
                 Live Shipment Timeline
               </h3>
 
