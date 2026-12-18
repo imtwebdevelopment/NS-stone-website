@@ -33,7 +33,8 @@ import {
   BadgeCheck,
   PackageCheck,
   LocateFixed,
-  Loader2
+  Loader2,
+  Camera
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -49,6 +50,7 @@ export default function Account() {
   const { addToCart } = useCart();
   const { location: deliveryLocation, checkAndSetPincode } = useLocationContext();
   const [detectingAddressLocation, setDetectingAddressLocation] = useState(false);
+  const [avatarSaving, setAvatarSaving] = useState(false);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -178,6 +180,67 @@ export default function Account() {
     params.delete('orderId');
     setSearchParams(params);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleProfileImageChange = async e => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setProfileError('Please select a valid image file (JPG, PNG, WEBP).');
+      return;
+    }
+    setProfileError('');
+    setProfileSuccess('');
+    setAvatarSaving(true);
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image file.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file.'));
+          img.onload = () => {
+            const maxDim = 256;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      const res = await updateProfile({ profileImage: dataUrl });
+      if (res?.success) {
+        setProfileSuccess('Profile photo updated successfully.');
+      } else {
+        setProfileError(res?.message || 'Unable to update profile photo.');
+      }
+    } catch (err) {
+      setProfileError(err?.message || 'Failed to upload profile photo.');
+    } finally {
+      setAvatarSaving(false);
+    }
+  };
+
+  const handleRemoveProfileImage = async () => {
+    setProfileError('');
+    setProfileSuccess('');
+    setAvatarSaving(true);
+    try {
+      const res = await updateProfile({ profileImage: '' });
+      if (res?.success) {
+        setProfileSuccess('Profile photo removed.');
+      } else {
+        setProfileError(res?.message || 'Unable to remove profile photo.');
+      }
+    } finally {
+      setAvatarSaving(false);
+    }
   };
 
   // Profile Save
@@ -381,8 +444,12 @@ export default function Account() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             {/* Avatar & User Details */}
             <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-              <div className="w-[54px] h-[54px] rounded-[12px] bg-[#EAF6E9] border border-[#278A24]/30 text-[#278A24] flex items-center justify-center font-sans font-bold text-xl flex-shrink-0 select-none">
-                {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+              <div className="w-[54px] h-[54px] rounded-[12px] bg-[#EAF6E9] border border-[#278A24]/30 text-[#278A24] flex items-center justify-center font-sans font-bold text-xl flex-shrink-0 select-none overflow-hidden">
+                {user.profileImage ? (
+                  <img src={user.profileImage} alt={user.name || 'Profile'} className="w-full h-full object-cover" />
+                ) : (
+                  user.name ? user.name.charAt(0).toUpperCase() : 'U'
+                )}
               </div>
 
               <div className="min-w-0 flex-1">
@@ -850,6 +917,50 @@ export default function Account() {
                     <span>{profileError}</span>
                   </div>
                 )}
+
+                {/* Profile Photo Upload Card */}
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-2xl bg-[#E8F7EE] border border-[#BBF7D0] text-[#167333] flex items-center justify-center font-headline font-bold text-2xl overflow-hidden flex-shrink-0">
+                      {user.profileImage ? (
+                        <img src={user.profileImage} alt={user.name || 'Profile'} className="w-full h-full object-cover" />
+                      ) : (
+                        user.name ? user.name.charAt(0).toUpperCase() : 'U'
+                      )}
+                    </div>
+                    <div>
+                      <h4 className="font-headline font-bold text-sm text-[#111827]">
+                        Profile Photo
+                      </h4>
+                      <p className="text-xs text-[#6B7280] mt-0.5">
+                        Upload a JPG, PNG, or WEBP photo for your account.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <label className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#167333] hover:bg-[#125C29] text-white text-xs font-semibold cursor-pointer transition-colors ${avatarSaving ? 'opacity-60 pointer-events-none' : ''}`}>
+                      {avatarSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
+                      <span>{avatarSaving ? 'Saving...' : user.profileImage ? 'Change Photo' : 'Upload Photo'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleProfileImageChange}
+                        className="hidden"
+                        disabled={avatarSaving}
+                      />
+                    </label>
+                    {user.profileImage && (
+                      <button
+                        type="button"
+                        disabled={avatarSaving}
+                        onClick={handleRemoveProfileImage}
+                        className="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-[#E5E7EB] hover:border-rose-200 text-xs font-semibold cursor-pointer transition-colors disabled:opacity-60"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
 
                 {/* Profile Data Display / Form */}
                 {isEditingProfile ? (

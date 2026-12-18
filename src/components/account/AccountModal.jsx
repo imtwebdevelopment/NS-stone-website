@@ -299,8 +299,12 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
               {/* Customer Profile Card */}
               <div className="p-4 bg-[#F3F8FC] rounded-2xl border border-[#C5DFF5]">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-11 h-11 rounded-full bg-[#167333] text-white flex items-center justify-center font-headline font-bold text-base shadow-xs flex-shrink-0">
-                    {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                  <div className="w-11 h-11 rounded-full bg-[#167333] text-white flex items-center justify-center font-headline font-bold text-base shadow-xs flex-shrink-0 overflow-hidden">
+                    {user.profileImage ? (
+                      <img src={user.profileImage} alt={user.name || 'Profile'} className="w-full h-full object-cover" />
+                    ) : (
+                      user.name ? user.name.charAt(0).toUpperCase() : 'U'
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 flex-wrap">

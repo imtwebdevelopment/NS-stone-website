@@ -483,11 +483,15 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
               title={isAuthenticated && user?.name ? `My Account (${user.name})` : 'Login'}
               aria-label={isAuthenticated && user?.name ? `My Account (${user.name})` : 'Login'}
             >
-              <div className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#F4F4F4] group-hover:bg-[#EAEAEA] flex items-center justify-center text-[#3D3D3D] transition-colors">
-                <svg className="w-[18px] h-[18px] sm:w-[21px] sm:h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="8" r="3.6" />
-                  <path d="M5.5 19.5c0-3.2 2.9-5.2 6.5-5.2s6.5 2 6.5 5.2" />
-                </svg>
+              <div className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#F4F4F4] group-hover:bg-[#EAEAEA] flex items-center justify-center text-[#3D3D3D] transition-colors overflow-hidden">
+                {isAuthenticated && user?.profileImage ? (
+                  <img src={user.profileImage} alt={user.name || 'Account'} className="w-full h-full object-cover" />
+                ) : (
+                  <svg className="w-[18px] h-[18px] sm:w-[21px] sm:h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="8" r="3.6" />
+                    <path d="M5.5 19.5c0-3.2 2.9-5.2 6.5-5.2s6.5 2 6.5 5.2" />
+                  </svg>
+                )}
                 {isAuthenticated && (
                   <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-[#167333] ring-2 ring-white" />
                 )}
