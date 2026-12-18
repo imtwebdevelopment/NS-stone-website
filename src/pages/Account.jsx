@@ -31,7 +31,9 @@ import {
   MessageCircle,
   X,
   BadgeCheck,
-  PackageCheck
+  PackageCheck,
+  LocateFixed,
+  Loader2
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -45,7 +47,8 @@ export default function Account() {
   const { user, logout, updateProfile } = useAuth();
   const { wishlist, removeFromWishlist } = useWishlist();
   const { addToCart } = useCart();
-  const { checkAndSetPincode } = useLocationContext();
+  const { location: deliveryLocation, checkAndSetPincode } = useLocationContext();
+  const [detectingAddressLocation, setDetectingAddressLocation] = useState(false);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -1500,20 +1503,21 @@ export default function Account() {
                   <button
                     onClick={() => {
                       setEditingAddressIdx(null);
+                      setAddressError('');
                       setAddressFormData({
                         fullName: user.name || '',
                         phone: user.phone || '',
                         house: '',
                         street: '',
-                        city: '',
-                        state: '',
-                        pincode: '',
+                        city: deliveryLocation?.city || '',
+                        state: deliveryLocation?.state || '',
+                        pincode: deliveryLocation?.pincode || '',
                         type: 'Home',
                         isDefault: addresses.length === 0
                       });
                       setAddressModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 bg-[#278A24] text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#176B20] transition-colors cursor-pointer self-start sm:self-auto"
+                    className="inline-flex items-center gap-1.5 bg-[#167333] text-white text-xs font-semibold px-4 py-2.5 rounded-xl hover:bg-[#125C29] transition-colors cursor-pointer self-start sm:self-auto"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add New Address</span>
@@ -1530,8 +1534,23 @@ export default function Account() {
                       Add your workshop, office or job-site addresses for quick ordering.
                     </p>
                     <button
-                      onClick={() => setAddressModalOpen(true)}
-                      className="inline-flex items-center gap-2 bg-[#278A24] text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-[#176B20] transition-colors cursor-pointer"
+                      onClick={() => {
+                        setEditingAddressIdx(null);
+                        setAddressError('');
+                        setAddressFormData({
+                          fullName: user.name || '',
+                          phone: user.phone || '',
+                          house: '',
+                          street: '',
+                          city: deliveryLocation?.city || '',
+                          state: deliveryLocation?.state || '',
+                          pincode: deliveryLocation?.pincode || '',
+                          type: 'Home',
+                          isDefault: true
+                        });
+                        setAddressModalOpen(true);
+                      }}
+                      className="inline-flex items-center gap-2 bg-[#167333] text-white text-xs font-semibold px-5 py-2.5 rounded-xl hover:bg-[#125C29] transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add First Address</span>
@@ -1799,6 +1818,101 @@ export default function Account() {
             </div>
 
             <form onSubmit={handleSaveAddress} className="p-5 sm:p-6 space-y-3.5">
+              <button
+                type="button"
+                disabled={detectingAddressLocation}
+                onClick={() => {
+                  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+                    setAddressError('Geolocation is not supported by your browser.');
+                    return;
+                  }
+                  setDetectingAddressLocation(true);
+                  setAddressError('');
+                  navigator.geolocation.getCurrentPosition(
+                    async pos => {
+                      try {
+                        const { latitude, longitude } = pos.coords;
+                        let city = '';
+                        let state = '';
+                        let pincode = '';
+                        let street = '';
+                        try {
+                          const res = await fetch(
+                            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}&addressdetails=1`,
+                            { headers: { Accept: 'application/json' } }
+                          );
+                          if (res.ok) {
+                            const data = await res.json();
+                            const addr = data?.address || {};
+                            city = addr.city || addr.town || addr.village || addr.state_district || '';
+                            state = addr.state || '';
+                            const pinMatch = String(addr.postcode || data?.display_name || '').match(/\b([1-9][0-9]{5})\b/);
+                            pincode = pinMatch ? pinMatch[1] : '';
+                            street = [addr.road, addr.suburb || addr.neighbourhood].filter(Boolean).join(', ');
+                          }
+                        } catch {
+                          // Fall back to BigDataCloud
+                        }
+                        if (!pincode) {
+                          try {
+                            const res2 = await fetch(
+                              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&localityLanguage=en`
+                            );
+                            if (res2.ok) {
+                              const d2 = await res2.json();
+                              city = city || d2.city || d2.locality || '';
+                              state = state || d2.principalSubdivision || '';
+                              const pinMatch2 = String(d2.postcode || '').match(/\b([1-9][0-9]{5})\b/);
+                              pincode = pinMatch2 ? pinMatch2[1] : '';
+                            }
+                          } catch {
+                            // Ignore fallback error
+                          }
+                        }
+                        if (!pincode && !city) {
+                          setAddressError('Could not detect address details. Please enter them manually.');
+                          return;
+                        }
+                        setAddressFormData(prev => ({
+                          ...prev,
+                          street: prev.street || street,
+                          city: city || prev.city,
+                          state: state || prev.state,
+                          pincode: pincode || prev.pincode
+                        }));
+                        if (pincode) {
+                          checkAndSetPincode(pincode).catch(() => {});
+                        }
+                      } finally {
+                        setDetectingAddressLocation(false);
+                      }
+                    },
+                    err => {
+                      setDetectingAddressLocation(false);
+                      setAddressError(
+                        err?.code === 1
+                          ? 'Location permission denied. Please allow location access or enter your address manually.'
+                          : 'Unable to detect your current location. Please enter your address manually.'
+                      );
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+                  );
+                }}
+                className="w-full h-10 bg-[#F3F8FC] hover:bg-[#EAF3FA] border border-[#BFDBFE] text-[#0071CE] text-xs font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                {detectingAddressLocation ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Detecting Current Location...</span>
+                  </>
+                ) : (
+                  <>
+                    <LocateFixed className="w-3.5 h-3.5" />
+                    <span>Use Current Location</span>
+                  </>
+                )}
+              </button>
+
               {addressError && (
                 <div className="p-3 bg-rose-50 text-rose-700 text-xs rounded-xl flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
