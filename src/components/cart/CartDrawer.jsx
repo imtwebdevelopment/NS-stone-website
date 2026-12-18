@@ -27,6 +27,7 @@ export default function CartDrawer() {
     updateQuantity,
     cartCount,
     cartSubtotal,
+    cartDeliveryCharge,
     cartStockError,
     cartStockMessage
   } = useCart();
@@ -74,7 +75,7 @@ export default function CartDrawer() {
     setCouponError('');
   };
 
-  const deliveryCharge = cartSubtotal >= 1999 || cartSubtotal === 0 ? 0 : 150;
+  const deliveryCharge = Math.max(0, Number(cartDeliveryCharge) || 0);
   const finalTotal = Math.max(0, cartSubtotal - appliedDiscount + deliveryCharge);
   const hasUnpricedItems = cartItems.some(
     item => item.price === null || item.price === undefined || !Number.isFinite(Number(item.price))
