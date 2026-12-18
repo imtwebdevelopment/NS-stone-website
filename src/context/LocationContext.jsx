@@ -124,17 +124,9 @@ export const LocationProvider = ({ children }) => {
         };
 
     // If logged in and serviceable, update the customer's default saved address in MongoDB
-    if (isAuthenticated && user) {
+    if (isAuthenticated && user && data.serviceable) {
       const existingAddresses = Array.isArray(user.addresses) ? user.addresses : [];
-      if (existingAddresses.length === 0) {
-        return {
-          ...nextLocation,
-          needsAddress: true,
-          message: 'Please add a delivery address in My Profile → Saved Addresses.'
-        };
-      }
-
-      if (data.serviceable) {
+      if (existingAddresses.length > 0) {
         const defaultIdx = existingAddresses.findIndex(a => a.isDefault);
         const targetIdx = defaultIdx !== -1 ? defaultIdx : 0;
         const updatedAddresses = existingAddresses.map((addr, idx) =>
