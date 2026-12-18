@@ -146,8 +146,11 @@ export const fetchPriceListBySlug = slug =>
 export const fetchBrands = (params = {}) =>
   cachedGet(stableKey('brands', params), () => api.get('/brands', { params }).then(responseData), 300000);
 
-export const createOrder = orderData =>
-  api.post('/orders', orderData).then(responseData);
+export const createOrder = async orderData => {
+  const res = await api.post('/orders', orderData).then(responseData);
+  invalidateCatalogCache();
+  return res;
+};
 
 export const fetchOrderById = id =>
   api.get(`/orders/${encodeURIComponent(id)}`).then(responseData);
@@ -155,8 +158,11 @@ export const fetchOrderById = id =>
 export const fetchMyOrders = () =>
   api.get('/orders/myorders').then(responseData);
 
-export const cancelOrderApi = (id, reason) =>
-  api.put(`/orders/${encodeURIComponent(id)}/cancel`, { reason }).then(responseData);
+export const cancelOrderApi = async (id, reason) => {
+  const res = await api.put(`/orders/${encodeURIComponent(id)}/cancel`, { reason }).then(responseData);
+  invalidateCatalogCache();
+  return res;
+};
 
 export const trackOrderApi = (orderNumber, phone) =>
   api.post('/orders/track', { orderNumber, phone }).then(responseData);
