@@ -103,8 +103,17 @@ export const submitEnquiryApi = enquiryData =>
 export const fetchProducts = (params = {}) =>
   cachedGet(stableKey('products', params), () => api.get('/products', { params }).then(responseData), 120000);
 
-export const fetchCategoryFilters = (category = '') =>
-  cachedGet(`filters:${category || 'all'}`, () => api.get('/products/filters', { params: category ? { category } : {} }).then(responseData), 300000);
+export const fetchCategoryFilters = (filters = {}) => {
+  const rawParams = typeof filters === 'string'
+    ? (filters ? { category: filters } : {})
+    : (filters && typeof filters === 'object' ? filters : {});
+  const params = {};
+  if (rawParams.category) params.category = rawParams.category;
+  if (rawParams.brand && rawParams.brand !== 'All Brands') params.brand = rawParams.brand;
+  if (rawParams.search) params.search = rawParams.search;
+  if (rawParams.inStock === true || rawParams.inStock === 'true') params.inStock = 'true';
+  return api.get('/products/filters', { params }).then(responseData);
+};
 
 export const fetchProductsByCategory = (category, params = {}) =>
   cachedGet(stableKey(`catProducts:${category}`, params), () => api.get(`/products/category/${encodeURIComponent(category)}`, { params }).then(responseData), 120000);

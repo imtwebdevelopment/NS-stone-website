@@ -110,20 +110,13 @@ export default function Products() {
       dynamicFilters.brands.forEach(b => {
         if (b && String(b).trim()) list.add(String(b).trim());
       });
-    } else if (isAllCategories) {
-      brandsList.forEach(b => {
-        if (b.name) list.add(b.name);
-      });
-      products.forEach(p => {
-        if (p.brand) list.add(p.brand);
-      });
     } else {
       products.forEach(p => {
         if (p.brand) list.add(p.brand);
       });
     }
     return ['All Brands', ...Array.from(list).sort((a, b) => a.localeCompare(b))];
-  }, [isAllCategories, dynamicFilters.brands, brandsList, products]);
+  }, [dynamicFilters.brands, products]);
 
   // Load products based on query params
   useEffect(() => {
@@ -204,16 +197,20 @@ export default function Products() {
     }
   };
 
-  // Load dynamic category filters from MongoDB product variants
+  // Load real-time dynamic category filters from MongoDB matching current products
   useEffect(() => {
     let isCancelled = false;
-    setSelectedVariantFilters({});
     setOpenFilterDropdown(null);
 
     const isAllSelected = !categoryParam || categoryParam === 'All Categories' || categoryParam === 'All Products' || categoryParam === 'All';
     const selectedCategory = !isAllSelected ? (activeCategoryObj?.slug || categoryParam) : '';
 
-    fetchCategoryFilters(selectedCategory)
+    fetchCategoryFilters({
+      category: selectedCategory,
+      brand: brandParam,
+      search: searchParam,
+      inStock: inStockParam
+    })
       .then(data => {
         if (!isCancelled && data) {
           setDynamicFilters({
@@ -229,6 +226,11 @@ export default function Products() {
     return () => {
       isCancelled = true;
     };
+  }, [categoryParam, activeCategoryObj?.slug, brandParam, searchParam, inStockParam]);
+
+  // Clear selected attribute filters when category changes
+  useEffect(() => {
+    setSelectedVariantFilters({});
   }, [categoryParam, activeCategoryObj?.slug]);
 
   const updateFilters = newParams => {
