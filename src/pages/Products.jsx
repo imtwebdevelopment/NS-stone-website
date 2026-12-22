@@ -244,14 +244,22 @@ export default function Products() {
 
   const handleResetFilters = () => {
     setSearchParams({});
+    setSelectedVariantFilters({});
+    setOpenFilterDropdown(null);
     setIsMobileFilterOpen(false);
   };
+
+  const variantFilterCount = Object.values(selectedVariantFilters).reduce(
+    (sum, vals) => sum + (Array.isArray(vals) ? vals.length : 0),
+    0
+  );
 
   const activeFiltersCount =
     (categoryParam !== 'All Categories' ? 1 : 0) +
     (brandParam !== 'All Brands' ? 1 : 0) +
     (searchParam ? 1 : 0) +
-    (inStockParam ? 1 : 0);
+    (inStockParam ? 1 : 0) +
+    variantFilterCount;
 
   return (
     <div className="bg-white min-h-screen py-4 sm:py-7">
@@ -388,8 +396,8 @@ export default function Products() {
                         : 'text-[#111827] py-1.5'
                     }`}
                   >
-                    <span className={openFilterDropdown === 'category' ? 'underline underline-offset-4' : ''}>
-                      Category
+                    <span className={`max-w-[180px] truncate ${openFilterDropdown === 'category' ? 'underline underline-offset-4' : ''}`}>
+                      {categoryDisplayName !== 'All Categories' ? categoryDisplayName : 'Category'}
                     </span>
                     {openFilterDropdown === 'category' ? (
                       <ChevronUp className="w-3.5 h-3.5 text-[#111827]" />
@@ -535,7 +543,11 @@ export default function Products() {
                         }`}
                       >
                         <span className={isOpen ? 'underline underline-offset-4' : ''}>
-                          {attr.name}
+                          {selectedVals.length === 1
+                            ? `${attr.name}: ${selectedVals[0]}`
+                            : selectedVals.length > 1
+                              ? `${attr.name} (${selectedVals.length})`
+                              : attr.name}
                         </span>
                         {isOpen ? (
                           <ChevronUp className="w-3.5 h-3.5 text-[#111827]" />
