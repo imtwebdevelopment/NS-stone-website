@@ -6,6 +6,7 @@ import {
   RotateCcw,
   Check,
   ChevronDown,
+  ChevronUp,
   ChevronRight,
   Package,
   ShieldCheck,
@@ -381,44 +382,69 @@ export default function Products() {
                   <button
                     type="button"
                     onClick={() => setOpenFilterDropdown(prev => (prev === 'category' ? null : 'category'))}
-                    className={`inline-flex items-center gap-1 text-[13.5px] font-medium cursor-pointer transition-colors ${
-                      categoryParam !== 'All Categories' ? 'text-[#167333] font-semibold' : 'text-[#111827] hover:text-[#167333]'
+                    className={`inline-flex items-center gap-1.5 text-[13.5px] font-medium cursor-pointer transition-colors ${
+                      openFilterDropdown === 'category'
+                        ? 'px-3 py-1.5 rounded-lg border border-[#111827] bg-white text-[#111827]'
+                        : 'text-[#111827] py-1.5'
                     }`}
                   >
-                    <span>Category</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#4B5563]" />
+                    <span className={openFilterDropdown === 'category' ? 'underline underline-offset-4' : ''}>
+                      Category
+                    </span>
+                    {openFilterDropdown === 'category' ? (
+                      <ChevronUp className="w-3.5 h-3.5 text-[#111827]" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5 text-[#4B5563]" />
+                    )}
                   </button>
                   {openFilterDropdown === 'category' && (
-                    <div className="absolute top-full left-0 mt-2 w-60 max-h-72 overflow-y-auto bg-white rounded-xl border border-[#E5E7EB] shadow-lg p-1.5 z-30">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          updateFilters({ category: 'All Categories' });
-                          setOpenFilterDropdown(null);
-                        }}
-                        className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium cursor-pointer ${
-                          categoryDisplayName === 'All Categories' ? 'bg-[#E6F4EA] text-[#167333] font-semibold' : 'text-[#374151] hover:bg-[#F9FAFB]'
-                        }`}
-                      >
-                        All Categories
-                      </button>
-                      {categories.map(c => (
+                    <div className="absolute top-full left-0 mt-1.5 w-64 bg-white rounded-xl border border-[#E5E7EB] shadow-lg z-30 overflow-hidden">
+                      <div className="px-4 py-3 border-b border-[#F3F4F6] flex items-center justify-between text-[13px]">
+                        <span className="text-[#6B7280]">
+                          {categoryDisplayName !== 'All Categories' ? '1 selected' : '0 selected'}
+                        </span>
                         <button
-                          key={c._id || c.slug}
                           type="button"
                           onClick={() => {
-                            updateFilters({ category: c.slug, brand: 'All Brands' });
+                            updateFilters({ category: 'All Categories', brand: 'All Brands' });
                             setOpenFilterDropdown(null);
                           }}
-                          className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium cursor-pointer ${
-                            activeCategoryObj?.slug === c.slug || categoryParam === c.slug
-                              ? 'bg-[#E6F4EA] text-[#167333] font-semibold'
-                              : 'text-[#374151] hover:bg-[#F9FAFB]'
-                          }`}
+                          className="text-[#111827] underline underline-offset-2 font-medium cursor-pointer hover:opacity-75"
                         >
-                          {c.name}
+                          Reset
                         </button>
-                      ))}
+                      </div>
+                      <div className="py-1.5 max-h-64 overflow-y-auto">
+                        {categories.map(c => {
+                          const isChecked =
+                            activeCategoryObj?.slug === c.slug || categoryParam === c.slug;
+                          return (
+                            <button
+                              key={c._id || c.slug}
+                              type="button"
+                              onClick={() => {
+                                updateFilters({
+                                  category: isChecked ? 'All Categories' : c.slug,
+                                  brand: 'All Brands'
+                                });
+                                setOpenFilterDropdown(null);
+                              }}
+                              className="w-full px-4 py-2.5 flex items-center gap-3 text-left text-[13.5px] text-[#111827] hover:bg-[#F9FAFB] cursor-pointer"
+                            >
+                              <span
+                                className={`w-4 h-4 rounded-[4px] border flex items-center justify-center flex-shrink-0 ${
+                                  isChecked
+                                    ? 'bg-[#111827] border-[#111827] text-white'
+                                    : 'border-[#D1D5DB] bg-white'
+                                }`}
+                              >
+                                {isChecked && <Check className="w-3 h-3 stroke-[2.5]" />}
+                              </span>
+                              <span className="truncate">{c.name}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -428,30 +454,67 @@ export default function Products() {
                   <button
                     type="button"
                     onClick={() => setOpenFilterDropdown(prev => (prev === 'brand' ? null : 'brand'))}
-                    className={`inline-flex items-center gap-1 text-[13.5px] font-medium cursor-pointer transition-colors ${
-                      brandParam !== 'All Brands' ? 'text-[#167333] font-semibold' : 'text-[#111827] hover:text-[#167333]'
+                    className={`inline-flex items-center gap-1.5 text-[13.5px] font-medium cursor-pointer transition-colors ${
+                      openFilterDropdown === 'brand'
+                        ? 'px-3 py-1.5 rounded-lg border border-[#111827] bg-white text-[#111827]'
+                        : 'text-[#111827] py-1.5'
                     }`}
                   >
-                    <span>{brandParam !== 'All Brands' ? brandParam : 'Brand'}</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#4B5563]" />
+                    <span className={openFilterDropdown === 'brand' ? 'underline underline-offset-4' : ''}>
+                      {brandParam !== 'All Brands' ? brandParam : 'Brand'}
+                    </span>
+                    {openFilterDropdown === 'brand' ? (
+                      <ChevronUp className="w-3.5 h-3.5 text-[#111827]" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5 text-[#4B5563]" />
+                    )}
                   </button>
                   {openFilterDropdown === 'brand' && (
-                    <div className="absolute top-full left-0 mt-2 w-52 max-h-72 overflow-y-auto bg-white rounded-xl border border-[#E5E7EB] shadow-lg p-1.5 z-30">
-                      {brands.map(b => (
+                    <div className="absolute top-full left-0 mt-1.5 w-64 bg-white rounded-xl border border-[#E5E7EB] shadow-lg z-30 overflow-hidden">
+                      <div className="px-4 py-3 border-b border-[#F3F4F6] flex items-center justify-between text-[13px]">
+                        <span className="text-[#6B7280]">
+                          {brandParam !== 'All Brands' ? '1 selected' : '0 selected'}
+                        </span>
                         <button
-                          key={b}
                           type="button"
                           onClick={() => {
-                            updateFilters({ brand: b });
+                            updateFilters({ brand: 'All Brands' });
                             setOpenFilterDropdown(null);
                           }}
-                          className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium cursor-pointer ${
-                            brandParam === b ? 'bg-[#E6F4EA] text-[#167333] font-semibold' : 'text-[#374151] hover:bg-[#F9FAFB]'
-                          }`}
+                          className="text-[#111827] underline underline-offset-2 font-medium cursor-pointer hover:opacity-75"
                         >
-                          {b}
+                          Reset
                         </button>
-                      ))}
+                      </div>
+                      <div className="py-1.5 max-h-64 overflow-y-auto">
+                        {brands
+                          .filter(b => b !== 'All Brands')
+                          .map(b => {
+                            const isChecked = brandParam === b;
+                            return (
+                              <button
+                                key={b}
+                                type="button"
+                                onClick={() => {
+                                  updateFilters({ brand: isChecked ? 'All Brands' : b });
+                                  setOpenFilterDropdown(null);
+                                }}
+                                className="w-full px-4 py-2.5 flex items-center gap-3 text-left text-[13.5px] text-[#111827] hover:bg-[#F9FAFB] cursor-pointer"
+                              >
+                                <span
+                                  className={`w-4 h-4 rounded-[4px] border flex items-center justify-center flex-shrink-0 ${
+                                    isChecked
+                                      ? 'bg-[#111827] border-[#111827] text-white'
+                                      : 'border-[#D1D5DB] bg-white'
+                                  }`}
+                                >
+                                  {isChecked && <Check className="w-3 h-3 stroke-[2.5]" />}
+                                </span>
+                                <span className="truncate">{b}</span>
+                              </button>
+                            );
+                          })}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -459,44 +522,76 @@ export default function Products() {
                 {/* Dynamic Attribute Filters (if available for category) */}
                 {(dynamicFilters.attributes || []).slice(0, 3).map(attr => {
                   const selectedVals = selectedVariantFilters[attr.name] || [];
+                  const isOpen = openFilterDropdown === attr.name;
                   return (
                     <div key={attr.name} className="relative hidden sm:block">
                       <button
                         type="button"
                         onClick={() => setOpenFilterDropdown(prev => (prev === attr.name ? null : attr.name))}
-                        className={`inline-flex items-center gap-1 text-[13.5px] font-medium cursor-pointer transition-colors ${
-                          selectedVals.length > 0 ? 'text-[#167333] font-semibold' : 'text-[#111827] hover:text-[#167333]'
+                        className={`inline-flex items-center gap-1.5 text-[13.5px] font-medium cursor-pointer transition-colors ${
+                          isOpen
+                            ? 'px-3 py-1.5 rounded-lg border border-[#111827] bg-white text-[#111827]'
+                            : 'text-[#111827] py-1.5'
                         }`}
                       >
-                        <span>{attr.name}</span>
-                        <ChevronDown className="w-3.5 h-3.5 text-[#4B5563]" />
+                        <span className={isOpen ? 'underline underline-offset-4' : ''}>
+                          {attr.name}
+                        </span>
+                        {isOpen ? (
+                          <ChevronUp className="w-3.5 h-3.5 text-[#111827]" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5 text-[#4B5563]" />
+                        )}
                       </button>
-                      {openFilterDropdown === attr.name && (
-                        <div className="absolute top-full left-0 mt-2 w-52 max-h-72 overflow-y-auto bg-white rounded-xl border border-[#E5E7EB] shadow-lg p-1.5 z-30">
-                          {(attr.values || attr.options || []).map(val => {
-                            const label = typeof val === 'string' ? val : val?.label || val?.value || '';
-                            if (!label) return null;
-                            const isChecked = selectedVals.includes(label);
-                            return (
-                              <button
-                                key={label}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedVariantFilters(prev => {
-                                    const current = prev[attr.name] || [];
-                                    const next = isChecked ? current.filter(v => v !== label) : [...current, label];
-                                    return { ...prev, [attr.name]: next };
-                                  });
-                                }}
-                                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between cursor-pointer ${
-                                  isChecked ? 'bg-[#E6F4EA] text-[#167333] font-semibold' : 'text-[#374151] hover:bg-[#F9FAFB]'
-                                }`}
-                              >
-                                <span>{label}</span>
-                                {isChecked && <Check className="w-3.5 h-3.5" />}
-                              </button>
-                            );
-                          })}
+                      {isOpen && (
+                        <div className="absolute top-full left-0 mt-1.5 w-64 bg-white rounded-xl border border-[#E5E7EB] shadow-lg z-30 overflow-hidden">
+                          <div className="px-4 py-3 border-b border-[#F3F4F6] flex items-center justify-between text-[13px]">
+                            <span className="text-[#6B7280]">
+                              {selectedVals.length} selected
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedVariantFilters(prev => ({ ...prev, [attr.name]: [] }));
+                                setOpenFilterDropdown(null);
+                              }}
+                              className="text-[#111827] underline underline-offset-2 font-medium cursor-pointer hover:opacity-75"
+                            >
+                              Reset
+                            </button>
+                          </div>
+                          <div className="py-1.5 max-h-64 overflow-y-auto">
+                            {(attr.values || attr.options || []).map(val => {
+                              const label = typeof val === 'string' ? val : val?.label || val?.value || '';
+                              if (!label) return null;
+                              const isChecked = selectedVals.includes(label);
+                              return (
+                                <button
+                                  key={label}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedVariantFilters(prev => {
+                                      const current = prev[attr.name] || [];
+                                      const next = isChecked ? current.filter(v => v !== label) : [...current, label];
+                                      return { ...prev, [attr.name]: next };
+                                    });
+                                  }}
+                                  className="w-full px-4 py-2.5 flex items-center gap-3 text-left text-[13.5px] text-[#111827] hover:bg-[#F9FAFB] cursor-pointer"
+                                >
+                                  <span
+                                    className={`w-4 h-4 rounded-[4px] border flex items-center justify-center flex-shrink-0 ${
+                                      isChecked
+                                        ? 'bg-[#111827] border-[#111827] text-white'
+                                        : 'border-[#D1D5DB] bg-white'
+                                    }`}
+                                  >
+                                    {isChecked && <Check className="w-3 h-3 stroke-[2.5]" />}
+                                  </span>
+                                  <span className="truncate">{label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -507,8 +602,8 @@ export default function Products() {
                 <button
                   type="button"
                   onClick={() => updateFilters({ inStock: inStockParam ? 'false' : 'true' })}
-                  className={`inline-flex items-center gap-1 text-[13.5px] font-medium cursor-pointer transition-colors ${
-                    inStockParam ? 'text-[#167333] font-semibold' : 'text-[#111827] hover:text-[#167333]'
+                  className={`inline-flex items-center gap-1.5 text-[13.5px] font-medium cursor-pointer transition-colors py-1.5 ${
+                    inStockParam ? 'text-[#111827] underline underline-offset-4' : 'text-[#111827]'
                   }`}
                 >
                   <span>In Stock</span>
@@ -518,7 +613,7 @@ export default function Products() {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="text-xs font-semibold text-[#167333] hover:underline cursor-pointer"
+                    className="text-[13.5px] font-medium text-[#111827] underline underline-offset-2 hover:opacity-75 cursor-pointer"
                   >
                     Reset
                   </button>
