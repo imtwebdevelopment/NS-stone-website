@@ -238,7 +238,7 @@ export default function Products() {
         <div className="flex flex-row items-start gap-3 sm:gap-4 lg:gap-5">
           {/* Mobile Vertical Category Sidebar */}
           {categories.length > 0 && (
-            <aside className="lg:hidden w-[96px] sm:w-[106px] flex-shrink-0 bg-white border-r border-[#F3F4F6] sticky top-16 self-start max-h-[calc(100vh-72px)] overflow-y-auto scrollbar-hide">
+            <aside className="lg:hidden w-[96px] sm:w-[106px] flex-shrink-0 bg-white border-r border-[#E5E7EB] sticky top-16 self-start max-h-[calc(100vh-72px)] overflow-y-auto no-scrollbar">
               <div className="space-y-0.5">
                 {categories.map(cat => {
                   const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
@@ -282,7 +282,7 @@ export default function Products() {
 
           {/* Desktop Left Category Sidebar matching reference */}
           {categories.length > 0 && (
-            <aside className="hidden lg:block w-[230px] xl:w-[250px] flex-shrink-0 bg-white sticky top-24 self-start max-h-[calc(100vh-110px)] overflow-y-auto scrollbar-hide">
+            <aside className="hidden lg:block w-[230px] xl:w-[250px] flex-shrink-0 bg-white border-r border-[#E5E7EB] sticky top-24 self-start max-h-[calc(100vh-110px)] overflow-y-auto no-scrollbar">
               <div className="space-y-1">
                 {categories.map(cat => {
                   const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
