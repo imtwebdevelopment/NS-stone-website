@@ -238,7 +238,7 @@ export default function Products() {
         <div className="flex flex-row items-start gap-3 sm:gap-4 lg:gap-5">
           {/* Mobile Vertical Category Sidebar */}
           {categories.length > 0 && (
-            <aside className="lg:hidden w-[88px] sm:w-[98px] flex-shrink-0 bg-white border-r border-[#F3F4F6] sticky top-16 self-start max-h-[calc(100vh-72px)] overflow-y-auto scrollbar-hide">
+            <aside className="lg:hidden w-[96px] sm:w-[106px] flex-shrink-0 bg-white border-r border-[#F3F4F6] sticky top-16 self-start max-h-[calc(100vh-72px)] overflow-y-auto scrollbar-hide">
               <div className="space-y-0.5">
                 {categories.map(cat => {
                   const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
@@ -252,57 +252,13 @@ export default function Products() {
                       key={cat._id || cat.slug}
                       type="button"
                       onClick={() => updateFilters({ category: cat.slug })}
-                      className={`w-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 text-center transition-colors cursor-pointer ${
+                      className={`w-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3 text-center transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
                           : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
                       }`}
                     >
-                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1.5">
-                        {imgSrc ? (
-                          <img
-                            src={imgSrc}
-                            alt={cat.name}
-                            className="w-full h-full object-contain"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <Package className="w-4 h-4 text-neutral-400" />
-                        )}
-                      </div>
-                      <span className="text-[11px] leading-tight line-clamp-2 break-words w-full">
-                        {cat.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </aside>
-          )}
-
-          {/* Desktop Left Category Sidebar matching reference */}
-          {categories.length > 0 && (
-            <aside className="hidden lg:block w-[195px] xl:w-[210px] flex-shrink-0 bg-white sticky top-24 self-start max-h-[calc(100vh-110px)] overflow-y-auto scrollbar-hide">
-              <div className="space-y-0.5">
-                {categories.map(cat => {
-                  const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
-                  const imgSrc = cat.image
-                    ? resolveImageUrl(cat.image)
-                    : cat.imageId
-                      ? resolveImageUrl(`/api/images/${cat.imageId}`)
-                      : '';
-                  return (
-                    <button
-                      key={cat._id || cat.slug}
-                      type="button"
-                      onClick={() => updateFilters({ category: cat.slug })}
-                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
-                          : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
-                      }`}
-                    >
-                      <div className="w-11 h-11 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1.5">
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
                         {imgSrc ? (
                           <img
                             src={imgSrc}
@@ -314,7 +270,51 @@ export default function Products() {
                           <Package className="w-5 h-5 text-neutral-400" />
                         )}
                       </div>
-                      <span className="text-[13.5px] leading-snug line-clamp-2">
+                      <span className="text-[11.5px] leading-tight line-clamp-2 break-words w-full">
+                        {cat.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </aside>
+          )}
+
+          {/* Desktop Left Category Sidebar matching reference */}
+          {categories.length > 0 && (
+            <aside className="hidden lg:block w-[230px] xl:w-[250px] flex-shrink-0 bg-white sticky top-24 self-start max-h-[calc(100vh-110px)] overflow-y-auto scrollbar-hide">
+              <div className="space-y-1">
+                {categories.map(cat => {
+                  const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
+                  const imgSrc = cat.image
+                    ? resolveImageUrl(cat.image)
+                    : cat.imageId
+                      ? resolveImageUrl(`/api/images/${cat.imageId}`)
+                      : '';
+                  return (
+                    <button
+                      key={cat._id || cat.slug}
+                      type="button"
+                      onClick={() => updateFilters({ category: cat.slug })}
+                      className={`w-full flex items-center gap-3.5 px-4 py-3 text-left transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
+                          : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
+                      }`}
+                    >
+                      <div className="w-13 h-13 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
+                        {imgSrc ? (
+                          <img
+                            src={imgSrc}
+                            alt={cat.name}
+                            className="w-full h-full object-contain"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <Package className="w-5 h-5 text-neutral-400" />
+                        )}
+                      </div>
+                      <span className="text-[14.5px] leading-snug line-clamp-2">
                         {cat.name}
                       </span>
                     </button>
