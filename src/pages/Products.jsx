@@ -26,7 +26,13 @@ export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
   const routeParams = useParams();
   const [products, setProducts] = useState([]);
-  const [dynamicFilters, setDynamicFilters] = useState({ brands: [], attributes: [] });
+  const [dynamicFilters, setDynamicFilters] = useState({
+    brands: [],
+    brandCounts: {},
+    attributes: [],
+    attributeCounts: {},
+    categoryCounts: {}
+  });
   const [selectedVariantFilters, setSelectedVariantFilters] = useState({});
   const [openFilterDropdown, setOpenFilterDropdown] = useState(null);
   const [categoriesList, setCategoriesList] = useState([]);
@@ -215,12 +221,23 @@ export default function Products() {
         if (!isCancelled && data) {
           setDynamicFilters({
             brands: Array.isArray(data.brands) ? data.brands : [],
-            attributes: Array.isArray(data.attributes) ? data.attributes : []
+            brandCounts: data.brandCounts && typeof data.brandCounts === 'object' ? data.brandCounts : {},
+            attributes: Array.isArray(data.attributes) ? data.attributes : [],
+            attributeCounts: data.attributeCounts && typeof data.attributeCounts === 'object' ? data.attributeCounts : {},
+            categoryCounts: data.categoryCounts && typeof data.categoryCounts === 'object' ? data.categoryCounts : {}
           });
         }
       })
       .catch(() => {
-        if (!isCancelled) setDynamicFilters({ brands: [], attributes: [] });
+        if (!isCancelled) {
+          setDynamicFilters({
+            brands: [],
+            brandCounts: {},
+            attributes: [],
+            attributeCounts: {},
+            categoryCounts: {}
+          });
+        }
       });
 
     return () => {
@@ -428,6 +445,13 @@ export default function Products() {
                         {categories.map(c => {
                           const isChecked =
                             activeCategoryObj?.slug === c.slug || categoryParam === c.slug;
+                          const slugKey = String(c.slug || '').trim().toLowerCase();
+                          const nameKey = String(c.name || '').trim().toLowerCase();
+                          const catCount =
+                            dynamicFilters.categoryCounts?.[slugKey] ??
+                            dynamicFilters.categoryCounts?.[nameKey] ??
+                            c.productCount ??
+                            null;
                           return (
                             <button
                               key={c._id || c.slug}
@@ -450,7 +474,9 @@ export default function Products() {
                               >
                                 {isChecked && <Check className="w-3 h-3 stroke-[2.5]" />}
                               </span>
-                              <span className="truncate">{c.name}</span>
+                              <span className="truncate">
+                                {c.name}{catCount != null ? ` (${catCount})` : ''}
+                              </span>
                             </button>
                           );
                         })}
@@ -501,6 +527,9 @@ export default function Products() {
                           .filter(b => b !== 'All Brands')
                           .map(b => {
                             const isChecked = brandParam === b;
+                            const brandCount =
+                              dynamicFilters.brandCounts?.[b] ??
+                              products.filter(p => p.brand === b).length;
                             return (
                               <button
                                 key={b}
@@ -520,7 +549,9 @@ export default function Products() {
                                 >
                                   {isChecked && <Check className="w-3 h-3 stroke-[2.5]" />}
                                 </span>
-                                <span className="truncate">{b}</span>
+                                <span className="truncate">
+                                  {b} ({brandCount})
+                                </span>
                               </button>
                             );
                           })}
@@ -579,6 +610,8 @@ export default function Products() {
                               const label = typeof val === 'string' ? val : val?.label || val?.value || '';
                               if (!label) return null;
                               const isChecked = selectedVals.includes(label);
+                              const attrKey = attr.key || String(attr.name || '').trim().toLowerCase();
+                              const attrCount = dynamicFilters.attributeCounts?.[attrKey]?.[label];
                               return (
                                 <button
                                   key={label}
@@ -601,7 +634,9 @@ export default function Products() {
                                   >
                                     {isChecked && <Check className="w-3 h-3 stroke-[2.5]" />}
                                   </span>
-                                  <span className="truncate">{label}</span>
+                                  <span className="truncate">
+                                    {label}{attrCount != null ? ` (${attrCount})` : ''}
+                                  </span>
                                 </button>
                               );
                             })}
