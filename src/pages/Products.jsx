@@ -235,7 +235,7 @@ export default function Products() {
   return (
     <div className="bg-white min-h-screen py-4 sm:py-7">
       <div className="site-container">
-        <div className="flex flex-row items-start gap-3 sm:gap-5 lg:gap-8">
+        <div className="flex flex-row items-start gap-3 sm:gap-4 lg:gap-5">
           {/* Mobile Vertical Category Sidebar */}
           {categories.length > 0 && (
             <aside className="lg:hidden w-[88px] sm:w-[98px] flex-shrink-0 bg-white border-r border-[#F3F4F6] sticky top-16 self-start max-h-[calc(100vh-72px)] overflow-y-auto scrollbar-hide">
@@ -282,7 +282,7 @@ export default function Products() {
 
           {/* Desktop Left Category Sidebar matching reference */}
           {categories.length > 0 && (
-            <aside className="hidden lg:block w-[235px] xl:w-[250px] flex-shrink-0 bg-white sticky top-24 self-start max-h-[calc(100vh-110px)] overflow-y-auto scrollbar-hide">
+            <aside className="hidden lg:block w-[195px] xl:w-[210px] flex-shrink-0 bg-white sticky top-24 self-start max-h-[calc(100vh-110px)] overflow-y-auto scrollbar-hide">
               <div className="space-y-0.5">
                 {categories.map(cat => {
                   const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
@@ -556,7 +556,7 @@ export default function Products() {
               <>
                 <div
                   key={`${categoryParam}-${brandParam}-${sortParam}`}
-                  className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 lg:gap-5"
+                  className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-4"
                 >
                   {products.map(product => (
                     <ProductCard key={product.id || product._id || product.sku} product={product} />

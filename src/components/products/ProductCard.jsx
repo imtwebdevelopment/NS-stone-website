@@ -46,7 +46,7 @@ export default function ProductCard({ product }) {
   return (
     <div className="group relative bg-white flex flex-col h-full">
       {/* Image Box matching reference: white rounded-2xl card with light border & top-left blue Save ribbon */}
-      <div className="relative w-full aspect-[4/4.6] rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden">
+      <div className="relative w-full aspect-[4/5] rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden">
         {/* Top-left Save Ribbon / Badge */}
         {discountPercent ? (
           <div
@@ -84,7 +84,7 @@ export default function ProductCard({ product }) {
         <Link
           to={`/product/${productId}`}
           state={{ productPreview: product }}
-          className="w-full h-full p-1 sm:p-1.5 flex items-center justify-center bg-white cursor-pointer"
+          className="w-full h-full p-0.5 flex items-center justify-center bg-white cursor-pointer"
         >
           {product.image ? (
             <img
