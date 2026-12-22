@@ -96,13 +96,33 @@ export default function Products() {
     }));
   }, [categoriesList]);
 
-  // Resolve brands dynamically (from brand API or current products fallback)
+  // Resolve brands dynamically: scoped to selected category when a category is active
+  const isAllCategories =
+    !categoryParam ||
+    categoryParam === 'All Categories' ||
+    categoryParam === 'All Products' ||
+    categoryParam === 'All';
+
   const brands = useMemo(() => {
     const list = new Set();
-    brandsList.forEach(b => { if (b.name) list.add(b.name); });
-    products.forEach(p => { if (p.brand) list.add(p.brand); });
-    return ['All Brands', ...Array.from(list).sort()];
-  }, [brandsList, products]);
+    if (Array.isArray(dynamicFilters.brands) && dynamicFilters.brands.length > 0) {
+      dynamicFilters.brands.forEach(b => {
+        if (b && String(b).trim()) list.add(String(b).trim());
+      });
+    } else if (isAllCategories) {
+      brandsList.forEach(b => {
+        if (b.name) list.add(b.name);
+      });
+      products.forEach(p => {
+        if (p.brand) list.add(p.brand);
+      });
+    } else {
+      products.forEach(p => {
+        if (p.brand) list.add(p.brand);
+      });
+    }
+    return ['All Brands', ...Array.from(list).sort((a, b) => a.localeCompare(b))];
+  }, [isAllCategories, dynamicFilters.brands, brandsList, products]);
 
   // Load products based on query params
   useEffect(() => {
@@ -251,7 +271,7 @@ export default function Products() {
                     <button
                       key={cat._id || cat.slug}
                       type="button"
-                      onClick={() => updateFilters({ category: cat.slug })}
+                      onClick={() => updateFilters({ category: cat.slug, brand: 'All Brands' })}
                       className={`w-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3 text-center transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
@@ -295,7 +315,7 @@ export default function Products() {
                     <button
                       key={cat._id || cat.slug}
                       type="button"
-                      onClick={() => updateFilters({ category: cat.slug })}
+                      onClick={() => updateFilters({ category: cat.slug, brand: 'All Brands' })}
                       className={`w-full flex items-center gap-3.5 px-4 py-3 text-left transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
@@ -387,7 +407,7 @@ export default function Products() {
                           key={c._id || c.slug}
                           type="button"
                           onClick={() => {
-                            updateFilters({ category: c.slug });
+                            updateFilters({ category: c.slug, brand: 'All Brands' });
                             setOpenFilterDropdown(null);
                           }}
                           className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium cursor-pointer ${
