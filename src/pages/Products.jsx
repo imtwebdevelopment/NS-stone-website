@@ -415,8 +415,8 @@ export default function Products() {
                         : 'text-[#111827] py-1.5'
                     }`}
                   >
-                    <span className={`max-w-[180px] truncate ${openFilterDropdown === 'category' ? 'underline underline-offset-4' : ''}`}>
-                      {categoryDisplayName !== 'All Categories' ? categoryDisplayName : 'Category'}
+                    <span className={openFilterDropdown === 'category' ? 'underline underline-offset-4' : ''}>
+                      Category
                     </span>
                     {openFilterDropdown === 'category' ? (
                       <ChevronUp className="w-3.5 h-3.5 text-[#111827]" />
