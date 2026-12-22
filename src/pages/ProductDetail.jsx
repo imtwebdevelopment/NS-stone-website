@@ -287,7 +287,7 @@ export default function ProductDetail() {
         </nav>
 
         {/* Product Details Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 bg-white rounded-2xl p-4 sm:p-8 lg:p-10 border border-[#e2e3e1] shadow-2xs">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 bg-white">
 
           {/* Left Column: Product Image Gallery */}
           <div className="lg:col-span-6 space-y-4">
@@ -321,13 +321,13 @@ export default function ProductDetail() {
               return (
                 <>
                   {/* Primary Main Display Image */}
-                  <div className="relative aspect-square w-full rounded-2xl bg-neutral-50 border border-neutral-200 p-6 sm:p-8 flex items-center justify-center overflow-hidden group">
+                  <div className="relative aspect-square w-full rounded-2xl bg-[#FAFAFA] p-6 sm:p-10 flex items-center justify-center overflow-hidden group">
                     {currentImg ? (
                       <img
                         key={currentImg}
                         src={currentImg}
                         alt={product.name}
-                        className="w-full h-full max-h-[300px] sm:max-h-[380px] object-contain transition-all duration-300 hover:scale-105"
+                        className="w-full h-full max-h-[340px] sm:max-h-[420px] object-contain transition-all duration-300 hover:scale-105"
                         onError={(e) => {
                           e.target.style.display = 'none';
                           e.target.parentElement.innerHTML = '<span class=\"flex items-center justify-center w-full h-full\"><svg class=\"w-16 h-16 text-neutral-300\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m7.5 4.27 9 5.15\"/><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/></svg></span>';
@@ -361,12 +361,6 @@ export default function ProductDetail() {
                       </button>
                     )}
 
-                    {discountPercent > 0 && (
-                      <span className="absolute top-3.5 left-3.5 bg-[#FFD000] text-[#222222] text-[11px] font-bold px-2.5 py-1 rounded shadow-xs z-10">
-                        {discountPercent}% OFF
-                      </span>
-                    )}
-
                     <button
                       onClick={() => toggleWishlist(product)}
                       className={`absolute top-3.5 right-3.5 p-2.5 rounded-full border shadow-xs transition-colors cursor-pointer z-10 ${isWishlisted
@@ -380,10 +374,18 @@ export default function ProductDetail() {
                     </button>
                   </div>
 
-                  {/* Additional Images Thumbnail Gallery (displayed below main image if multiple images exist) */}
+                  {/* Additional Images Thumbnail Gallery with Left/Right Arrows */}
                   {galleryImages.length > 1 && (
-                    <div className="pt-1">
-                      <div className="flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-thin">
+                    <div className="pt-2 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handlePrevImage}
+                        aria-label="Previous product image"
+                        className="w-8 h-8 flex-shrink-0 flex items-center justify-center text-[#111827] hover:bg-[#F3F4F6] rounded-full transition-colors cursor-pointer"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </button>
+                      <div className="flex-1 flex items-center gap-3 overflow-x-auto py-1 no-scrollbar">
                         {galleryImages.map((imgSrc, idx) => {
                           const isSelected = currentImg === imgSrc;
                           return (
@@ -391,9 +393,9 @@ export default function ProductDetail() {
                               key={idx}
                               type="button"
                               onClick={() => setSelectedImage(imgSrc)}
-                              className={`relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl bg-neutral-50 p-1.5 overflow-hidden transition-all duration-200 cursor-pointer ${isSelected
-                                ? 'border-2 border-[#D4AF37] ring-2 ring-[#D4AF37]/30 shadow-xs'
-                                : 'border border-neutral-200 hover:border-neutral-400 opacity-75 hover:opacity-100'
+                              className={`relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl bg-white p-1.5 overflow-hidden transition-all duration-200 cursor-pointer ${isSelected
+                                ? 'border-2 border-[#111827]'
+                                : 'border border-[#E5E7EB] hover:border-[#9CA3AF]'
                                 }`}
                               aria-label={`View product image ${idx + 1}`}
                             >
@@ -406,6 +408,14 @@ export default function ProductDetail() {
                           );
                         })}
                       </div>
+                      <button
+                        type="button"
+                        onClick={handleNextImage}
+                        aria-label="Next product image"
+                        className="w-8 h-8 flex-shrink-0 flex items-center justify-center text-[#111827] hover:bg-[#F3F4F6] rounded-full transition-colors cursor-pointer"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
                     </div>
                   )}
                 </>
@@ -464,27 +474,35 @@ export default function ProductDetail() {
               )}
 
               {/* Price & Tax details */}
-              <div className="p-4 bg-neutral-50 rounded-xl border border-neutral-200 space-y-1">
-                <div className="flex items-baseline gap-3 flex-wrap font-['Inter',sans-serif]">
+              <div className="space-y-2 pt-1">
+                <div className="flex items-baseline gap-2.5 flex-wrap font-['Inter',sans-serif]">
                   {hasPrice ? (
-                    <span className="font-bold text-[24px] sm:text-[28px] text-[#171717]">
+                    <span className="font-bold text-[26px] sm:text-[28px] text-[#111827] leading-none">
                       ₹{Number(displayedPrice).toLocaleString('en-IN')}
                     </span>
                   ) : (
-                    <span className="font-bold text-[24px] sm:text-[28px] text-[#171717]">Price unavailable</span>
+                    <span className="font-bold text-[26px] sm:text-[28px] text-[#111827] leading-none">Price unavailable</span>
                   )}
                   {hasPrice && displayedOriginalPrice != null && displayedOriginalPrice > displayedPrice && (
-                    <span className="text-[16px] sm:text-[17px] font-normal text-[#888888] line-through">
+                    <span className="text-[17px] sm:text-[18px] font-normal text-[#9CA3AF] line-through leading-none">
                       ₹{Number(displayedOriginalPrice).toLocaleString('en-IN')}
                     </span>
                   )}
-                  {hasPrice && displayedOriginalPrice != null && displayedOriginalPrice > displayedPrice && (
-                    <span className="text-[13px] sm:text-[14px] font-semibold text-[#16803C] bg-emerald-50 px-2 py-0.5 rounded">
-                      Save ₹{(displayedOriginalPrice - displayedPrice).toLocaleString('en-IN')}{displayedDiscountPercent ? ` (${displayedDiscountPercent}% OFF)` : ''}
+                  {hasPrice && displayedDiscountPercent ? (
+                    <span className="text-[13px] font-semibold text-[#1D4ED8] leading-none">
+                      {displayedDiscountPercent}% OFF
                     </span>
-                  )}
+                  ) : null}
                 </div>
-                <p className="text-[12px] sm:text-[13px] text-[#888888] font-['Inter'] font-normal">
+                {hasPrice && displayedOriginalPrice != null && displayedOriginalPrice > displayedPrice && (
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 bg-[#FFE500] text-[#111827] text-[12px] font-bold px-2.5 py-1 rounded">
+                      <span>₹{Number(displayedPrice).toLocaleString('en-IN')} Best price</span>
+                      <span className="text-[11px] tracking-tighter">&raquo;</span>
+                    </span>
+                  </div>
+                )}
+                <p className="text-[12px] sm:text-[13px] text-[#6B7280] font-['Inter'] font-normal">
                   Price inclusive of all taxes. Free shipping on orders over ₹1,999.
                 </p>
 
@@ -819,10 +837,10 @@ export default function ProductDetail() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                    <div>
                       <button
                         onClick={handleAddToCart}
-                        className="w-full bg-[#328F1B] hover:bg-[#287515] text-white font-semibold text-[16px] py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 shadow-xs"
+                        className="w-full bg-[#2D7A17] hover:bg-[#246312] text-white font-semibold text-[15px] py-3.5 px-6 rounded-full flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
                       >
                         {addedNotice ? (
                           <>
@@ -830,19 +848,8 @@ export default function ProductDetail() {
                             <span className="font-semibold">Added to Cart!</span>
                           </>
                         ) : (
-                          <>
-                            <ShoppingBag className="w-4 h-4" />
-                            <span>Add to Cart</span>
-                          </>
+                          <span>Add To Cart</span>
                         )}
-                      </button>
-
-                      <button
-                        onClick={handleBuyNow}
-                        className="w-full bg-white hover:bg-[#F7F7F7] text-[#222222] border border-[#E5E5E5] hover:border-[#CCCCCC] font-semibold text-[16px] py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
-                      >
-                        <ShoppingCart className="w-4 h-4 text-[#2F941B]" />
-                        <span>Buy Now</span>
                       </button>
                     </div>
                   </>
