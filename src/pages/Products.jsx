@@ -233,70 +233,13 @@ export default function Products() {
     (inStockParam ? 1 : 0);
 
   return (
-    <div className="bg-white min-h-screen py-4 sm:py-8">
+    <div className="bg-white min-h-screen py-4 sm:py-7">
       <div className="site-container">
-        
-        {/* Breadcrumb Navigation */}
-        <nav className="flex items-center gap-1.5 text-xs text-neutral-500 font-sans mb-4 select-none flex-wrap">
-          <Link to="/" className="hover:text-black transition-colors">
-            Home
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
-          <Link to="/products" className="hover:text-black transition-colors">
-            Catalog
-          </Link>
-          {categoryDisplayName !== 'All Categories' && (
-            <>
-              <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
-              <span className="text-black font-semibold truncate max-w-[200px]">
-                {categoryDisplayName}
-              </span>
-            </>
-          )}
-        </nav>
-
-        {/* Catalog Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-4 sm:pb-6 mb-4 sm:mb-6 border-b border-neutral-200 gap-3">
-          <div>
-            <h1 className="font-sans font-bold text-xl sm:text-2xl lg:text-3xl text-black tracking-tight">
-              {categoryDisplayName !== 'All Categories' ? categoryDisplayName : 'All Stone Care Products'}
-            </h1>
-            <p className="font-sans text-xs sm:text-sm text-neutral-500 mt-1">
-              Showing {products.length} verified products available for direct online purchase.
-            </p>
-          </div>
-
-          {loadError && (
-            <div role="alert" className="mb-4 p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-sm">
-              {loadError}
-            </div>
-          )}
-
-          {/* Sort Dropdown */}
-          <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
-            {/* Sort Select */}
-            <div className="relative flex-1 sm:flex-none">
-              <select
-                value={sortParam}
-                onChange={e => updateFilters({ sort: e.target.value })}
-                className="w-full sm:w-auto px-3 py-2.5 bg-white border border-neutral-300 rounded-xl text-xs font-semibold text-neutral-800 focus:outline-none focus:border-black cursor-pointer shadow-2xs pr-8"
-              >
-                <option value="featured">Featured / Best Sellers</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="rating">Customer Rating</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-
-
-        <div className="flex flex-row items-start gap-2.5 sm:gap-4 lg:gap-6">
-          {/* Mobile Vertical Category Sidebar (HomeRun Style) */}
+        <div className="flex flex-row items-start gap-3 sm:gap-5 lg:gap-8">
+          {/* Mobile Vertical Category Sidebar */}
           {categories.length > 0 && (
-            <aside className="lg:hidden w-[92px] sm:w-[100px] flex-shrink-0 bg-white border-r border-[#e2e3e1] sticky top-16 self-start max-h-[calc(100vh-72px)] overflow-y-auto scrollbar-hide">
-              <div className="divide-y divide-neutral-100">
+            <aside className="lg:hidden w-[88px] sm:w-[98px] flex-shrink-0 bg-white border-r border-[#F3F4F6] sticky top-16 self-start max-h-[calc(100vh-72px)] overflow-y-auto scrollbar-hide">
+              <div className="space-y-0.5">
                 {categories.map(cat => {
                   const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
                   const imgSrc = cat.image
@@ -309,13 +252,13 @@ export default function Products() {
                       key={cat._id || cat.slug}
                       type="button"
                       onClick={() => updateFilters({ category: cat.slug })}
-                      className={`w-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3 text-center transition-colors cursor-pointer ${
+                      className={`w-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 text-center transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-[#EAF6E9] text-[#16803C] font-semibold border-r-4 border-[#16803C]'
-                          : 'bg-white text-[#222222] hover:bg-[#F3F8F2]'
+                          ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
+                          : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
                       }`}
                     >
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-neutral-200/70 overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1.5">
                         {imgSrc ? (
                           <img
                             src={imgSrc}
@@ -324,7 +267,7 @@ export default function Products() {
                             loading="lazy"
                           />
                         ) : (
-                          <Package className="w-5 h-5 text-neutral-400" />
+                          <Package className="w-4 h-4 text-neutral-400" />
                         )}
                       </div>
                       <span className="text-[11px] leading-tight line-clamp-2 break-words w-full">
@@ -337,10 +280,10 @@ export default function Products() {
             </aside>
           )}
 
-          {/* Desktop Left Category Sidebar (HomeRun Style) */}
+          {/* Desktop Left Category Sidebar matching reference */}
           {categories.length > 0 && (
-            <aside className="hidden lg:block w-[300px] flex-shrink-0 bg-white rounded-2xl border border-[#e2e3e1] shadow-2xs overflow-hidden sticky top-24">
-              <div className="divide-y divide-neutral-100">
+            <aside className="hidden lg:block w-[235px] xl:w-[250px] flex-shrink-0 bg-white sticky top-24 self-start max-h-[calc(100vh-110px)] overflow-y-auto scrollbar-hide">
+              <div className="space-y-0.5">
                 {categories.map(cat => {
                   const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
                   const imgSrc = cat.image
@@ -353,13 +296,13 @@ export default function Products() {
                       key={cat._id || cat.slug}
                       type="button"
                       onClick={() => updateFilters({ category: cat.slug })}
-                      className={`w-full flex items-center gap-3.5 px-4 py-3 text-left transition-colors cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-[#EAF6E9] text-[#16803C] font-semibold border-r-4 border-[#16803C]'
-                          : 'bg-white text-[#222222] hover:bg-[#F3F8F2]'
+                          ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
+                          : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
                       }`}
                     >
-                      <div className="w-16 h-16 rounded-[10px] bg-white border border-neutral-200/70 overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
+                      <div className="w-11 h-11 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1.5">
                         {imgSrc ? (
                           <img
                             src={imgSrc}
@@ -368,10 +311,10 @@ export default function Products() {
                             loading="lazy"
                           />
                         ) : (
-                          <Package className="w-6 h-6 text-neutral-400" />
+                          <Package className="w-5 h-5 text-neutral-400" />
                         )}
                       </div>
-                      <span className="text-[13px] leading-snug line-clamp-2">
+                      <span className="text-[13.5px] leading-snug line-clamp-2">
                         {cat.name}
                       </span>
                     </button>
@@ -381,8 +324,207 @@ export default function Products() {
             </aside>
           )}
 
-          {/* Main Product Grid */}
+          {/* Main Right Content: Breadcrumb + Title + Filter/Sort Bar + Product Grid */}
           <main className="flex-1 min-w-0">
+            {/* Breadcrumb Navigation */}
+            <nav className="flex items-center gap-1.5 text-[12.5px] sm:text-[13px] text-[#6B7280] font-sans mb-2 select-none flex-wrap">
+              <Link to="/" className="hover:text-[#111827] transition-colors">
+                Home
+              </Link>
+              <ChevronRight className="w-3.5 h-3.5 text-[#9CA3AF]" />
+              <Link to="/products" className="hover:text-[#111827] transition-colors">
+                Catalog
+              </Link>
+              {categoryDisplayName !== 'All Categories' && (
+                <>
+                  <ChevronRight className="w-3.5 h-3.5 text-[#9CA3AF]" />
+                  <span className="text-[#111827] font-medium truncate max-w-[220px]">
+                    {categoryDisplayName}
+                  </span>
+                </>
+              )}
+            </nav>
+
+            {/* Page Heading */}
+            <h1 className="font-sans font-bold text-[22px] sm:text-[28px] lg:text-[32px] text-[#111827] tracking-tight leading-tight mb-4">
+              {categoryDisplayName !== 'All Categories' ? categoryDisplayName : 'All Stone Care Products'}
+            </h1>
+
+            {/* Inline Filter & Sort Bar matching reference */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5">
+              {/* Left: Filter: Category ⌄ Brand ⌄ Availability ⌄ */}
+              <div className="flex items-center gap-3.5 sm:gap-5 flex-wrap">
+                <span className="text-[13.5px] text-[#6B7280]">Filter:</span>
+
+                {/* Category Filter Dropdown */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFilterDropdown(prev => (prev === 'category' ? null : 'category'))}
+                    className={`inline-flex items-center gap-1 text-[13.5px] font-medium cursor-pointer transition-colors ${
+                      categoryParam !== 'All Categories' ? 'text-[#167333] font-semibold' : 'text-[#111827] hover:text-[#167333]'
+                    }`}
+                  >
+                    <span>Category</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-[#4B5563]" />
+                  </button>
+                  {openFilterDropdown === 'category' && (
+                    <div className="absolute top-full left-0 mt-2 w-60 max-h-72 overflow-y-auto bg-white rounded-xl border border-[#E5E7EB] shadow-lg p-1.5 z-30">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updateFilters({ category: 'All Categories' });
+                          setOpenFilterDropdown(null);
+                        }}
+                        className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium cursor-pointer ${
+                          categoryDisplayName === 'All Categories' ? 'bg-[#E6F4EA] text-[#167333] font-semibold' : 'text-[#374151] hover:bg-[#F9FAFB]'
+                        }`}
+                      >
+                        All Categories
+                      </button>
+                      {categories.map(c => (
+                        <button
+                          key={c._id || c.slug}
+                          type="button"
+                          onClick={() => {
+                            updateFilters({ category: c.slug });
+                            setOpenFilterDropdown(null);
+                          }}
+                          className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium cursor-pointer ${
+                            activeCategoryObj?.slug === c.slug || categoryParam === c.slug
+                              ? 'bg-[#E6F4EA] text-[#167333] font-semibold'
+                              : 'text-[#374151] hover:bg-[#F9FAFB]'
+                          }`}
+                        >
+                          {c.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Brand Filter Dropdown */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFilterDropdown(prev => (prev === 'brand' ? null : 'brand'))}
+                    className={`inline-flex items-center gap-1 text-[13.5px] font-medium cursor-pointer transition-colors ${
+                      brandParam !== 'All Brands' ? 'text-[#167333] font-semibold' : 'text-[#111827] hover:text-[#167333]'
+                    }`}
+                  >
+                    <span>{brandParam !== 'All Brands' ? brandParam : 'Brand'}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-[#4B5563]" />
+                  </button>
+                  {openFilterDropdown === 'brand' && (
+                    <div className="absolute top-full left-0 mt-2 w-52 max-h-72 overflow-y-auto bg-white rounded-xl border border-[#E5E7EB] shadow-lg p-1.5 z-30">
+                      {brands.map(b => (
+                        <button
+                          key={b}
+                          type="button"
+                          onClick={() => {
+                            updateFilters({ brand: b });
+                            setOpenFilterDropdown(null);
+                          }}
+                          className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium cursor-pointer ${
+                            brandParam === b ? 'bg-[#E6F4EA] text-[#167333] font-semibold' : 'text-[#374151] hover:bg-[#F9FAFB]'
+                          }`}
+                        >
+                          {b}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Dynamic Attribute Filters (if available for category) */}
+                {(dynamicFilters.attributes || []).slice(0, 3).map(attr => {
+                  const selectedVals = selectedVariantFilters[attr.name] || [];
+                  return (
+                    <div key={attr.name} className="relative hidden sm:block">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFilterDropdown(prev => (prev === attr.name ? null : attr.name))}
+                        className={`inline-flex items-center gap-1 text-[13.5px] font-medium cursor-pointer transition-colors ${
+                          selectedVals.length > 0 ? 'text-[#167333] font-semibold' : 'text-[#111827] hover:text-[#167333]'
+                        }`}
+                      >
+                        <span>{attr.name}</span>
+                        <ChevronDown className="w-3.5 h-3.5 text-[#4B5563]" />
+                      </button>
+                      {openFilterDropdown === attr.name && (
+                        <div className="absolute top-full left-0 mt-2 w-52 max-h-72 overflow-y-auto bg-white rounded-xl border border-[#E5E7EB] shadow-lg p-1.5 z-30">
+                          {(attr.values || attr.options || []).map(val => {
+                            const label = typeof val === 'string' ? val : val?.label || val?.value || '';
+                            if (!label) return null;
+                            const isChecked = selectedVals.includes(label);
+                            return (
+                              <button
+                                key={label}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedVariantFilters(prev => {
+                                    const current = prev[attr.name] || [];
+                                    const next = isChecked ? current.filter(v => v !== label) : [...current, label];
+                                    return { ...prev, [attr.name]: next };
+                                  });
+                                }}
+                                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between cursor-pointer ${
+                                  isChecked ? 'bg-[#E6F4EA] text-[#167333] font-semibold' : 'text-[#374151] hover:bg-[#F9FAFB]'
+                                }`}
+                              >
+                                <span>{label}</span>
+                                {isChecked && <Check className="w-3.5 h-3.5" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* In-Stock Toggle */}
+                <button
+                  type="button"
+                  onClick={() => updateFilters({ inStock: inStockParam ? 'false' : 'true' })}
+                  className={`inline-flex items-center gap-1 text-[13.5px] font-medium cursor-pointer transition-colors ${
+                    inStockParam ? 'text-[#167333] font-semibold' : 'text-[#111827] hover:text-[#167333]'
+                  }`}
+                >
+                  <span>In Stock</span>
+                </button>
+
+                {activeFiltersCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="text-xs font-semibold text-[#167333] hover:underline cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+
+              {/* Right: Count + Sort by */}
+              <div className="flex items-center gap-3 ml-auto">
+                <span className="text-[13.5px] text-[#6B7280]">
+                  {totalProducts || products.length} {(totalProducts || products.length) === 1 ? 'product' : 'products'}
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[13.5px] text-[#6B7280] hidden sm:inline">Sort by:</span>
+                  <select
+                    value={sortParam}
+                    onChange={e => updateFilters({ sort: e.target.value })}
+                    className="px-3 py-1.5 bg-white border border-[#D1D5DB] rounded-lg text-[13.5px] font-medium text-[#111827] focus:outline-none focus:border-[#111827] cursor-pointer"
+                  >
+                    <option value="featured">Relevance</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="rating">Customer Rating</option>
+                  </select>
+                </div>
+              </div>
+            </div>
             {loading ? (
               <ProductGridSkeleton count={8} />
             ) : loadError ? (
