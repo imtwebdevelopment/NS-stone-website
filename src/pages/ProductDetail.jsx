@@ -747,8 +747,8 @@ export default function ProductDetail() {
                                   if (nextImg) {
                                     setSelectedShade(null);
                                     setSelectedImage(nextImg);
-                                  } else if (isColour && shadeHex) {
-                                    setSelectedShade({ label: val, hex: shadeHex });
+                                  } else {
+                                    setSelectedShade(null);
                                   }
                                 }}
                                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-[12.5px] font-medium border transition-colors cursor-pointer ${isSelected
@@ -850,7 +850,7 @@ export default function ProductDetail() {
                                     setSelectedShade(null);
                                     setSelectedImage(vImg);
                                   } else {
-                                    setSelectedShade({ label, hex: swatchColor });
+                                    setSelectedShade(null);
                                   }
                                   if (variant.stock != null && Number.isSafeInteger(Number(variant.stock)) && quantity > Number(variant.stock)) {
                                     setQuantity(Math.max(1, Number(variant.stock)));
