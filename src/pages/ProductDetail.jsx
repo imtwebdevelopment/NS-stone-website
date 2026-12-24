@@ -31,6 +31,59 @@ import ProductDetailSkeleton from '../components/products/ProductDetailSkeleton'
 import BestPriceModal from '../components/products/BestPriceModal';
 import { getProductPricing, getProductBulkTiers } from '../utils/productPricing';
 
+const SHADE_NAME_HEX_MAP = [
+  ['bright white', '#F5F6F7'],
+  ['white', '#F3F4F6'],
+  ['platinum', '#6D7375'],
+  ['silk', '#E8E3D9'],
+  ['almond', '#DFCBB2'],
+  ['mocha', '#7A5C48'],
+  ['midnight black', '#1C1E21'],
+  ['raven', '#26282A'],
+  ['black', '#1F2937'],
+  ['burgandy', '#6B2737'],
+  ['burgundy', '#6B2737'],
+  ['silver shadow', '#A7ACB0'],
+  ['silver', '#B8BDC2'],
+  ['sable', '#5C493E'],
+  ['slate gray', '#6C7378'],
+  ['slate grey', '#6C7378'],
+  ['smoke gray', '#8C9296'],
+  ['smoke grey', '#8C9296'],
+  ['grey', '#8B9094'],
+  ['gray', '#8B9094'],
+  ['marble beige', '#D8C7AF'],
+  ['beige', '#D8C7AF'],
+  ['sauterne', '#D2BC8D'],
+  ['ivory', '#EFEAD8'],
+  ['cream', '#F2EAD3'],
+  ['brown', '#6F4E37'],
+  ['terracotta', '#A6543E']
+];
+
+const resolveShadeHex = (label, explicitHex) => {
+  if (explicitHex && /^#[0-9a-fA-F]{3,8}$/.test(String(explicitHex).trim())) {
+    return String(explicitHex).trim();
+  }
+  const lower = String(label || '').trim().toLowerCase();
+  if (!lower) return null;
+  for (const [key, hex] of SHADE_NAME_HEX_MAP) {
+    if (lower.includes(key)) return hex;
+  }
+  return null;
+};
+
+const isLightHex = hex => {
+  const clean = String(hex || '').replace('#', '');
+  if (clean.length !== 6 && clean.length !== 3) return false;
+  const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.68;
+};
+
 export default function ProductDetail() {
   const { id } = useParams();
   const routeLocation = useLocation();
@@ -53,6 +106,7 @@ export default function ProductDetail() {
   const [selectedAttributes, setSelectedAttributes] = useState({});
   const [variantError, setVariantError] = useState('');
   const [bestPriceModalOpen, setBestPriceModalOpen] = useState(false);
+  const [selectedShade, setSelectedShade] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -63,6 +117,7 @@ export default function ProductDetail() {
     setSelectedVariant(null);
     setSelectedAttributes({});
     setVariantError('');
+    setSelectedShade(null);
     setExpandedAccordions({});
     setLoading(!preview);
     setLoadError('');
@@ -308,6 +363,7 @@ export default function ProductDetail() {
 
               const handlePrevImage = e => {
                 e.stopPropagation();
+                setSelectedShade(null);
                 if (galleryImages.length <= 1) return;
                 const nextIndex = currentIndex <= 0 ? galleryImages.length - 1 : currentIndex - 1;
                 setSelectedImage(galleryImages[nextIndex]);
@@ -315,6 +371,7 @@ export default function ProductDetail() {
 
               const handleNextImage = e => {
                 e.stopPropagation();
+                setSelectedShade(null);
                 if (galleryImages.length <= 1) return;
                 const nextIndex = currentIndex >= galleryImages.length - 1 ? 0 : currentIndex + 1;
                 setSelectedImage(galleryImages[nextIndex]);
@@ -322,9 +379,24 @@ export default function ProductDetail() {
 
               return (
                 <>
-                  {/* Primary Main Display Image */}
-                  <div className="relative aspect-square w-full rounded-2xl bg-[#FAFAFA] p-6 sm:p-10 flex items-center justify-center overflow-hidden group">
-                    {currentImg ? (
+                  {/* Primary Main Display Image (or Selected Shade Swatch Preview) */}
+                  <div
+                    className={`relative aspect-square w-full rounded-2xl flex items-center justify-center overflow-hidden group ${
+                      selectedShade ? '' : 'bg-[#FAFAFA] p-6 sm:p-10'
+                    }`}
+                    style={selectedShade ? { backgroundColor: selectedShade.hex } : undefined}
+                  >
+                    {selectedShade ? (
+                      <>
+                        <span
+                          className={`absolute bottom-5 right-6 font-sans font-medium text-[26px] sm:text-[36px] tracking-tight select-none ${
+                            isLightHex(selectedShade.hex) ? 'text-[#111827]' : 'text-white'
+                          }`}
+                        >
+                          {selectedShade.label}
+                        </span>
+                      </>
+                    ) : currentImg ? (
                       <img
                         key={currentImg}
                         src={currentImg}
@@ -394,8 +466,11 @@ export default function ProductDetail() {
                             <button
                               key={idx}
                               type="button"
-                              onClick={() => setSelectedImage(imgSrc)}
-                              className={`relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl bg-white p-1.5 overflow-hidden transition-all duration-200 cursor-pointer ${isSelected
+                              onClick={() => {
+                                setSelectedShade(null);
+                                setSelectedImage(imgSrc);
+                              }}
+                              className={`relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl bg-white p-1.5 overflow-hidden transition-all duration-200 cursor-pointer ${!selectedShade && isSelected
                                 ? 'border-2 border-[#111827]'
                                 : 'border border-[#E5E7EB] hover:border-[#9CA3AF]'
                                 }`}
@@ -567,15 +642,18 @@ export default function ProductDetail() {
                 <div className="space-y-4">
                   {product.attributes.map((attr, attrIdx) => {
                     const attrName = attr.name || `Attribute ${attrIdx + 1}`;
-                    const isColour = attrName.trim().toLowerCase() === 'colour' || attrName.trim().toLowerCase() === 'color';
+                    const isColour =
+                      attrName.trim().toLowerCase() === 'colour' ||
+                      attrName.trim().toLowerCase() === 'color' ||
+                      attrName.trim().toLowerCase() === 'shade';
                     const selectedVal = selectedAttributes[attrName] || '';
                     return (
                       <div key={attrIdx} className="space-y-2">
-                        <label className="block text-xs font-bold text-neutral-900 uppercase tracking-wide font-['Manrope']">
-                          {attrName}:
+                        <label className="block text-[13px] font-medium text-[#4B5563]">
+                          {attrName}
                           {selectedVal && (
-                            <span className="ml-2 text-neutral-600 font-semibold normal-case">
-                              {selectedVal}
+                            <span className="ml-2 text-[#111827] font-semibold">
+                              : {selectedVal}
                             </span>
                           )}
                         </label>
@@ -583,6 +661,7 @@ export default function ProductDetail() {
                           {(attr.options || []).map((opt, optIdx) => {
                             const val = opt.label || opt.value || '';
                             const isSelected = selectedVal === val;
+                            const shadeHex = isColour ? resolveShadeHex(val, opt.colorHex) : null;
                             return (
                               <button
                                 key={optIdx}
@@ -592,8 +671,9 @@ export default function ProductDetail() {
                                   setSelectedAttributes(nextAttrs);
                                   setVariantError('');
                                   const allSelected = product.attributes.every(a => Boolean(nextAttrs[a.name]));
+                                  let matched = null;
                                   if (allSelected) {
-                                    const match = variantsList.find(v => {
+                                    matched = variantsList.find(v => {
                                       if (v.isActive === false) return false;
                                       if (!Array.isArray(v.attributes) || v.attributes.length === 0) return false;
                                       return product.attributes.every(a => {
@@ -601,24 +681,27 @@ export default function ProductDetail() {
                                         return va && va.value === nextAttrs[a.name];
                                       });
                                     });
-                                    setSelectedVariant(match || null);
-                                    if (match) {
-                                      const vImg = resolveVariantImageSrc(match.image);
-                                      if (vImg) setSelectedImage(vImg);
-                                    }
+                                    setSelectedVariant(matched || null);
                                   } else {
                                     setSelectedVariant(null);
                                   }
+                                  const vImg = matched ? resolveVariantImageSrc(matched.image) : '';
+                                  if (vImg) {
+                                    setSelectedShade(null);
+                                    setSelectedImage(vImg);
+                                  } else if (isColour && shadeHex) {
+                                    setSelectedShade({ label: val, hex: shadeHex });
+                                  }
                                 }}
-                                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer ${isSelected
-                                  ? 'border-[#D97706] bg-[#FFFBEB] text-[#92400E] ring-1 ring-[#D97706]'
-                                  : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-400'
+                                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-[12.5px] font-medium border transition-colors cursor-pointer ${isSelected
+                                  ? 'border-[#111827] bg-[#111827] text-white'
+                                  : 'border-[#D1D5DB] bg-white text-[#111827] hover:border-[#111827]'
                                   }`}
                               >
-                                {isColour && opt.colorHex && (
+                                {isColour && shadeHex && (
                                   <span
                                     className="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0"
-                                    style={{ backgroundColor: opt.colorHex }}
+                                    style={{ backgroundColor: shadeHex }}
                                   />
                                 )}
                                 <span>{val}</span>
@@ -635,6 +718,7 @@ export default function ProductDetail() {
                                       setSelectedAttributes(nextAttrs);
                                       setSelectedVariant(null);
                                       setVariantError('');
+                                      if (isColour) setSelectedShade(null);
                                     }}
                                     onKeyDown={e => {
                                       if (e.key === 'Enter' || e.key === ' ') {
@@ -645,9 +729,10 @@ export default function ProductDetail() {
                                         setSelectedAttributes(nextAttrs);
                                         setSelectedVariant(null);
                                         setVariantError('');
+                                        if (isColour) setSelectedShade(null);
                                       }
                                     }}
-                                    className="ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full text-[#92400E] hover:bg-[#FDE68A] hover:text-red-700 font-bold leading-none cursor-pointer"
+                                    className="ml-0.5 inline-flex items-center justify-center w-4 h-4 rounded-full text-white/80 hover:bg-white/20 hover:text-white font-bold leading-none cursor-pointer"
                                   >
                                     ×
                                   </span>
