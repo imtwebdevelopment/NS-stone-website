@@ -132,13 +132,15 @@ export const getCachedProductPreview = id => {
     return direct.data;
   }
   for (const [key, entry] of apiCache.entries()) {
-    if (!entry?.data || Date.now() >= entry.expiresAt) continue;
+    if (key.includes('"summary"') || !entry?.data || Date.now() >= entry.expiresAt) continue;
     const list = Array.isArray(entry.data) ? entry.data : entry.data?.products;
     if (!Array.isArray(list)) continue;
     const match = list.find(p =>
       [p?._id, p?.id, p?.slug, p?.sku].some(v => v && String(v).toLowerCase() === target)
     );
-    if (match) return match;
+    if (match && (match.price != null || match.originalPrice != null || match.image || match.primaryImage)) {
+      return match;
+    }
   }
   return null;
 };

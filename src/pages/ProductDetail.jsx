@@ -136,7 +136,8 @@ export default function ProductDetail() {
       .then(found => {
         if (!active) return;
         setProduct(found);
-        setSelectedImage(prev => prev || found.primaryImage || found.image || (Array.isArray(found.productImages) ? found.productImages[0] : ''));
+        const foundImg = found.primaryImage || found.image || (Array.isArray(found.productImages) ? found.productImages[0] : '');
+        setSelectedImage(prev => prev || (foundImg ? resolveImageUrl(foundImg) : ''));
         setLoading(false);
         if (!preview) {
           window.scrollTo(0, 0);
