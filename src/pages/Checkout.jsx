@@ -7,7 +7,8 @@ import {
   CheckCircle2,
   Lock,
   ArrowRight,
-  ChevronRight
+  ChevronRight,
+  ShoppingBag
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -127,26 +128,47 @@ export default function Checkout() {
 
   if (cart.length === 0) {
     return (
-      <div className="site-container py-20 text-center">
-        <h2 className="font-['Manrope'] font-bold text-2xl text-black">Your Cart is Empty</h2>
-        <p className="text-xs text-neutral-500 mt-2 mb-6">Add products before proceeding to checkout.</p>
-        <Link to="/products" className="bg-black text-[#ffdf9c] px-6 py-3 rounded-lg text-xs font-semibold">
-          Browse Products
-        </Link>
+      <div className="bg-white min-h-[65vh] py-14 flex items-center justify-center px-4">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-[#E5E7EB] p-8 sm:p-10 text-center shadow-2xs">
+          <div className="w-14 h-14 rounded-full bg-[#E8F7EE] border border-[#BBF7D0] text-[#167333] flex items-center justify-center mx-auto mb-4">
+            <ShoppingBag className="w-6 h-6" />
+          </div>
+          <h2 className="font-headline font-bold text-xl sm:text-2xl text-[#111827]">
+            Your Cart is Empty
+          </h2>
+          <p className="text-xs sm:text-sm text-[#6B7280] mt-2 mb-6 leading-relaxed">
+            Add products before proceeding to checkout.
+          </p>
+          <Link
+            to="/products"
+            className="inline-flex items-center justify-center gap-2 bg-[#167333] hover:bg-[#125C29] text-white px-6 py-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors shadow-xs"
+          >
+            <span>Browse Products</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     );
   }
 
   if (hasUnpricedItems) {
     return (
-      <div className="site-container py-20 text-center">
-        <h2 className="font-['Manrope'] font-bold text-2xl text-black">Price confirmation required</h2>
-        <p className="text-sm text-neutral-500 mt-2 mb-6">
-          Some products do not have a catalog price yet. Remove them or request a quote before checkout.
-        </p>
-        <Link to="/cart" className="bg-black text-[#ffdf9c] px-6 py-3 rounded-lg text-xs font-semibold">
-          Return to Cart
-        </Link>
+      <div className="bg-white min-h-[65vh] py-14 flex items-center justify-center px-4">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-[#E5E7EB] p-8 sm:p-10 text-center shadow-2xs">
+          <h2 className="font-headline font-bold text-xl sm:text-2xl text-[#111827]">
+            Price confirmation required
+          </h2>
+          <p className="text-xs sm:text-sm text-[#6B7280] mt-2 mb-6 leading-relaxed">
+            Some products do not have a catalog price yet. Remove them or request a quote before checkout.
+          </p>
+          <Link
+            to="/cart"
+            className="inline-flex items-center justify-center gap-2 bg-[#167333] hover:bg-[#125C29] text-white px-6 py-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors shadow-xs"
+          >
+            <span>Return to Cart</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     );
   }
