@@ -455,20 +455,23 @@ export default function ProductDetail() {
                     </button>
                   </div>
 
-                  {/* Additional Images Thumbnail Gallery with Left/Right Arrows */}
-                  {galleryImages.length > 1 && (
+                  {/* Product Images Below Main Display (always visible when multiple images OR when a shade preview is active) */}
+                  {(galleryImages.length > 1 || (selectedShade && galleryImages.length > 0)) && (
                     <div className="pt-2 flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handlePrevImage}
-                        aria-label="Previous product image"
-                        className="w-8 h-8 flex-shrink-0 flex items-center justify-center text-[#111827] hover:bg-[#F3F4F6] rounded-full transition-colors cursor-pointer"
-                      >
-                        <ChevronLeft className="w-5 h-5" />
-                      </button>
+                      {galleryImages.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={handlePrevImage}
+                          aria-label="Previous product image"
+                          className="w-8 h-8 flex-shrink-0 flex items-center justify-center text-[#111827] hover:bg-[#F3F4F6] rounded-full transition-colors cursor-pointer"
+                        >
+                          <ChevronLeft className="w-5 h-5" />
+                        </button>
+                      )}
                       <div className="flex-1 flex items-center gap-3 overflow-x-auto py-1 no-scrollbar">
                         {galleryImages.map((imgSrc, idx) => {
                           const isSelected = currentImg === imgSrc;
+                          const singleBelowShade = selectedShade && galleryImages.length === 1;
                           return (
                             <button
                               key={idx}
@@ -477,10 +480,15 @@ export default function ProductDetail() {
                                 setSelectedShade(null);
                                 setSelectedImage(imgSrc);
                               }}
-                              className={`relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl bg-white p-1.5 overflow-hidden transition-all duration-200 cursor-pointer ${!selectedShade && isSelected
-                                ? 'border-2 border-[#111827]'
-                                : 'border border-[#E5E7EB] hover:border-[#9CA3AF]'
-                                }`}
+                              className={`relative flex-shrink-0 rounded-xl bg-[#FAFAFA] p-2 overflow-hidden transition-all duration-200 cursor-pointer ${
+                                singleBelowShade
+                                  ? 'w-32 h-32 sm:w-44 sm:h-44 border border-[#E5E7EB] hover:border-[#111827]'
+                                  : `w-16 h-16 sm:w-20 sm:h-20 ${
+                                      !selectedShade && isSelected
+                                        ? 'border-2 border-[#111827] bg-white'
+                                        : 'border border-[#E5E7EB] bg-white hover:border-[#9CA3AF]'
+                                    }`
+                              }`}
                               aria-label={`View product image ${idx + 1}`}
                             >
                               <img
@@ -492,14 +500,16 @@ export default function ProductDetail() {
                           );
                         })}
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleNextImage}
-                        aria-label="Next product image"
-                        className="w-8 h-8 flex-shrink-0 flex items-center justify-center text-[#111827] hover:bg-[#F3F4F6] rounded-full transition-colors cursor-pointer"
-                      >
-                        <ChevronRight className="w-5 h-5" />
-                      </button>
+                      {galleryImages.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={handleNextImage}
+                          aria-label="Next product image"
+                          className="w-8 h-8 flex-shrink-0 flex items-center justify-center text-[#111827] hover:bg-[#F3F4F6] rounded-full transition-colors cursor-pointer"
+                        >
+                          <ChevronRight className="w-5 h-5" />
+                        </button>
+                      )}
                     </div>
                   )}
                 </>
