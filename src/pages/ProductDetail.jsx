@@ -455,8 +455,8 @@ export default function ProductDetail() {
                     </button>
                   </div>
 
-                  {/* Product Images Below Main Display (always visible when multiple images OR when a shade preview is active) */}
-                  {(galleryImages.length > 1 || (selectedShade && galleryImages.length > 0)) && (
+                  {/* Product Images Below Main Display (always visible when multiple images OR when a shade/variant is selected) */}
+                  {(galleryImages.length > 1 || ((selectedShade || selectedVariant) && galleryImages.length > 0)) && (
                     <div className="pt-2 flex items-center gap-2">
                       {galleryImages.length > 1 && (
                         <button
@@ -471,7 +471,7 @@ export default function ProductDetail() {
                       <div className="flex-1 flex items-center gap-3 overflow-x-auto py-1 no-scrollbar">
                         {galleryImages.map((imgSrc, idx) => {
                           const isSelected = currentImg === imgSrc;
-                          const singleBelowShade = selectedShade && galleryImages.length === 1;
+                          const singleBelowSelection = (selectedShade || selectedVariant) && galleryImages.length === 1;
                           return (
                             <button
                               key={idx}
@@ -481,7 +481,7 @@ export default function ProductDetail() {
                                 setSelectedImage(imgSrc);
                               }}
                               className={`relative flex-shrink-0 rounded-xl bg-[#FAFAFA] p-2 overflow-hidden transition-all duration-200 cursor-pointer ${
-                                singleBelowShade
+                                singleBelowSelection
                                   ? 'w-32 h-32 sm:w-44 sm:h-44 border border-[#E5E7EB] hover:border-[#111827]'
                                   : `w-16 h-16 sm:w-20 sm:h-20 ${
                                       !selectedShade && isSelected
@@ -715,9 +715,34 @@ export default function ProductDetail() {
                                     setSelectedVariant(null);
                                   }
                                   const vImg = matched ? resolveVariantImageSrc(matched.image) : '';
-                                  if (vImg) {
+                                  const optImg = opt.image ? resolveImageUrl(opt.image) : '';
+                                  const matchingColourVariantImg = !vImg && !optImg && isColour
+                                    ? resolveVariantImageSrc(
+                                        variantsList.find(v => {
+                                          if (v.isActive === false) return false;
+                                          const vColor = String(v.colorName || '').trim().toLowerCase();
+                                          if (vColor && vColor === val.trim().toLowerCase()) return Boolean(resolveVariantImageSrc(v.image));
+                                          return Array.isArray(v.attributes) && v.attributes.some(
+                                            a => String(a.value || '').trim().toLowerCase() === val.trim().toLowerCase()
+                                          ) && Boolean(resolveVariantImageSrc(v.image));
+                                        })?.image
+                                      )
+                                    : '';
+                                  const selectedColourAttr = !vImg && !optImg && !matchingColourVariantImg
+                                    ? product.attributes.find(a =>
+                                        ['colour', 'color', 'shade'].includes((a.name || '').trim().toLowerCase()) &&
+                                        nextAttrs[a.name]
+                                      )
+                                    : null;
+                                  const selectedColourOptImg = selectedColourAttr
+                                    ? (selectedColourAttr.options || []).find(
+                                        o => (o.label || o.value || '') === nextAttrs[selectedColourAttr.name]
+                                      )?.image
+                                    : '';
+                                  const nextImg = vImg || optImg || matchingColourVariantImg || (selectedColourOptImg ? resolveImageUrl(selectedColourOptImg) : '');
+                                  if (nextImg) {
                                     setSelectedShade(null);
-                                    setSelectedImage(vImg);
+                                    setSelectedImage(nextImg);
                                   } else if (isColour && shadeHex) {
                                     setSelectedShade({ label: val, hex: shadeHex });
                                   }
@@ -747,7 +772,11 @@ export default function ProductDetail() {
                                       setSelectedAttributes(nextAttrs);
                                       setSelectedVariant(null);
                                       setVariantError('');
-                                      if (isColour) setSelectedShade(null);
+                                      if (isColour) {
+                                        setSelectedShade(null);
+                                        const fallbackImg = resolveImageUrl(product.primaryImage || product.image || product.productImages?.[0] || '');
+                                        if (fallbackImg) setSelectedImage(fallbackImg);
+                                      }
                                     }}
                                     onKeyDown={e => {
                                       if (e.key === 'Enter' || e.key === ' ') {
@@ -758,7 +787,11 @@ export default function ProductDetail() {
                                         setSelectedAttributes(nextAttrs);
                                         setSelectedVariant(null);
                                         setVariantError('');
-                                        if (isColour) setSelectedShade(null);
+                                        if (isColour) {
+                                          setSelectedShade(null);
+                                          const fallbackImg = resolveImageUrl(product.primaryImage || product.image || product.productImages?.[0] || '');
+                                          if (fallbackImg) setSelectedImage(fallbackImg);
+                                        }
                                       }
                                     }}
                                     className="ml-0.5 inline-flex items-center justify-center w-4 h-4 rounded-full text-white/80 hover:bg-white/20 hover:text-white font-bold leading-none cursor-pointer"
