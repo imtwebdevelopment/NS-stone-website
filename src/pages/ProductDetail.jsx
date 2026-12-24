@@ -62,15 +62,22 @@ const SHADE_NAME_HEX_MAP = [
 ];
 
 const resolveShadeHex = (label, explicitHex) => {
-  if (explicitHex && /^#[0-9a-fA-F]{3,8}$/.test(String(explicitHex).trim())) {
-    return String(explicitHex).trim();
-  }
+  const cleanHex = explicitHex && /^#[0-9a-fA-F]{3,8}$/.test(String(explicitHex).trim())
+    ? String(explicitHex).trim()
+    : null;
   const lower = String(label || '').trim().toLowerCase();
-  if (!lower) return null;
-  for (const [key, hex] of SHADE_NAME_HEX_MAP) {
-    if (lower.includes(key)) return hex;
+  const isDefaultBlack = cleanHex && (cleanHex.toLowerCase() === '#000000' || cleanHex.toLowerCase() === '#000');
+  const labelIsBlack = lower.includes('black') || lower.includes('raven');
+
+  if (cleanHex && (!isDefaultBlack || labelIsBlack)) {
+    return cleanHex;
   }
-  return null;
+  if (lower) {
+    for (const [key, hex] of SHADE_NAME_HEX_MAP) {
+      if (lower.includes(key)) return hex;
+    }
+  }
+  return cleanHex;
 };
 
 const isLightHex = hex => {
@@ -661,7 +668,19 @@ export default function ProductDetail() {
                           {(attr.options || []).map((opt, optIdx) => {
                             const val = opt.label || opt.value || '';
                             const isSelected = selectedVal === val;
-                            const shadeHex = isColour ? resolveShadeHex(val, opt.colorHex) : null;
+                            const matchingVariantHex = isColour
+                              ? variantsList.find(v => {
+                                  if (v.isActive === false) return false;
+                                  const vColor = String(v.colorName || '').trim().toLowerCase();
+                                  if (vColor && vColor === val.trim().toLowerCase()) return Boolean(v.colorHex);
+                                  return Array.isArray(v.attributes) && v.attributes.some(
+                                    a => String(a.value || '').trim().toLowerCase() === val.trim().toLowerCase()
+                                  ) && Boolean(v.colorHex);
+                                })?.colorHex
+                              : null;
+                            const shadeHex = isColour
+                              ? resolveShadeHex(val, opt.colorHex || opt.colorCode || matchingVariantHex)
+                              : null;
                             return (
                               <button
                                 key={optIdx}
@@ -761,7 +780,7 @@ export default function ProductDetail() {
                           </span>
                         )}
                       </label>
-                      <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         {variantsList
                           .filter(v => Boolean(v.colorHex || v.colorName))
                           .map((variant, idx) => {
@@ -770,7 +789,8 @@ export default function ProductDetail() {
                               (selectedVariant._id
                                 ? selectedVariant._id === variant._id
                                 : getVariantLabel(selectedVariant) === getVariantLabel(variant));
-                            const swatchColor = variant.colorHex || '#e5e7eb';
+                            const label = variant.colorName || variant.name || `Shade ${idx + 1}`;
+                            const swatchColor = resolveShadeHex(label, variant.colorHex) || '#e5e7eb';
                             return (
                               <button
                                 key={variant._id || `color-${idx}`}
@@ -780,22 +800,28 @@ export default function ProductDetail() {
                                   setVariantError('');
                                   const vImg = resolveVariantImageSrc(variant.image);
                                   if (vImg) {
+                                    setSelectedShade(null);
                                     setSelectedImage(vImg);
                                   } else {
-                                    setSelectedImage(product.primaryImage || product.image || '');
+                                    setSelectedShade({ label, hex: swatchColor });
                                   }
                                   if (variant.stock != null && Number.isSafeInteger(Number(variant.stock)) && quantity > Number(variant.stock)) {
                                     setQuantity(Math.max(1, Number(variant.stock)));
                                   }
                                 }}
-                                title={variant.colorName || variant.name}
-                                aria-label={`Select color ${variant.colorName || variant.name}`}
-                                className={`w-8 h-8 rounded-full border transition-all cursor-pointer ${isSelected
-                                  ? 'border-black ring-2 ring-black ring-offset-2 scale-105'
-                                  : 'border-neutral-300 hover:border-black hover:scale-105'
+                                title={label}
+                                aria-label={`Select color ${label}`}
+                                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-[12.5px] font-medium border transition-colors cursor-pointer ${isSelected
+                                  ? 'border-[#111827] bg-[#111827] text-white'
+                                  : 'border-[#D1D5DB] bg-white text-[#111827] hover:border-[#111827]'
                                   }`}
-                                style={{ backgroundColor: swatchColor }}
-                              />
+                              >
+                                <span
+                                  className="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0"
+                                  style={{ backgroundColor: swatchColor }}
+                                />
+                                <span>{label}</span>
+                              </button>
                             );
                           })}
                       </div>
