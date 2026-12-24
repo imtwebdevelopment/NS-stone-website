@@ -28,7 +28,8 @@ import { useWishlist } from '../context/WishlistContext';
 import { useLocationContext } from '../context/LocationContext';
 import ProductCard from '../components/products/ProductCard';
 import ProductDetailSkeleton from '../components/products/ProductDetailSkeleton';
-import { getProductPricing } from '../utils/productPricing';
+import BestPriceModal from '../components/products/BestPriceModal';
+import { getProductPricing, getProductBulkTiers } from '../utils/productPricing';
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -51,6 +52,7 @@ export default function ProductDetail() {
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [selectedAttributes, setSelectedAttributes] = useState({});
   const [variantError, setVariantError] = useState('');
+  const [bestPriceModalOpen, setBestPriceModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -494,12 +496,18 @@ export default function ProductDetail() {
                     </span>
                   ) : null}
                 </div>
-                {hasPrice && displayedOriginalPrice != null && displayedOriginalPrice > displayedPrice && (
+                {hasPrice && displayedPrice != null && (
                   <div>
-                    <span className="inline-flex items-center gap-1.5 bg-[#FFE500] text-[#111827] text-[12px] font-bold px-2.5 py-1 rounded">
-                      <span>₹{Number(displayedPrice).toLocaleString('en-IN')} Best price</span>
+                    <button
+                      type="button"
+                      onClick={() => setBestPriceModalOpen(true)}
+                      className="inline-flex items-center gap-1.5 bg-[#FFE500] hover:bg-[#F5DC00] text-[#111827] text-[12px] font-bold px-2.5 py-1 rounded cursor-pointer transition-colors"
+                    >
+                      <span>
+                        ₹{Number(getProductBulkTiers(product, displayedPrice).bestPrice ?? displayedPrice).toLocaleString('en-IN')} Best price
+                      </span>
                       <span className="text-[11px] tracking-tighter">&raquo;</span>
-                    </span>
+                    </button>
                   </div>
                 )}
                 <p className="text-[12px] sm:text-[13px] text-[#6B7280] font-['Inter'] font-normal">
@@ -1314,6 +1322,13 @@ export default function ProductDetail() {
             </div>
           </div>
         )}
+
+        <BestPriceModal
+          isOpen={bestPriceModalOpen}
+          onClose={() => setBestPriceModalOpen(false)}
+          product={product}
+          effectivePrice={displayedPrice}
+        />
 
       </div>
     </div>

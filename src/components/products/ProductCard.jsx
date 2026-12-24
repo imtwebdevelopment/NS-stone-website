@@ -4,16 +4,19 @@ import { Heart, Star, Check, Package } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useLocationContext } from '../../context/LocationContext';
-import { getProductPricing } from '../../utils/productPricing';
+import { getProductPricing, getProductBulkTiers } from '../../utils/productPricing';
+import BestPriceModal from './BestPriceModal';
 
 export default function ProductCard({ product }) {
   const { addToCart, setIsCartOpen } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { location } = useLocationContext();
   const [addedAnimation, setAddedAnimation] = useState(false);
+  const [bestPriceModalOpen, setBestPriceModalOpen] = useState(false);
   const productId = product.id || product._id || product.slug;
   const isWishlisted = isInWishlist(productId);
   const { originalPrice, effectivePrice, discountPercent, hasPrice } = getProductPricing(product);
+  const { bestPrice } = getProductBulkTiers(product, effectivePrice);
   const isLocationChecked = Boolean(location?.pincode);
   const isDeliverableToLocation = !isLocationChecked || location?.serviceable !== false;
 
@@ -129,13 +132,21 @@ export default function ProductCard({ product }) {
             )}
           </div>
 
-          {/* Best price yellow pill when discounted */}
-          {hasPrice && discountPercent && (
+          {/* Best price yellow pill (clickable to open Best Price modal) */}
+          {hasPrice && bestPrice != null && (
             <div className="mt-1.5">
-              <span className="inline-flex items-center gap-1 bg-[#FFE500] text-[#111827] text-[11px] font-bold px-2 py-0.5 rounded">
-                <span>₹{Number(effectivePrice).toLocaleString('en-IN')} Best price</span>
+              <button
+                type="button"
+                onClick={e => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setBestPriceModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1 bg-[#FFE500] hover:bg-[#F5DC00] text-[#111827] text-[11px] font-bold px-2 py-0.5 rounded cursor-pointer transition-colors"
+              >
+                <span>₹{Number(bestPrice).toLocaleString('en-IN')} Best price</span>
                 <span className="text-[10px] tracking-tighter">&raquo;</span>
-              </span>
+              </button>
             </div>
           )}
 
@@ -216,6 +227,13 @@ export default function ProductCard({ product }) {
           )}
         </div>
       </div>
+
+      <BestPriceModal
+        isOpen={bestPriceModalOpen}
+        onClose={() => setBestPriceModalOpen(false)}
+        product={product}
+        effectivePrice={effectivePrice}
+      />
     </div>
   );
 }
