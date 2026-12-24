@@ -22,7 +22,7 @@ import {
   Check,
   Package
 } from 'lucide-react';
-import { fetchProductById, fetchProducts, getCachedProductPreview } from '../services/api';
+import { fetchProductById, fetchProducts, getCachedProductPreview, resolveImageUrl } from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLocationContext } from '../context/LocationContext';
@@ -455,8 +455,10 @@ export default function ProductDetail() {
                     </button>
                   </div>
 
-                  {/* Product Images Below Main Display (always visible when multiple images OR when a shade/variant is selected) */}
-                  {(galleryImages.length > 1 || ((selectedShade || selectedVariant) && galleryImages.length > 0)) && (
+                  {/* Product Images Below Main Display (always visible when multiple images OR when a shade/variant/colour image is selected) */}
+                  {(galleryImages.length > 1 ||
+                    ((selectedShade || selectedVariant || (selectedImage && !galleryImages.includes(selectedImage))) &&
+                      galleryImages.length > 0)) && (
                     <div className="pt-2 flex items-center gap-2">
                       {galleryImages.length > 1 && (
                         <button
@@ -471,7 +473,9 @@ export default function ProductDetail() {
                       <div className="flex-1 flex items-center gap-3 overflow-x-auto py-1 no-scrollbar">
                         {galleryImages.map((imgSrc, idx) => {
                           const isSelected = currentImg === imgSrc;
-                          const singleBelowSelection = (selectedShade || selectedVariant) && galleryImages.length === 1;
+                          const singleBelowSelection =
+                            (selectedShade || selectedVariant || (selectedImage && !galleryImages.includes(selectedImage))) &&
+                            galleryImages.length === 1;
                           return (
                             <button
                               key={idx}
