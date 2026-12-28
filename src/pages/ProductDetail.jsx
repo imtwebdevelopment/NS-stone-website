@@ -28,6 +28,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useLocationContext } from '../context/LocationContext';
 import ProductCard from '../components/products/ProductCard';
 import ProductDetailSkeleton from '../components/products/ProductDetailSkeleton';
+import { DEFAULT_SEO, applyDocumentSeo, buildProductSeoMeta } from '../utils/seo';
 import BestPriceModal from '../components/products/BestPriceModal';
 import { getDefaultDisplayVariant, getProductPricing, getProductBulkTiers, getVariantPricing } from '../utils/productPricing';
 
@@ -260,6 +261,14 @@ export default function ProductDetail() {
       });
     return () => { active = false; };
   }, [id]);
+
+  useEffect(() => {
+    if (!product?.name) return undefined;
+    applyDocumentSeo(buildProductSeoMeta(product));
+    return () => {
+      applyDocumentSeo(DEFAULT_SEO);
+    };
+  }, [product]);
 
   if (loading) {
     return <ProductDetailSkeleton />;

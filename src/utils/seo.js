@@ -1,0 +1,166 @@
+const STOPWORDS = new Set([
+  'a', 'an', 'the', 'and', 'or', 'for', 'with', 'in', 'on', 'of', 'to', 'by', 'from', 'is', 'at'
+]);
+
+const MAX_SEO_KEYWORDS = 15;
+
+export const DEFAULT_SEO = {
+  title: 'NS Stone Chemicals – Professional Surface & Construction Solutions',
+  description: 'Shop genuine stone care chemicals, tile adhesives, waterproofing systems, epoxy grouts, and construction chemicals at NS Stone Chemicals.',
+  keywords: 'NS Stone Chemicals, construction chemicals, stone care chemicals, tile adhesives, waterproofing chemicals, epoxy grout'
+};
+
+const cleanText = value => String(value ?? '').replace(/\s+/g, ' ').trim();
+
+const formatCategoryLabel = value => {
+  const cleaned = cleanText(value);
+  if (!cleaned) return '';
+  if (!cleaned.includes(' ') && cleaned.includes('-')) {
+    return cleaned.replace(/-+/g, ' ').trim();
+  }
+  return cleaned;
+};
+
+const pushUniqueKeyword = (list, seen, candidate) => {
+  const normalized = cleanText(candidate).replace(/^,+|,+$/g, '').trim();
+  if (!normalized) return;
+  const key = normalized.toLowerCase();
+  if (seen.has(key)) return;
+  seen.add(key);
+  list.push(normalized);
+};
+
+/**
+ * Normalize a comma-separated SEO keywords string by trimming entries and
+ * removing case-insensitive duplicates while preserving original order.
+ */
+export const normalizeSeoKeywords = value => {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  const out = [];
+  const seen = new Set();
+  for (const part of raw.split(',')) {
+    pushUniqueKeyword(out, seen, part);
+  }
+  return out.join(', ');
+};
+
+/**
+ * Generate fallback SEO keywords from product attributes when explicit keywords
+ * have not yet been saved on a catalog item.
+ */
+export const generateSeoKeywords = ({
+  name = '',
+  brand = '',
+  categoryName = '',
+  category = '',
+  subcategory = ''
+} = {}) => {
+  const productName = cleanText(name);
+  if (!productName) return '';
+
+  const brandName = cleanText(brand);
+  const categoryLabel = formatCategoryLabel(categoryName || category);
+  const subcategoryLabel = formatCategoryLabel(subcategory);
+
+  const keywords = [];
+  const seen = new Set();
+
+  pushUniqueKeyword(keywords, seen, productName);
+
+  if (brandName && !productName.toLowerCase().includes(brandName.toLowerCase())) {
+    pushUniqueKeyword(keywords, seen, `${brandName} ${productName}`);
+  }
+
+  if (categoryLabel && !productName.toLowerCase().includes(categoryLabel.toLowerCase())) {
+    pushUniqueKeyword(keywords, seen, `${productName} ${categoryLabel}`);
+  }
+
+  pushUniqueKeyword(keywords, seen, `${productName} price`);
+  pushUniqueKeyword(keywords, seen, `buy ${productName} online`);
+  pushUniqueKeyword(keywords, seen, `${productName} supplier`);
+
+  if (brandName) {
+    pushUniqueKeyword(keywords, seen, brandName);
+  }
+  if (categoryLabel) {
+    pushUniqueKeyword(keywords, seen, categoryLabel);
+  }
+  if (subcategoryLabel) {
+    pushUniqueKeyword(keywords, seen, subcategoryLabel);
+  }
+
+  const tokens = productName
+    .split(/[\s/|()[\],]+/)
+    .map(token => token.trim())
+    .filter(token => token.length >= 3 && !STOPWORDS.has(token.toLowerCase()));
+
+  for (const token of tokens) {
+    if (keywords.length >= MAX_SEO_KEYWORDS - 1) break;
+    pushUniqueKeyword(keywords, seen, token);
+  }
+
+  pushUniqueKeyword(keywords, seen, 'NS Stone Chemicals');
+
+  return keywords.slice(0, MAX_SEO_KEYWORDS).join(', ');
+};
+
+/**
+ * Build document title, meta description, and meta keywords for a product page.
+ */
+export const buildProductSeoMeta = product => {
+  if (!product || !cleanText(product.name)) {
+    return { ...DEFAULT_SEO };
+  }
+
+  const name = cleanText(product.name);
+  const brand = cleanText(product.brandName || product.brand);
+  const categoryName = cleanText(product.categoryName || product.categoryRef?.name || product.category);
+  const explicitKeywords = normalizeSeoKeywords(product.seoKeywords || '');
+  const keywords = explicitKeywords || generateSeoKeywords({
+    name,
+    brand,
+    categoryName,
+    category: product.category,
+    subcategory: product.subcategory
+  });
+
+  const title = cleanText(product.seoTitle) || `${name} | NS Stone Chemicals`;
+  const rawDescription = cleanText(
+    product.seoDescription ||
+    product.shortDescription ||
+    product.productOverview ||
+    product.description
+  );
+  const description = rawDescription
+    ? rawDescription.slice(0, 160)
+    : `Buy ${name}${brand ? ` by ${brand}` : ''} online at NS Stone Chemicals. Genuine quality and fast dispatch across India.`;
+
+  return { title, description, keywords };
+};
+
+const upsertMetaTag = (doc, name, content) => {
+  if (!doc?.head) return;
+  let tag = doc.querySelector(`meta[name="${name}"]`);
+  if (!tag) {
+    tag = doc.createElement('meta');
+    tag.setAttribute('name', name);
+    doc.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+};
+
+/**
+ * Apply SEO title and meta tags to the current document (or a provided mock
+ * document in tests).
+ */
+export const applyDocumentSeo = (seo = {}, doc = typeof document !== 'undefined' ? document : null) => {
+  if (!doc) return;
+  const title = cleanText(seo.title) || DEFAULT_SEO.title;
+  const description = cleanText(seo.description) || DEFAULT_SEO.description;
+  const keywords = normalizeSeoKeywords(seo.keywords) || DEFAULT_SEO.keywords;
+
+  doc.title = title;
+  upsertMetaTag(doc, 'description', description);
+  upsertMetaTag(doc, 'keywords', keywords);
+};

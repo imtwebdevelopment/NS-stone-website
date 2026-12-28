@@ -21,6 +21,7 @@ import ProductCard from '../components/products/ProductCard';
 import ProductGridSkeleton from '../components/products/ProductGridSkeleton';
 import StaggerContainer from '../components/common/StaggerContainer';
 import ScrollReveal from '../components/common/ScrollReveal';
+import { DEFAULT_SEO, applyDocumentSeo, generateSeoKeywords, normalizeSeoKeywords } from '../utils/seo';
 
 export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -109,6 +110,41 @@ export default function Products() {
     categoryParam === 'All Categories' ||
     categoryParam === 'All Products' ||
     categoryParam === 'All';
+
+  useEffect(() => {
+    const productKeywords = products
+      .slice(0, 8)
+      .map(p => p.seoKeywords || generateSeoKeywords({
+        name: p.name,
+        brand: p.brandName || p.brand,
+        categoryName: p.categoryName || categoryDisplayName,
+        category: p.category
+      }))
+      .filter(Boolean)
+      .join(', ');
+
+    const heading = searchParam
+      ? `Search results for "${searchParam}"`
+      : isAllCategories
+        ? 'All Construction & Stone Care Chemicals'
+        : categoryDisplayName;
+
+    applyDocumentSeo({
+      title: `${heading} | NS Stone Chemicals`,
+      description: `Browse ${heading} at NS Stone Chemicals${brandParam && brandParam !== 'All Brands' ? ` from ${brandParam}` : ''}. Genuine construction & stone care products across India.`,
+      keywords: normalizeSeoKeywords([
+        searchParam,
+        isAllCategories ? '' : categoryDisplayName,
+        brandParam && brandParam !== 'All Brands' ? brandParam : '',
+        productKeywords,
+        DEFAULT_SEO.keywords
+      ].filter(Boolean).join(', '))
+    });
+
+    return () => {
+      applyDocumentSeo(DEFAULT_SEO);
+    };
+  }, [categoryDisplayName, isAllCategories, brandParam, searchParam, products]);
 
   const brands = useMemo(() => {
     const list = new Set();
