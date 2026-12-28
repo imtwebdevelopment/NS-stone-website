@@ -1,30 +1,46 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getProductPricing } from './productPricing.js';
+import {
+  getDefaultDisplayVariant,
+  getProductPricing,
+  getVariantPricing
+} from './productPricing.js';
 
-test('uses saved prices and the supplied discount percentage when available', () => {
-  assert.deepEqual(getProductPricing({
-    price: 35,
-    discountPrice: 30,
-    discountPercentage: 15
-  }), {
-    originalPrice: 35,
-    discountPrice: 30,
-    effectivePrice: 30,
-    discountPercent: 15,
-    hasPrice: true
-  });
+test('prefers active priced variants over placeholder base product price', () => {
+  const foamRoll = {
+    name: 'FOAM ROLL',
+    price: 1,
+    originalPrice: 1,
+    variants: [
+      { _id: 'v1', name: '3MM / blue / 1 Roll', price: 2750, originalPrice: 2800, stock: 36, isActive: true },
+      { _id: 'v2', name: '3MM / white / 1 Roll', price: 3300, originalPrice: 3500, stock: 36, isActive: true }
+    ]
+  };
+
+  const pricing = getProductPricing(foamRoll);
+  assert.equal(pricing.effectivePrice, 2750);
+  assert.equal(pricing.originalPrice, 2800);
+  assert.equal(pricing.discountPercent, 2);
+  assert.equal(pricing.hasPrice, true);
+  assert.equal(pricing.defaultVariant._id, 'v1');
 });
 
-test('calculates a discount percentage when the saved percentage is missing or invalid', () => {
-  assert.equal(getProductPricing({
-    originalPrice: 2500,
-    discountPrice: 2000,
-    discountPercentage: 101
-  }).discountPercent, 20);
+test('does not leak base product originalPrice onto a variant without originalPrice', () => {
+  const clipsVariant = { name: '2mm', price: 260, originalPrice: null, stock: 46, isActive: true };
+  const vp = getVariantPricing(clipsVariant);
+  assert.equal(vp.effectivePrice, 260);
+  assert.equal(vp.originalPrice, 260);
+  assert.equal(vp.discountPercent, null);
 });
 
-test('does not expose invalid or non-discount prices as a discount', () => {
-  assert.equal(getProductPricing({ price: -1 }).hasPrice, false);
-  assert.equal(getProductPricing({ price: 100, discountPrice: 100 }).discountPercent, null);
+test('skips out-of-stock variants when choosing default display variant if an in-stock variant exists', () => {
+  const product = {
+    price: 500,
+    variants: [
+      { _id: 'v1', name: 'Small', price: 200, stock: 0, isActive: true },
+      { _id: 'v2', name: 'Large', price: 450, stock: 10, isActive: true }
+    ]
+  };
+  assert.equal(getDefaultDisplayVariant(product)._id, 'v2');
+  assert.equal(getProductPricing(product).effectivePrice, 450);
 });

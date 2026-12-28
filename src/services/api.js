@@ -101,7 +101,7 @@ export const submitEnquiryApi = enquiryData =>
   api.post('/enquiries', enquiryData).then(responseData);
 
 export const fetchProducts = (params = {}) =>
-  cachedGet(stableKey('products', params), () => api.get('/products', { params }).then(responseData), 120000);
+  cachedGet(stableKey('products', params), () => api.get('/products', { params }).then(responseData), 15000);
 
 export const fetchCategoryFilters = (filters = {}) => {
   const rawParams = typeof filters === 'string'
@@ -116,13 +116,30 @@ export const fetchCategoryFilters = (filters = {}) => {
 };
 
 export const fetchProductsByCategory = (category, params = {}) =>
-  cachedGet(stableKey(`catProducts:${category}`, params), () => api.get(`/products/category/${encodeURIComponent(category)}`, { params }).then(responseData), 120000);
+  cachedGet(stableKey(`catProducts:${category}`, params), () => api.get(`/products/category/${encodeURIComponent(category)}`, { params }).then(responseData), 15000);
 
 export const fetchFeaturedProducts = () =>
-  cachedGet('featuredProducts', () => api.get('/products/featured').then(responseData), 120000);
+  cachedGet('featuredProducts', () => api.get('/products/featured').then(responseData), 15000);
 
-export const fetchProductById = id =>
-  cachedGet(`product:${id}`, () => api.get(`/products/${encodeURIComponent(id)}`).then(responseData), 120000);
+export const fetchProductById = id => {
+  const key = `product:${id}`;
+  if (inFlightRequests.has(key)) {
+    return inFlightRequests.get(key);
+  }
+  const promise = api.get(`/products/${encodeURIComponent(id)}`)
+    .then(responseData)
+    .then(data => {
+      apiCache.set(key, { data, expiresAt: Date.now() + 5000 });
+      inFlightRequests.delete(key);
+      return data;
+    })
+    .catch(err => {
+      inFlightRequests.delete(key);
+      throw err;
+    });
+  inFlightRequests.set(key, promise);
+  return promise;
+};
 
 export const getCachedProductPreview = id => {
   if (!id) return null;

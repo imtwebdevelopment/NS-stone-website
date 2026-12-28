@@ -81,12 +81,13 @@ export const CartProvider = ({ children }) => {
         if (result.error) return { ...item, price: null, stock: null };
         const hasVariant = Boolean(item.variantId || item.variantSku || item.variantName || item.size);
         const variants = Array.isArray(result.product.variants) ? result.product.variants : [];
+        const norm = v => String(v || '').trim().toLowerCase();
         const matchedVariant = hasVariant && variants.length > 0
           ? variants.find(v =>
               (item.variantId && v._id && String(v._id) === String(item.variantId)) ||
-              (item.variantSku && v.sku && v.sku === item.variantSku) ||
-              (item.variantName && v.name && v.name === item.variantName) ||
-              (item.size && (v.size === item.size || v.name === item.size))
+              (item.variantSku && v.sku && norm(v.sku) === norm(item.variantSku)) ||
+              (item.variantName && v.name && norm(v.name) === norm(item.variantName)) ||
+              (item.size && (norm(v.size) === norm(item.size) || norm(v.name) === norm(item.size)))
             ) || null
           : null;
 
@@ -96,6 +97,13 @@ export const CartProvider = ({ children }) => {
         const effectivePrice = matchedVariant && Number.isFinite(Number(matchedVariant.price)) && Number(matchedVariant.price) > 0
           ? Number(matchedVariant.price)
           : result.price;
+
+        const vImg = matchedVariant?.image;
+        const resolvedVariantImg = typeof vImg === 'string'
+          ? resolveImageUrl(vImg)
+          : (vImg && typeof vImg === 'object' && vImg.data)
+            ? (vImg.data.startsWith('data:') ? vImg.data : `data:${vImg.contentType || 'image/webp'};base64,${vImg.data}`)
+            : '';
 
         return {
           ...item,
@@ -109,7 +117,7 @@ export const CartProvider = ({ children }) => {
           variantId: item.variantId || (matchedVariant?._id ? String(matchedVariant._id) : ''),
           variantName: item.variantName || matchedVariant?.name || '',
           variantSku: item.variantSku || matchedVariant?.sku || '',
-          image: resolveImageUrl(result.product.image)
+          image: resolvedVariantImg || resolveImageUrl(result.product.image)
         };
       }));
 
@@ -141,7 +149,7 @@ export const CartProvider = ({ children }) => {
         variantId: item.variantId || '',
         variantName: item.variantName || '',
         variantSku: item.variantSku || '',
-        cartKey: item.cartKey || getCartKey(item.id, item.size),
+        cartKey: item.cartKey || getCartKey(item.id, item.size, item.variantId, item.variantSku, item.variantName),
         image: typeof item.image === 'string' && item.image.length < 50000 ? item.image : ''
       }));
       localStorage.setItem('ns_stone_cart', JSON.stringify(compactCart));
@@ -150,12 +158,13 @@ export const CartProvider = ({ children }) => {
     }
   }, [cartItems]);
 
-  const getCartKey = (productId, size = '') => `${productId}::${size || ''}`;
+  const getCartKey = (productId, size = '', variantId = '', variantSku = '', variantName = '') =>
+    `${productId}::${variantId || variantSku || variantName || size || ''}`;
 
   const addToCart = (product, quantity = 1) => {
     const id = product.id || product._id || product.slug;
     const variantSize = product.size || '';
-    const cartKey = getCartKey(id, variantSize);
+    const cartKey = getCartKey(id, variantSize, product.variantId, product.variantSku, product.variantName);
     const cartProduct = { ...product, id, size: variantSize, cartKey };
     const stock = product.stock;
     const existingQuantity = cartItems

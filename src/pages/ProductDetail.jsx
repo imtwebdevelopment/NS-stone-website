@@ -29,7 +29,97 @@ import { useLocationContext } from '../context/LocationContext';
 import ProductCard from '../components/products/ProductCard';
 import ProductDetailSkeleton from '../components/products/ProductDetailSkeleton';
 import BestPriceModal from '../components/products/BestPriceModal';
-import { getProductPricing, getProductBulkTiers } from '../utils/productPricing';
+import { getDefaultDisplayVariant, getProductPricing, getProductBulkTiers, getVariantPricing } from '../utils/productPricing';
+
+const normalizeAttrVal = value => String(value || '').trim().toLowerCase();
+const isColourAttrName = name => ['colour', 'color', 'shade'].includes(normalizeAttrVal(name));
+
+const resolveVariantImgValue = img => {
+  if (!img) return '';
+  if (typeof img === 'string') return resolveImageUrl(img);
+  if (typeof img === 'object' && img.data) {
+    return img.data.startsWith('data:')
+      ? resolveImageUrl(img.data)
+      : `data:${img.contentType || 'image/webp'};base64,${img.data}`;
+  }
+  return '';
+};
+
+const getBaseProductImage = prod => {
+  const raw = prod?.primaryImage || prod?.image || (Array.isArray(prod?.productImages) ? prod.productImages[0] : '') || '';
+  return raw ? resolveImageUrl(raw) : '';
+};
+
+const findOptionImageForSelection = (prod, attrsSelection) => {
+  if (!Array.isArray(prod?.attributes)) return '';
+  const colourAttr = prod.attributes.find(a => isColourAttrName(a.name) && attrsSelection?.[a.name]);
+  const attrsToCheck = colourAttr ? [colourAttr, ...prod.attributes] : prod.attributes;
+  for (const attr of attrsToCheck) {
+    const selectedVal = attrsSelection?.[attr.name];
+    if (!selectedVal) continue;
+    const matchedOpt = (attr.options || []).find(
+      o => normalizeAttrVal(o.label || o.value) === normalizeAttrVal(selectedVal) && o.image
+    );
+    if (matchedOpt?.image) return resolveImageUrl(matchedOpt.image);
+  }
+  return '';
+};
+
+const getActiveProductVariants = prod =>
+  Array.isArray(prod?.variants)
+    ? prod.variants.filter(
+        v =>
+          v &&
+          v.isActive !== false &&
+          (v.name || v.size || v.weight || v.colorName || (Array.isArray(v.attributes) && v.attributes.length > 0))
+      )
+    : [];
+
+const findVariantMatchingAttrs = (variants, attributesList, attrsSelection, requireAll = true) => {
+  const relevantAttrs = (attributesList || []).filter(a => Boolean(attrsSelection?.[a.name]));
+  if (requireAll && relevantAttrs.length !== (attributesList || []).length) return null;
+  if (relevantAttrs.length === 0) return null;
+
+  return variants.find(v => {
+    if (!Array.isArray(v.attributes) || v.attributes.length === 0) return false;
+    return relevantAttrs.every(a => {
+      const va = v.attributes.find(item => normalizeAttrVal(item.name) === normalizeAttrVal(a.name));
+      return va && normalizeAttrVal(va.value) === normalizeAttrVal(attrsSelection[a.name]);
+    });
+  }) || null;
+};
+
+const buildInitialVariantState = prod => {
+  const activeVariants = getActiveProductVariants(prod);
+  const defaultVariant = getDefaultDisplayVariant(prod) || activeVariants[0] || null;
+  const initialAttrs = {};
+
+  if (Array.isArray(prod?.attributes) && prod.attributes.length > 0) {
+    for (const attr of prod.attributes) {
+      const opts = Array.isArray(attr.options) ? attr.options : [];
+      const fromVariant = Array.isArray(defaultVariant?.attributes)
+        ? defaultVariant.attributes.find(item => normalizeAttrVal(item.name) === normalizeAttrVal(attr.name))
+        : null;
+      if (fromVariant) {
+        const matchedOpt = opts.find(o => normalizeAttrVal(o.label || o.value) === normalizeAttrVal(fromVariant.value));
+        initialAttrs[attr.name] = matchedOpt ? (matchedOpt.label || matchedOpt.value) : fromVariant.value;
+      } else if (opts.length === 1) {
+        initialAttrs[attr.name] = opts[0].label || opts[0].value || '';
+      }
+    }
+  }
+
+  const matchedVariant = Array.isArray(prod?.attributes) && prod.attributes.length > 0
+    ? (findVariantMatchingAttrs(activeVariants, prod.attributes, initialAttrs, true) || defaultVariant)
+    : defaultVariant;
+
+  const initialImg =
+    resolveVariantImgValue(matchedVariant?.image) ||
+    findOptionImageForSelection(prod, initialAttrs) ||
+    getBaseProductImage(prod);
+
+  return { initialAttrs, matchedVariant, initialImg };
+};
 
 const SHADE_NAME_HEX_MAP = [
   ['bright white', '#F5F6F7'],
@@ -136,8 +226,12 @@ export default function ProductDetail() {
       .then(found => {
         if (!active) return;
         setProduct(found);
-        const foundImg = found.primaryImage || found.image || (Array.isArray(found.productImages) ? found.productImages[0] : '');
-        setSelectedImage(prev => prev || (foundImg ? resolveImageUrl(foundImg) : ''));
+        const { initialAttrs, matchedVariant, initialImg } = buildInitialVariantState(found);
+        setSelectedAttributes(initialAttrs);
+        setSelectedVariant(matchedVariant);
+        if (initialImg) {
+          setSelectedImage(initialImg);
+        }
         setLoading(false);
         if (!preview) {
           window.scrollTo(0, 0);
@@ -191,43 +285,31 @@ export default function ProductDetail() {
 
   const { originalPrice, effectivePrice, discountPercent, hasPrice } = getProductPricing(product);
 
-  const variantsList = Array.isArray(product.variants)
-    ? product.variants.filter(v => v && (v.name || v.size || v.weight))
-    : [];
+  const variantsList = getActiveProductVariants(product);
   const hasVariants = variantsList.length > 0;
   const hasColorVariants = variantsList.some(v => Boolean(v.colorHex || v.colorName));
 
-  const variantPrice =
-    selectedVariant &&
-      selectedVariant.price != null &&
-      Number.isFinite(Number(selectedVariant.price)) &&
-      Number(selectedVariant.price) > 0
-      ? Number(selectedVariant.price)
-      : null;
-  const displayedPrice = variantPrice ?? effectivePrice;
-  const variantOriginalPrice =
-    selectedVariant &&
-    selectedVariant.originalPrice != null &&
-    Number.isFinite(Number(selectedVariant.originalPrice)) &&
-    Number(selectedVariant.originalPrice) > 0
-      ? Number(selectedVariant.originalPrice)
-      : null;
-  const displayedOriginalPrice = variantOriginalPrice ?? originalPrice;
-  const displayedDiscountPercent =
-    displayedOriginalPrice != null &&
-    displayedPrice != null &&
-    displayedOriginalPrice > displayedPrice &&
-    displayedOriginalPrice > 0
-      ? Math.round(((displayedOriginalPrice - displayedPrice) / displayedOriginalPrice) * 100)
-      : discountPercent;
-  const displayedHasPrice = variantPrice !== null || hasPrice;
+  const partialMatchedVariant = !selectedVariant && Array.isArray(product?.attributes) && product.attributes.length > 0
+    ? findVariantMatchingAttrs(variantsList, product.attributes, selectedAttributes, false)
+    : null;
+  const pricingVariant = selectedVariant || partialMatchedVariant;
+  const variantPricing = getVariantPricing(pricingVariant);
+
+  const displayedPrice = variantPricing.hasPrice ? variantPricing.effectivePrice : effectivePrice;
+  const displayedOriginalPrice = variantPricing.hasPrice
+    ? (variantPricing.originalPrice > variantPricing.effectivePrice ? variantPricing.originalPrice : null)
+    : originalPrice;
+  const displayedDiscountPercent = variantPricing.hasPrice
+    ? variantPricing.discountPercent
+    : discountPercent;
+  const displayedHasPrice = variantPricing.hasPrice || hasPrice;
 
   const variantStock =
-    selectedVariant &&
-      selectedVariant.stock != null &&
-      Number.isSafeInteger(Number(selectedVariant.stock)) &&
-      Number(selectedVariant.stock) >= 0
-      ? Number(selectedVariant.stock)
+    pricingVariant &&
+      pricingVariant.stock != null &&
+      Number.isSafeInteger(Number(pricingVariant.stock)) &&
+      Number(pricingVariant.stock) >= 0
+      ? Number(pricingVariant.stock)
       : null;
 
   const availableStock =
@@ -244,16 +326,7 @@ export default function ProductDetail() {
       ? `${availableStock} in stock`
       : 'Stock not listed';
 
-  const resolveVariantImageSrc = img => {
-    if (!img) return '';
-    if (typeof img === 'string') return img;
-    if (typeof img === 'object' && img.data) {
-      return img.data.startsWith('data:')
-        ? img.data
-        : `data:${img.contentType || 'image/jpeg'};base64,${img.data}`;
-    }
-    return '';
-  };
+  const resolveVariantImageSrc = resolveVariantImgValue;
 
   const getVariantLabel = v => {
     if (!v) return '';
@@ -266,7 +339,8 @@ export default function ProductDetail() {
   const clearSelectedVariant = () => {
     setSelectedVariant(null);
     setVariantError('');
-    setSelectedImage(product.primaryImage || product.image || '');
+    setSelectedShade(null);
+    setSelectedImage(getBaseProductImage(product));
     if (product.stock != null && Number.isSafeInteger(Number(product.stock)) && quantity > Number(product.stock)) {
       setQuantity(Math.max(1, Number(product.stock)));
     }
@@ -575,25 +649,25 @@ export default function ProductDetail() {
               {/* Price & Tax details */}
               <div className="space-y-2 pt-1">
                 <div className="flex items-baseline gap-2.5 flex-wrap font-['Inter',sans-serif]">
-                  {hasPrice ? (
+                  {displayedHasPrice ? (
                     <span className="font-bold text-[26px] sm:text-[28px] text-[#111827] leading-none">
                       ₹{Number(displayedPrice).toLocaleString('en-IN')}
                     </span>
                   ) : (
                     <span className="font-bold text-[26px] sm:text-[28px] text-[#111827] leading-none">Price unavailable</span>
                   )}
-                  {hasPrice && displayedOriginalPrice != null && displayedOriginalPrice > displayedPrice && (
+                  {displayedHasPrice && displayedOriginalPrice != null && displayedOriginalPrice > displayedPrice && (
                     <span className="text-[17px] sm:text-[18px] font-normal text-[#9CA3AF] line-through leading-none">
                       ₹{Number(displayedOriginalPrice).toLocaleString('en-IN')}
                     </span>
                   )}
-                  {hasPrice && displayedDiscountPercent ? (
+                  {displayedHasPrice && displayedDiscountPercent ? (
                     <span className="text-[13px] font-semibold text-[#1D4ED8] leading-none">
                       {displayedDiscountPercent}% OFF
                     </span>
                   ) : null}
                 </div>
-                {hasPrice && displayedPrice != null && (
+                {displayedHasPrice && displayedPrice != null && (
                   <div>
                     <button
                       type="button"
@@ -702,54 +776,41 @@ export default function ProductDetail() {
                                 type="button"
                                 onClick={() => {
                                   const nextAttrs = { ...selectedAttributes, [attrName]: val };
+                                  // Auto-fill single-option attributes so users only have to pick multi-option attributes
+                                  for (const a of product.attributes) {
+                                    if (!nextAttrs[a.name] && Array.isArray(a.options) && a.options.length === 1) {
+                                      nextAttrs[a.name] = a.options[0].label || a.options[0].value || '';
+                                    }
+                                  }
                                   setSelectedAttributes(nextAttrs);
                                   setVariantError('');
-                                  const allSelected = product.attributes.every(a => Boolean(nextAttrs[a.name]));
-                                  let matched = null;
-                                  if (allSelected) {
-                                    matched = variantsList.find(v => {
-                                      if (v.isActive === false) return false;
-                                      if (!Array.isArray(v.attributes) || v.attributes.length === 0) return false;
-                                      return product.attributes.every(a => {
-                                        const va = v.attributes.find(item => (item.name || '').toLowerCase() === (a.name || '').toLowerCase());
-                                        return va && va.value === nextAttrs[a.name];
-                                      });
-                                    });
-                                    setSelectedVariant(matched || null);
-                                  } else {
-                                    setSelectedVariant(null);
-                                  }
-                                  const vImg = matched ? resolveVariantImageSrc(matched.image) : '';
+
+                                  const exactMatch = findVariantMatchingAttrs(variantsList, product.attributes, nextAttrs, true);
+                                  const partialMatch = !exactMatch
+                                    ? findVariantMatchingAttrs(variantsList, product.attributes, nextAttrs, false)
+                                    : null;
+                                  const matched = exactMatch || null;
+                                  setSelectedVariant(matched);
+
+                                  const activeCandidate = matched || partialMatch;
+                                  const vImg = activeCandidate ? resolveVariantImageSrc(activeCandidate.image) : '';
                                   const optImg = opt.image ? resolveImageUrl(opt.image) : '';
-                                  const matchingColourVariantImg = !vImg && !optImg && isColour
+                                  const selectedOptionImg = findOptionImageForSelection(product, nextAttrs);
+                                  const matchingColourVariantImg = !vImg && !optImg && !selectedOptionImg && isColour
                                     ? resolveVariantImageSrc(
                                         variantsList.find(v => {
-                                          if (v.isActive === false) return false;
-                                          const vColor = String(v.colorName || '').trim().toLowerCase();
-                                          if (vColor && vColor === val.trim().toLowerCase()) return Boolean(resolveVariantImageSrc(v.image));
+                                          const vColor = normalizeAttrVal(v.colorName);
+                                          if (vColor && vColor === normalizeAttrVal(val)) return Boolean(resolveVariantImageSrc(v.image));
                                           return Array.isArray(v.attributes) && v.attributes.some(
-                                            a => String(a.value || '').trim().toLowerCase() === val.trim().toLowerCase()
+                                            a => normalizeAttrVal(a.value) === normalizeAttrVal(val)
                                           ) && Boolean(resolveVariantImageSrc(v.image));
                                         })?.image
                                       )
                                     : '';
-                                  const selectedColourAttr = !vImg && !optImg && !matchingColourVariantImg
-                                    ? product.attributes.find(a =>
-                                        ['colour', 'color', 'shade'].includes((a.name || '').trim().toLowerCase()) &&
-                                        nextAttrs[a.name]
-                                      )
-                                    : null;
-                                  const selectedColourOptImg = selectedColourAttr
-                                    ? (selectedColourAttr.options || []).find(
-                                        o => (o.label || o.value || '') === nextAttrs[selectedColourAttr.name]
-                                      )?.image
-                                    : '';
-                                  const nextImg = vImg || optImg || matchingColourVariantImg || (selectedColourOptImg ? resolveImageUrl(selectedColourOptImg) : '');
+                                  const nextImg = vImg || optImg || selectedOptionImg || matchingColourVariantImg || getBaseProductImage(product);
+                                  setSelectedShade(null);
                                   if (nextImg) {
-                                    setSelectedShade(null);
                                     setSelectedImage(nextImg);
-                                  } else {
-                                    setSelectedShade(null);
                                   }
                                 }}
                                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-[12.5px] font-medium border transition-colors cursor-pointer ${isSelected
@@ -847,12 +908,8 @@ export default function ProductDetail() {
                                   setSelectedVariant(variant);
                                   setVariantError('');
                                   const vImg = resolveVariantImageSrc(variant.image);
-                                  if (vImg) {
-                                    setSelectedShade(null);
-                                    setSelectedImage(vImg);
-                                  } else {
-                                    setSelectedShade(null);
-                                  }
+                                  setSelectedShade(null);
+                                  setSelectedImage(vImg || getBaseProductImage(product));
                                   if (variant.stock != null && Number.isSafeInteger(Number(variant.stock)) && quantity > Number(variant.stock)) {
                                     setQuantity(Math.max(1, Number(variant.stock)));
                                   }
@@ -903,11 +960,8 @@ export default function ProductDetail() {
                                 setSelectedVariant(variant);
                                 setVariantError('');
                                 const vImg = resolveVariantImageSrc(variant.image);
-                                if (vImg) {
-                                  setSelectedImage(vImg);
-                                } else {
-                                  setSelectedImage(product.primaryImage || product.image || '');
-                                }
+                                setSelectedShade(null);
+                                setSelectedImage(vImg || getBaseProductImage(product));
                                 if (variant.stock != null && Number.isSafeInteger(Number(variant.stock)) && quantity > Number(variant.stock)) {
                                   setQuantity(Math.max(1, Number(variant.stock)));
                                 }

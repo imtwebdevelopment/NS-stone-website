@@ -15,14 +15,27 @@ export default function ProductCard({ product }) {
   const [bestPriceModalOpen, setBestPriceModalOpen] = useState(false);
   const productId = product.id || product._id || product.slug;
   const isWishlisted = isInWishlist(productId);
-  const { originalPrice, effectivePrice, discountPercent, hasPrice } = getProductPricing(product);
+  const { originalPrice, effectivePrice, discountPercent, hasPrice, defaultVariant } = getProductPricing(product);
   const { bestPrice } = getProductBulkTiers(product, effectivePrice);
   const isLocationChecked = Boolean(location?.pincode);
   const isDeliverableToLocation = !isLocationChecked || location?.serviceable !== false;
 
-  const availableStock = Number.isSafeInteger(product.stock) && product.stock >= 0
-    ? product.stock
+  const activeVariants = Array.isArray(product.variants)
+    ? product.variants.filter(v => v && v.isActive !== false)
+    : [];
+  const defaultVariantStock = defaultVariant && Number.isSafeInteger(Number(defaultVariant.stock)) && Number(defaultVariant.stock) >= 0
+    ? Number(defaultVariant.stock)
     : null;
+  const variantStocks = activeVariants
+    .map(v => v?.stock)
+    .filter(s => Number.isSafeInteger(Number(s)) && Number(s) >= 0)
+    .map(Number);
+
+  const availableStock = defaultVariantStock !== null
+    ? (defaultVariantStock > 0 ? defaultVariantStock : Math.max(0, ...variantStocks))
+    : variantStocks.length > 0
+      ? Math.max(0, ...variantStocks)
+      : (Number.isSafeInteger(product.stock) && product.stock >= 0 ? product.stock : null);
   const unavailable = availableStock === 0;
   const canPurchase = hasPrice && availableStock !== null && !unavailable;
   const availability = unavailable
@@ -31,10 +44,29 @@ export default function ProductCard({ product }) {
       ? `${availableStock} in stock`
       : 'Stock not listed';
 
+  const buildCartPayload = () => {
+    if (!defaultVariant) {
+      return { ...product, price: effectivePrice, stock: availableStock };
+    }
+    const variantLabel = [defaultVariant.name, defaultVariant.size || defaultVariant.weight]
+      .filter(Boolean)
+      .join(' – ');
+    return {
+      ...product,
+      price: effectivePrice,
+      stock: defaultVariantStock ?? availableStock,
+      size: variantLabel || product.size,
+      variantId: defaultVariant._id ? String(defaultVariant._id) : '',
+      variantName: defaultVariant.name || '',
+      variantSku: defaultVariant.sku || '',
+      selectedVariant: defaultVariant
+    };
+  };
+
   const handleAddToCart = e => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart({ ...product, price: effectivePrice }, 1);
+    addToCart(buildCartPayload(), 1);
     setAddedAnimation(true);
     setTimeout(() => setAddedAnimation(false), 900);
   };
@@ -42,7 +74,7 @@ export default function ProductCard({ product }) {
   const handleBuyNow = e => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart({ ...product, price: effectivePrice }, 1);
+    addToCart(buildCartPayload(), 1);
     setIsCartOpen(true);
   };
 

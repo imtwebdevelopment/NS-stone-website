@@ -1,19 +1,90 @@
-export const getProductPricing = product => {
-  const rawOriginalPrice = product.originalPrice ?? product.price;
-  const parsedOriginalPrice = Number(rawOriginalPrice);
-  const originalPrice = rawOriginalPrice != null &&
-    rawOriginalPrice !== '' &&
-    Number.isFinite(parsedOriginalPrice) &&
-    parsedOriginalPrice > 0
-    ? parsedOriginalPrice
+const toPositiveNumber = value => {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+};
+
+const isVariantAvailable = variant =>
+  variant &&
+  variant.isActive !== false &&
+  toPositiveNumber(variant.price) !== null;
+
+/**
+ * Pick the default display variant for a product that has priced variants.
+ * Prefers active in-stock variants with the lowest selling price.
+ */
+export const getDefaultDisplayVariant = product => {
+  const variants = Array.isArray(product?.variants)
+    ? product.variants.filter(isVariantAvailable)
+    : [];
+  if (variants.length === 0) return null;
+
+  const inStockVariants = variants.filter(v =>
+    Number.isSafeInteger(Number(v.stock)) && Number(v.stock) > 0
+  );
+  const pool = inStockVariants.length > 0 ? inStockVariants : variants;
+
+  return pool.reduce((best, current) =>
+    Number(current.price) < Number(best.price) ? current : best
+  );
+};
+
+/**
+ * Compute pricing breakdown for an explicitly selected product variant.
+ */
+export const getVariantPricing = variant => {
+  if (!variant) {
+    return {
+      originalPrice: null,
+      discountPrice: null,
+      effectivePrice: null,
+      discountPercent: null,
+      hasPrice: false
+    };
+  }
+  const effectivePrice = toPositiveNumber(variant.price);
+  if (effectivePrice === null) {
+    return {
+      originalPrice: null,
+      discountPrice: null,
+      effectivePrice: null,
+      discountPercent: null,
+      hasPrice: false
+    };
+  }
+  const rawOriginal = toPositiveNumber(variant.originalPrice ?? variant.mrp);
+  const originalPrice = rawOriginal !== null && rawOriginal > effectivePrice
+    ? rawOriginal
+    : effectivePrice;
+  const discountPrice = originalPrice > effectivePrice ? effectivePrice : null;
+  const discountPercent = discountPrice !== null
+    ? Math.round(((originalPrice - discountPrice) / originalPrice) * 100)
     : null;
 
-  const parsedDiscountPrice = Number(product.discountPrice);
+  return {
+    originalPrice,
+    discountPrice,
+    effectivePrice,
+    discountPercent,
+    hasPrice: true
+  };
+};
+
+export const getProductPricing = product => {
+  const defaultVariant = getDefaultDisplayVariant(product);
+  if (defaultVariant) {
+    return {
+      ...getVariantPricing(defaultVariant),
+      defaultVariant
+    };
+  }
+
+  const rawOriginalPrice = product?.originalPrice ?? product?.price;
+  const originalPrice = toPositiveNumber(rawOriginalPrice);
+
+  const parsedDiscountPrice = toPositiveNumber(product?.discountPrice);
   const discountPrice = originalPrice !== null &&
-    product.discountPrice != null &&
-    product.discountPrice !== '' &&
-    Number.isFinite(parsedDiscountPrice) &&
-    parsedDiscountPrice > 0 &&
+    parsedDiscountPrice !== null &&
     parsedDiscountPrice < originalPrice
     ? parsedDiscountPrice
     : null;
@@ -21,10 +92,10 @@ export const getProductPricing = product => {
   const calculatedDiscountPercent = discountPrice === null
     ? null
     : Math.round(((originalPrice - discountPrice) / originalPrice) * 100);
-  const storedDiscountPercent = Number(product.discountPercentage);
+  const storedDiscountPercent = Number(product?.discountPercentage);
   const discountPercent = discountPrice === null
     ? null
-    : product.discountPercentage != null &&
+    : product?.discountPercentage != null &&
       Number.isFinite(storedDiscountPercent) &&
       storedDiscountPercent > 0 &&
       storedDiscountPercent <= 100
@@ -36,7 +107,8 @@ export const getProductPricing = product => {
     discountPrice,
     effectivePrice: discountPrice ?? originalPrice,
     discountPercent,
-    hasPrice: originalPrice !== null
+    hasPrice: originalPrice !== null,
+    defaultVariant: null
   };
 };
 
