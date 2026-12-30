@@ -99,7 +99,7 @@ export default function ExploreAllProducts({ products = [], categories = [], loa
       <div className="site-container">
         <div className="mb-5 sm:mb-6">
           <h2 className="font-headline font-bold text-xl sm:text-2xl lg:text-[26px] text-[#111827] tracking-tight">
-            New Products
+            Best Sellers
           </h2>
         </div>
 

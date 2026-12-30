@@ -113,10 +113,10 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
     return () => clearInterval(interval);
   }, [rotatingCategories]);
 
-  // Debounced live product search
+  // Debounced live product search (starts recommending from the first character)
   useEffect(() => {
     const query = searchTerm.trim();
-    if (query.length < 2) {
+    if (query.length < 1) {
       setSuggestions([]);
       setSearching(false);
       return;
@@ -125,11 +125,11 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
     let cancelled = false;
     setSearching(true);
     const timer = setTimeout(() => {
-      fetchProducts({ search: query, limit: 6, fields: 'card' })
+      fetchProducts({ search: query, limit: 8, fields: 'card' })
         .then(data => {
           if (cancelled) return;
           const list = Array.isArray(data) ? data : (data?.products || []);
-          setSuggestions(list.slice(0, 6));
+          setSuggestions(list.slice(0, 8));
         })
         .catch(() => {
           if (!cancelled) setSuggestions([]);
@@ -207,6 +207,12 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
       return;
     }
 
+    const cleanSpokenQuery = value =>
+      String(value || '')
+        .replace(/[.,!?;:]+$/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
     try {
       const recognition = new SpeechRecognition();
       recognition.lang = 'en-IN';
@@ -214,6 +220,10 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
       recognition.continuous = false;
       recognition.maxAlternatives = 1;
       recognitionRef.current = recognition;
+
+      let latestTranscript = '';
+      let searchSubmitted = false;
+      let recognitionFailed = false;
 
       setVoiceListening(true);
 
@@ -230,13 +240,16 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
           }
         }
 
-        const spoken = (finalText || interimText).trim();
+        const spoken = (finalText || interimText).replace(/\s+/g, ' ').trim();
         if (spoken) {
+          latestTranscript = spoken;
           setVoiceTranscript(spoken);
         }
 
         if (finalText.trim()) {
-          const query = finalText.trim();
+          const query = cleanSpokenQuery(finalText);
+          if (!query) return;
+          searchSubmitted = true;
           stopRecognition();
           setVoiceModalOpen(false);
           setVoiceTranscript('');
@@ -248,6 +261,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
 
       recognition.onerror = event => {
         const code = event?.error || '';
+        recognitionFailed = true;
         setVoiceListening(false);
         if (code === 'not-allowed' || code === 'service-not-allowed') {
           setVoiceError('Microphone access denied. Please allow mic permission in your browser.');
@@ -255,13 +269,24 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
           setVoiceError('No speech detected. Tap the mic and try again.');
         } else if (code === 'audio-capture') {
           setVoiceError('No microphone detected on this device.');
-        } else {
+        } else if (code !== 'aborted') {
           setVoiceError('Could not capture voice. Tap the mic to retry.');
         }
       };
 
       recognition.onend = () => {
         setVoiceListening(false);
+        if (!searchSubmitted && !recognitionFailed) {
+          const query = cleanSpokenQuery(latestTranscript);
+          if (query) {
+            searchSubmitted = true;
+            setVoiceModalOpen(false);
+            setVoiceTranscript('');
+            setSearchTerm(query);
+            setShowSuggestions(false);
+            navigate(`/products?search=${encodeURIComponent(query)}`);
+          }
+        }
       };
 
       recognition.start();
@@ -281,7 +306,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
   }, []);
 
   const renderSuggestionsDropdown = () => {
-    if (!showSuggestions || searchTerm.trim().length < 2) return null;
+    if (!showSuggestions || searchTerm.trim().length < 1) return null;
 
     return (
       <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-[#E5E7EB] rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.12)] z-50 overflow-hidden">
