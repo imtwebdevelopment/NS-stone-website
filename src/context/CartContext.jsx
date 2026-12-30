@@ -170,7 +170,8 @@ export const CartProvider = ({ children }) => {
   const getCartKey = (productId, size = '', variantId = '', variantSku = '', variantName = '') =>
     `${productId}::${variantId || variantSku || variantName || size || ''}`;
 
-  const addToCart = (product, quantity = 1) => {
+  const addToCart = (product, quantity = 1, options = {}) => {
+    const shouldOpenDrawer = options?.openDrawer !== false;
     const id = product.id || product._id || product.slug;
     const variantSize = product.size || '';
     const cartKey = getCartKey(id, variantSize, product.variantId, product.variantSku, product.variantName);
@@ -181,12 +182,12 @@ export const CartProvider = ({ children }) => {
       .reduce((sum, item) => sum + item.quantity, 0);
     if (!Number.isSafeInteger(stock) || stock < 0) {
       setCartStockMessage(`Stock availability for ${product.name} could not be confirmed. Refresh the product and try again.`);
-      setIsCartOpen(true);
+      if (shouldOpenDrawer) setIsCartOpen(true);
       return false;
     }
     if (existingQuantity + quantity > stock) {
       setCartStockMessage(`Only ${stock} units are currently available for ${product.name}.`);
-      setIsCartOpen(true);
+      if (shouldOpenDrawer) setIsCartOpen(true);
       return false;
     }
     setCartStockMessage('');
@@ -201,7 +202,7 @@ export const CartProvider = ({ children }) => {
       }
       return [...prev, { ...cartProduct, quantity }];
     });
-    setIsCartOpen(true);
+    if (shouldOpenDrawer) setIsCartOpen(true);
     return true;
   };
 

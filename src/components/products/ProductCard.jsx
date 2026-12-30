@@ -6,6 +6,7 @@ import { useWishlist } from '../../context/WishlistContext';
 import { useLocationContext } from '../../context/LocationContext';
 import { getProductPricing, getProductBulkTiers } from '../../utils/productPricing';
 import BestPriceModal from './BestPriceModal';
+import ProductOptionsModal from './ProductOptionsModal';
 
 export default function ProductCard({ product }) {
   const { addToCart, setIsCartOpen } = useCart();
@@ -13,6 +14,7 @@ export default function ProductCard({ product }) {
   const { location } = useLocationContext();
   const [addedAnimation, setAddedAnimation] = useState(false);
   const [bestPriceModalOpen, setBestPriceModalOpen] = useState(false);
+  const [optionsModalOpen, setOptionsModalOpen] = useState(false);
   const productId = product.id || product._id || product.slug;
   const isWishlisted = isInWishlist(productId);
   const { originalPrice, effectivePrice, discountPercent, hasPrice, defaultVariant } = getProductPricing(product);
@@ -23,6 +25,7 @@ export default function ProductCard({ product }) {
   const activeVariants = Array.isArray(product.variants)
     ? product.variants.filter(v => v && v.isActive !== false)
     : [];
+  const hasMultipleOptions = activeVariants.length > 1;
   const defaultVariantStock = defaultVariant && Number.isSafeInteger(Number(defaultVariant.stock)) && Number(defaultVariant.stock) >= 0
     ? Number(defaultVariant.stock)
     : null;
@@ -228,9 +231,21 @@ export default function ProductCard({ product }) {
           </div>
         </div>
 
-        {/* Bottom Single Outlined Add Button (matching reference) */}
+        {/* Bottom Single Outlined Add / Options Button (matching reference) */}
         <div className="pt-3 mt-auto">
-          {canPurchase ? (
+          {hasMultipleOptions ? (
+            <button
+              type="button"
+              onClick={e => {
+                e.preventDefault();
+                e.stopPropagation();
+                setOptionsModalOpen(true);
+              }}
+              className="w-full font-body text-[13px] sm:text-[13.5px] font-semibold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition-colors border border-[#167333] bg-white hover:bg-[#F2FAF4] text-[#167333] cursor-pointer active:scale-98"
+            >
+              <span>{activeVariants.length} Options</span>
+            </button>
+          ) : canPurchase ? (
             <button
               onClick={handleAddToCart}
               className={`w-full font-body text-[13px] sm:text-[13.5px] font-semibold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition-colors border cursor-pointer active:scale-98 ${
@@ -265,6 +280,12 @@ export default function ProductCard({ product }) {
         onClose={() => setBestPriceModalOpen(false)}
         product={product}
         effectivePrice={effectivePrice}
+      />
+
+      <ProductOptionsModal
+        isOpen={optionsModalOpen}
+        onClose={() => setOptionsModalOpen(false)}
+        product={product}
       />
     </div>
   );
