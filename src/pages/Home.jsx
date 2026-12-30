@@ -125,7 +125,7 @@ export default function Home() {
                 staggerDelay={50}
                 className="grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-5 lg:gap-6 items-start"
               >
-                {categories.slice(0, 6).map(cat => (
+                {categories.map(cat => (
                   <CategoryCard key={cat.id || cat.slug || cat._id} category={cat} />
                 ))}
               </StaggerContainer>
@@ -210,7 +210,7 @@ export default function Home() {
       <PromotionalBanner />
 
       {/* =========================================================================
-          SECTION 6B: FEATURED 4 CATEGORIES SHOWCASE (BELOW BANNER)
+          SECTION 6B: ALL CATEGORIES SHOWCASE (BELOW BANNER)
           ========================================================================= */}
       {(catsLoading || categories.length > 0) && (
         <section className="pt-2 pb-10 sm:pb-14 bg-white">
@@ -226,7 +226,7 @@ export default function Home() {
                 staggerDelay={50}
                 className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 items-stretch"
               >
-                {[...categories].reverse().slice(0, 4).map((cat, idx) => {
+                {[...categories].reverse().map((cat, idx) => {
                   const targetCategory = cat.slug || cat.name;
                   const bgShades = ['bg-[#E8F3F5]', 'bg-[#F1F3F5]', 'bg-[#EFEFEF]', 'bg-[#EFEFEF]'];
                   const subtitle = idx % 2 === 1 ? 'Original products' : 'Great prices';
