@@ -343,36 +343,6 @@ export default function Products() {
             <aside className="lg:hidden w-[96px] sm:w-[106px] flex-shrink-0 bg-white border-r border-[#E5E7EB] sticky top-16 self-start max-h-[calc(100vh-72px)] overflow-y-auto no-scrollbar">
               {showSubcategorySidebar ? (
                 <div className="space-y-0.5">
-                  {(() => {
-                    const parentImg = activeCategoryObj.image
-                      ? resolveImageUrl(activeCategoryObj.image)
-                      : activeCategoryObj.imageId
-                        ? resolveImageUrl(`/api/images/${activeCategoryObj.imageId}`)
-                        : '';
-                    const isAllSubSelected = !subcategoryParam;
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => updateFilters({ subcategory: '', brand: 'All Brands' })}
-                        className={`w-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3 text-center transition-colors cursor-pointer ${
-                          isAllSubSelected
-                            ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
-                            : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
-                        }`}
-                      >
-                        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
-                          {parentImg ? (
-                            <img src={parentImg} alt={activeCategoryObj.name} className="w-full h-full object-contain" loading="lazy" />
-                          ) : (
-                            <Package className="w-5 h-5 text-neutral-400" />
-                          )}
-                        </div>
-                        <span className="text-[11.5px] leading-tight line-clamp-2 break-words w-full">
-                          {activeCategoryObj.name}
-                        </span>
-                      </button>
-                    );
-                  })()}
                   {activeSubcategories.map(sub => {
                     const isSelected = subcategoryParam.toLowerCase().trim() === sub.name.toLowerCase().trim();
                     const subImg = sub.image ? resolveImageUrl(sub.image) : '';
@@ -380,7 +350,7 @@ export default function Products() {
                       <button
                         key={sub.name}
                         type="button"
-                        onClick={() => updateFilters({ subcategory: sub.name, brand: 'All Brands' })}
+                        onClick={() => updateFilters({ subcategory: isSelected ? '' : sub.name, brand: 'All Brands' })}
                         className={`w-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3 text-center transition-colors cursor-pointer ${
                           isSelected
                             ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
@@ -449,36 +419,6 @@ export default function Products() {
             <aside className="hidden lg:block w-[230px] xl:w-[250px] flex-shrink-0 bg-white border-r border-[#E5E7EB] sticky top-24 self-start max-h-[calc(100vh-110px)] overflow-y-auto no-scrollbar">
               {showSubcategorySidebar ? (
                 <div className="space-y-1">
-                  {(() => {
-                    const parentImg = activeCategoryObj.image
-                      ? resolveImageUrl(activeCategoryObj.image)
-                      : activeCategoryObj.imageId
-                        ? resolveImageUrl(`/api/images/${activeCategoryObj.imageId}`)
-                        : '';
-                    const isAllSubSelected = !subcategoryParam;
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => updateFilters({ subcategory: '', brand: 'All Brands' })}
-                        className={`w-full flex items-center gap-3.5 px-4 py-3 text-left transition-colors cursor-pointer ${
-                          isAllSubSelected
-                            ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
-                            : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
-                        }`}
-                      >
-                        <div className="w-13 h-13 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
-                          {parentImg ? (
-                            <img src={parentImg} alt={activeCategoryObj.name} className="w-full h-full object-contain" loading="lazy" />
-                          ) : (
-                            <Package className="w-5 h-5 text-neutral-400" />
-                          )}
-                        </div>
-                        <span className="text-[14.5px] leading-snug line-clamp-2">
-                          {activeCategoryObj.name}
-                        </span>
-                      </button>
-                    );
-                  })()}
                   {activeSubcategories.map(sub => {
                     const isSelected = subcategoryParam.toLowerCase().trim() === sub.name.toLowerCase().trim();
                     const subImg = sub.image ? resolveImageUrl(sub.image) : '';
@@ -486,7 +426,7 @@ export default function Products() {
                       <button
                         key={sub.name}
                         type="button"
-                        onClick={() => updateFilters({ subcategory: sub.name, brand: 'All Brands' })}
+                        onClick={() => updateFilters({ subcategory: isSelected ? '' : sub.name, brand: 'All Brands' })}
                         className={`w-full flex items-center gap-3.5 px-4 py-3 text-left transition-colors cursor-pointer ${
                           isSelected
                             ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'

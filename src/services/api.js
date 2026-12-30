@@ -50,15 +50,17 @@ export const invalidateCatalogCache = () => {
   }
 };
 
-const cachedGet = (key, fetcher, ttlMs = 30000) => {
+const cachedGet = (key, fetcher, ttlMs = 30000, { persist = true } = {}) => {
   const cached = apiCache.get(key);
   if (cached && Date.now() < cached.expiresAt) {
     return Promise.resolve(cached.data);
   }
-  const persisted = readStorageCache(key);
-  if (persisted !== null) {
-    apiCache.set(key, { data: persisted, expiresAt: Date.now() + ttlMs });
-    return Promise.resolve(persisted);
+  if (persist) {
+    const persisted = readStorageCache(key);
+    if (persisted !== null) {
+      apiCache.set(key, { data: persisted, expiresAt: Date.now() + ttlMs });
+      return Promise.resolve(persisted);
+    }
   }
   if (inFlightRequests.has(key)) {
     return inFlightRequests.get(key);
@@ -66,7 +68,7 @@ const cachedGet = (key, fetcher, ttlMs = 30000) => {
   const promise = fetcher()
     .then(data => {
       apiCache.set(key, { data, expiresAt: Date.now() + ttlMs });
-      writeStorageCache(key, data, ttlMs);
+      if (persist) writeStorageCache(key, data, ttlMs);
       inFlightRequests.delete(key);
       return data;
     })
@@ -163,8 +165,10 @@ export const getCachedProductPreview = id => {
   return null;
 };
 
+// Categories carry admin-managed subcategories, so keep them fresh instead of
+// persisting them in sessionStorage where newly added subcategories stay hidden.
 export const fetchCategories = () =>
-  cachedGet('categories', () => api.get('/categories').then(responseData), 300000);
+  cachedGet('categories', () => api.get('/categories').then(responseData), 1000, { persist: false });
 
 export const fetchPriceLists = () =>
   api.get('/price-lists').then(responseData);
