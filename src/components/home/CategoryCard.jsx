@@ -12,7 +12,7 @@ export default function CategoryCard({ category }) {
       className="group flex flex-col items-center text-center w-full max-w-[278px] mx-auto"
     >
       {/* Square Image Container matching reference UI & icy-blue tint */}
-      <div className="w-full max-w-[140px] sm:max-w-none aspect-square bg-[#F3F8FC] rounded-[14px] sm:rounded-[16px] border border-[#C5DFF5] p-3 sm:p-5 lg:p-6 flex items-center justify-center overflow-hidden transition-colors duration-200 group-hover:border-[#93C5FD]">
+      <div className="w-full aspect-square bg-[#F3F8FC] rounded-[10px] sm:rounded-[16px] border border-[#C5DFF5] p-1.5 sm:p-5 lg:p-6 flex items-center justify-center overflow-hidden transition-colors duration-200 group-hover:border-[#93C5FD]">
         {image ? (
           <img
             src={image}
@@ -32,7 +32,7 @@ export default function CategoryCard({ category }) {
       </div>
 
       {/* Category Name directly underneath */}
-      <span className="mt-2 sm:mt-3 font-body font-medium text-[12.5px] sm:text-[15px] lg:text-[16px] text-[#374151] group-hover:text-[#111827] leading-snug line-clamp-2 px-0.5 sm:px-1">
+      <span className="mt-1.5 sm:mt-3 font-body font-medium text-[10.5px] sm:text-[15px] lg:text-[16px] text-[#374151] group-hover:text-[#111827] leading-tight sm:leading-snug line-clamp-2 px-0 sm:px-1">
         {name}
       </span>
     </Link>

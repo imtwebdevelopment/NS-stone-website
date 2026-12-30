@@ -18,7 +18,7 @@ import PromotionalBanner from '../components/home/PromotionalBanner';
 import CustomerReviews from '../components/home/CustomerReviews';
 import ScrollReveal from '../components/common/ScrollReveal';
 import StaggerContainer from '../components/common/StaggerContainer';
-import heroImage from '../assets/hero.png';
+import heroImage from '../assets/hero.jpg';
 
 export default function Home() {
   const [categories, setCategories] = useState([]);
@@ -110,12 +110,12 @@ export default function Home() {
       {/* =========================================================================
           SECTION 2: SHOP BY CATEGORY
           ========================================================================= */}
-      <section id="shop-by-category-section" className="pt-6 sm:pt-10 pb-8 sm:pb-12">
+      <section id="shop-by-category-section" className="pt-4 sm:pt-10 pb-6 sm:pb-12">
         <div className="site-container">
-          {/* Category Grid: 2-col mobile, 3-col tablet, 4-col desktop */}
+          {/* Category Grid: 4-col compact mobile, 4-col tablet/desktop */}
           <div className="w-full">
             {catsLoading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-start">
+              <div className="grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-5 lg:gap-6 items-start">
                 {[0, 1, 2, 3, 4, 5].map(idx => (
                   <CategorySkeletonCard key={idx} keyIndex={idx} />
                 ))}
@@ -123,7 +123,7 @@ export default function Home() {
             ) : (
               <StaggerContainer
                 staggerDelay={50}
-                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-start"
+                className="grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-5 lg:gap-6 items-start"
               >
                 {categories.slice(0, 6).map(cat => (
                   <CategoryCard key={cat.id || cat.slug || cat._id} category={cat} />
