@@ -109,6 +109,7 @@ export const fetchCategoryFilters = (filters = {}) => {
     : (filters && typeof filters === 'object' ? filters : {});
   const params = {};
   if (rawParams.category) params.category = rawParams.category;
+  if (rawParams.subcategory) params.subcategory = rawParams.subcategory;
   if (rawParams.brand && rawParams.brand !== 'All Brands') params.brand = rawParams.brand;
   if (rawParams.search) params.search = rawParams.search;
   if (rawParams.inStock === true || rawParams.inStock === 'true') params.inStock = 'true';

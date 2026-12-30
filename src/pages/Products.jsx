@@ -88,6 +88,20 @@ export default function Products() {
     }) || null;
   }, [categoryParam, categoriesList]);
 
+  // Subcategories defined inside the active category (only shown when present)
+  const activeSubcategories = useMemo(() => {
+    if (!activeCategoryObj || !Array.isArray(activeCategoryObj.subcategories)) return [];
+    return activeCategoryObj.subcategories
+      .map(sub =>
+        typeof sub === 'string'
+          ? { name: sub.trim(), image: '' }
+          : { name: String(sub?.name || '').trim(), image: sub?.image || '' }
+      )
+      .filter(sub => sub.name);
+  }, [activeCategoryObj]);
+
+  const showSubcategorySidebar = Boolean(activeCategoryObj && activeSubcategories.length > 0);
+
   // Display title for current category
   const categoryDisplayName = useMemo(() => {
     if (!categoryParam || categoryParam === 'All Categories' || categoryParam === 'All Products' || categoryParam === 'All') {
@@ -176,6 +190,7 @@ export default function Products() {
           ? activeCategoryObj?.slug || categoryParam
           : null;
         if (brandParam && brandParam !== 'All Brands') params.brand = brandParam;
+        if (subcategoryParam) params.subcategory = subcategoryParam;
         if (searchParam) params.search = searchParam;
         if (sortParam) params.sort = sortParam;
         if (inStockParam) params.inStock = 'true';
@@ -207,7 +222,7 @@ export default function Products() {
     return () => {
       isCancelled = true;
     };
-  }, [categoryParam, activeCategoryObj?.slug, brandParam, searchParam, sortParam, inStockParam, selectedVariantFilters]);
+  }, [categoryParam, activeCategoryObj?.slug, subcategoryParam, brandParam, searchParam, sortParam, inStockParam, selectedVariantFilters]);
 
   const handleLoadMore = async () => {
     const nextPage = page + 1;
@@ -219,6 +234,7 @@ export default function Products() {
         ? activeCategoryObj?.slug || categoryParam
         : null;
       if (brandParam && brandParam !== 'All Brands') params.brand = brandParam;
+      if (subcategoryParam) params.subcategory = subcategoryParam;
       if (searchParam) params.search = searchParam;
       if (sortParam) params.sort = sortParam;
       if (inStockParam) params.inStock = 'true';
@@ -249,6 +265,7 @@ export default function Products() {
 
     fetchCategoryFilters({
       category: selectedCategory,
+      subcategory: subcategoryParam,
       brand: brandParam,
       search: searchParam,
       inStock: inStockParam
@@ -279,7 +296,7 @@ export default function Products() {
     return () => {
       isCancelled = true;
     };
-  }, [categoryParam, activeCategoryObj?.slug, brandParam, searchParam, inStockParam]);
+  }, [categoryParam, activeCategoryObj?.slug, subcategoryParam, brandParam, searchParam, inStockParam]);
 
   // Clear selected attribute filters when category changes
   useEffect(() => {
@@ -311,6 +328,7 @@ export default function Products() {
 
   const activeFiltersCount =
     (categoryParam !== 'All Categories' ? 1 : 0) +
+    (subcategoryParam ? 1 : 0) +
     (brandParam !== 'All Brands' ? 1 : 0) +
     (searchParam ? 1 : 0) +
     (inStockParam ? 1 : 0) +
@@ -320,91 +338,215 @@ export default function Products() {
     <div className="bg-white min-h-screen py-4 sm:py-7">
       <div className="site-container">
         <div className="flex flex-row items-start gap-3 sm:gap-4 lg:gap-5">
-          {/* Mobile Vertical Category Sidebar */}
+          {/* Mobile Vertical Sidebar: Subcategories when active category has them, otherwise Categories */}
           {categories.length > 0 && (
             <aside className="lg:hidden w-[96px] sm:w-[106px] flex-shrink-0 bg-white border-r border-[#E5E7EB] sticky top-16 self-start max-h-[calc(100vh-72px)] overflow-y-auto no-scrollbar">
-              <div className="space-y-0.5">
-                {categories.map(cat => {
-                  const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
-                  const imgSrc = cat.image
-                    ? resolveImageUrl(cat.image)
-                    : cat.imageId
-                      ? resolveImageUrl(`/api/images/${cat.imageId}`)
-                      : '';
-                  return (
-                    <button
-                      key={cat._id || cat.slug}
-                      type="button"
-                      onClick={() => updateFilters({ category: cat.slug, brand: 'All Brands' })}
-                      className={`w-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3 text-center transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
-                          : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
-                      }`}
-                    >
-                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
-                        {imgSrc ? (
-                          <img
-                            src={imgSrc}
-                            alt={cat.name}
-                            className="w-full h-full object-contain"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <Package className="w-5 h-5 text-neutral-400" />
-                        )}
-                      </div>
-                      <span className="text-[11.5px] leading-tight line-clamp-2 break-words w-full">
-                        {cat.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              {showSubcategorySidebar ? (
+                <div className="space-y-0.5">
+                  {(() => {
+                    const parentImg = activeCategoryObj.image
+                      ? resolveImageUrl(activeCategoryObj.image)
+                      : activeCategoryObj.imageId
+                        ? resolveImageUrl(`/api/images/${activeCategoryObj.imageId}`)
+                        : '';
+                    const isAllSubSelected = !subcategoryParam;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => updateFilters({ subcategory: '', brand: 'All Brands' })}
+                        className={`w-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3 text-center transition-colors cursor-pointer ${
+                          isAllSubSelected
+                            ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
+                            : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
+                        }`}
+                      >
+                        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
+                          {parentImg ? (
+                            <img src={parentImg} alt={activeCategoryObj.name} className="w-full h-full object-contain" loading="lazy" />
+                          ) : (
+                            <Package className="w-5 h-5 text-neutral-400" />
+                          )}
+                        </div>
+                        <span className="text-[11.5px] leading-tight line-clamp-2 break-words w-full">
+                          {activeCategoryObj.name}
+                        </span>
+                      </button>
+                    );
+                  })()}
+                  {activeSubcategories.map(sub => {
+                    const isSelected = subcategoryParam.toLowerCase().trim() === sub.name.toLowerCase().trim();
+                    const subImg = sub.image ? resolveImageUrl(sub.image) : '';
+                    return (
+                      <button
+                        key={sub.name}
+                        type="button"
+                        onClick={() => updateFilters({ subcategory: sub.name, brand: 'All Brands' })}
+                        className={`w-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3 text-center transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
+                            : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
+                        }`}
+                      >
+                        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
+                          {subImg ? (
+                            <img src={subImg} alt={sub.name} className="w-full h-full object-contain" loading="lazy" />
+                          ) : (
+                            <Package className="w-5 h-5 text-neutral-400" />
+                          )}
+                        </div>
+                        <span className="text-[11.5px] leading-tight line-clamp-2 break-words w-full">
+                          {sub.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="space-y-0.5">
+                  {categories.map(cat => {
+                    const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
+                    const imgSrc = cat.image
+                      ? resolveImageUrl(cat.image)
+                      : cat.imageId
+                        ? resolveImageUrl(`/api/images/${cat.imageId}`)
+                        : '';
+                    return (
+                      <button
+                        key={cat._id || cat.slug}
+                        type="button"
+                        onClick={() => updateFilters({ category: cat.slug, subcategory: '', brand: 'All Brands' })}
+                        className={`w-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3 text-center transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
+                            : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
+                        }`}
+                      >
+                        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
+                          {imgSrc ? (
+                            <img
+                              src={imgSrc}
+                              alt={cat.name}
+                              className="w-full h-full object-contain"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <Package className="w-5 h-5 text-neutral-400" />
+                          )}
+                        </div>
+                        <span className="text-[11.5px] leading-tight line-clamp-2 break-words w-full">
+                          {cat.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </aside>
           )}
 
-          {/* Desktop Left Category Sidebar matching reference */}
+          {/* Desktop Left Sidebar: Subcategories when active category has them, otherwise Categories */}
           {categories.length > 0 && (
             <aside className="hidden lg:block w-[230px] xl:w-[250px] flex-shrink-0 bg-white border-r border-[#E5E7EB] sticky top-24 self-start max-h-[calc(100vh-110px)] overflow-y-auto no-scrollbar">
-              <div className="space-y-1">
-                {categories.map(cat => {
-                  const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
-                  const imgSrc = cat.image
-                    ? resolveImageUrl(cat.image)
-                    : cat.imageId
-                      ? resolveImageUrl(`/api/images/${cat.imageId}`)
-                      : '';
-                  return (
-                    <button
-                      key={cat._id || cat.slug}
-                      type="button"
-                      onClick={() => updateFilters({ category: cat.slug, brand: 'All Brands' })}
-                      className={`w-full flex items-center gap-3.5 px-4 py-3 text-left transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
-                          : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
-                      }`}
-                    >
-                      <div className="w-13 h-13 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
-                        {imgSrc ? (
-                          <img
-                            src={imgSrc}
-                            alt={cat.name}
-                            className="w-full h-full object-contain"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <Package className="w-5 h-5 text-neutral-400" />
-                        )}
-                      </div>
-                      <span className="text-[14.5px] leading-snug line-clamp-2">
-                        {cat.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              {showSubcategorySidebar ? (
+                <div className="space-y-1">
+                  {(() => {
+                    const parentImg = activeCategoryObj.image
+                      ? resolveImageUrl(activeCategoryObj.image)
+                      : activeCategoryObj.imageId
+                        ? resolveImageUrl(`/api/images/${activeCategoryObj.imageId}`)
+                        : '';
+                    const isAllSubSelected = !subcategoryParam;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => updateFilters({ subcategory: '', brand: 'All Brands' })}
+                        className={`w-full flex items-center gap-3.5 px-4 py-3 text-left transition-colors cursor-pointer ${
+                          isAllSubSelected
+                            ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
+                            : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
+                        }`}
+                      >
+                        <div className="w-13 h-13 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
+                          {parentImg ? (
+                            <img src={parentImg} alt={activeCategoryObj.name} className="w-full h-full object-contain" loading="lazy" />
+                          ) : (
+                            <Package className="w-5 h-5 text-neutral-400" />
+                          )}
+                        </div>
+                        <span className="text-[14.5px] leading-snug line-clamp-2">
+                          {activeCategoryObj.name}
+                        </span>
+                      </button>
+                    );
+                  })()}
+                  {activeSubcategories.map(sub => {
+                    const isSelected = subcategoryParam.toLowerCase().trim() === sub.name.toLowerCase().trim();
+                    const subImg = sub.image ? resolveImageUrl(sub.image) : '';
+                    return (
+                      <button
+                        key={sub.name}
+                        type="button"
+                        onClick={() => updateFilters({ subcategory: sub.name, brand: 'All Brands' })}
+                        className={`w-full flex items-center gap-3.5 px-4 py-3 text-left transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
+                            : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
+                        }`}
+                      >
+                        <div className="w-13 h-13 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
+                          {subImg ? (
+                            <img src={subImg} alt={sub.name} className="w-full h-full object-contain" loading="lazy" />
+                          ) : (
+                            <Package className="w-5 h-5 text-neutral-400" />
+                          )}
+                        </div>
+                        <span className="text-[14.5px] leading-snug line-clamp-2">
+                          {sub.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {categories.map(cat => {
+                    const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
+                    const imgSrc = cat.image
+                      ? resolveImageUrl(cat.image)
+                      : cat.imageId
+                        ? resolveImageUrl(`/api/images/${cat.imageId}`)
+                        : '';
+                    return (
+                      <button
+                        key={cat._id || cat.slug}
+                        type="button"
+                        onClick={() => updateFilters({ category: cat.slug, subcategory: '', brand: 'All Brands' })}
+                        className={`w-full flex items-center gap-3.5 px-4 py-3 text-left transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#E6F4EA] text-[#111827] font-semibold border-r-[3px] border-[#167333]'
+                            : 'bg-white text-[#374151] hover:bg-[#F9FAFB]'
+                        }`}
+                      >
+                        <div className="w-13 h-13 rounded-full bg-[#F3F4F6] overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
+                          {imgSrc ? (
+                            <img
+                              src={imgSrc}
+                              alt={cat.name}
+                              className="w-full h-full object-contain"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <Package className="w-5 h-5 text-neutral-400" />
+                          )}
+                        </div>
+                        <span className="text-[14.5px] leading-snug line-clamp-2">
+                          {cat.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </aside>
           )}
 
@@ -422,16 +564,36 @@ export default function Products() {
               {categoryDisplayName !== 'All Categories' && (
                 <>
                   <ChevronRight className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                  <span className="text-[#111827] font-medium truncate max-w-[220px]">
-                    {categoryDisplayName}
-                  </span>
+                  {subcategoryParam ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => updateFilters({ subcategory: '' })}
+                        className="hover:text-[#111827] transition-colors truncate max-w-[180px] cursor-pointer"
+                      >
+                        {categoryDisplayName}
+                      </button>
+                      <ChevronRight className="w-3.5 h-3.5 text-[#9CA3AF]" />
+                      <span className="text-[#111827] font-medium truncate max-w-[200px]">
+                        {subcategoryParam}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-[#111827] font-medium truncate max-w-[220px]">
+                      {categoryDisplayName}
+                    </span>
+                  )}
                 </>
               )}
             </nav>
 
             {/* Page Heading */}
             <h1 className="font-sans font-bold text-[22px] sm:text-[28px] lg:text-[32px] text-[#111827] tracking-tight leading-tight mb-4">
-              {categoryDisplayName !== 'All Categories' ? categoryDisplayName : 'All Stone Care Products'}
+              {subcategoryParam
+                ? subcategoryParam
+                : categoryDisplayName !== 'All Categories'
+                  ? categoryDisplayName
+                  : 'All Stone Care Products'}
             </h1>
 
             {/* Inline Filter & Sort Bar matching reference */}
@@ -469,7 +631,11 @@ export default function Products() {
                         <button
                           type="button"
                           onClick={() => {
-                            updateFilters({ category: 'All Categories', brand: 'All Brands' });
+                            updateFilters({
+                              category: 'All Categories',
+                              subcategory: '',
+                              brand: 'All Brands'
+                            });
                             setOpenFilterDropdown(null);
                           }}
                           className="text-[#111827] underline underline-offset-2 font-medium cursor-pointer hover:opacity-75"
@@ -495,6 +661,7 @@ export default function Products() {
                               onClick={() => {
                                 updateFilters({
                                   category: isChecked ? 'All Categories' : c.slug,
+                                  subcategory: '',
                                   brand: 'All Brands'
                                 });
                                 setOpenFilterDropdown(null);
