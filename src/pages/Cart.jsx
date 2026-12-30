@@ -19,6 +19,7 @@ export default function Cart() {
   const {
     cart,
     removeFromCart,
+    clearCart,
     updateQuantity,
     cartTotal,
     cartCount,
@@ -81,6 +82,22 @@ export default function Cart() {
           
           {/* Cart Items List (8 cols on lg, full width on mobile) */}
           <div className="lg:col-span-8 space-y-4">
+            {/* Clear Cart Action above products */}
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-['Manrope'] text-sm sm:text-base font-semibold text-black">
+                Products ({cart.length})
+              </span>
+              <button
+                type="button"
+                onClick={clearCart}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold transition-colors cursor-pointer"
+                title="Remove all products from cart"
+                aria-label="Clear cart"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Clear</span>
+              </button>
+            </div>
             <div className="bg-white rounded-2xl border border-[#e2e3e1] shadow-2xs divide-y divide-neutral-100 overflow-hidden">
               {cart.map(item => (
                 <div key={item.id} className="p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
