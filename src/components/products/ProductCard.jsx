@@ -4,7 +4,12 @@ import { Heart, Star, Check, Package } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useLocationContext } from '../../context/LocationContext';
-import { getProductPricing, getProductBulkTiers } from '../../utils/productPricing';
+import {
+  getProductPricing,
+  getProductBulkTiers,
+  getProductAvailableStock,
+  getVariantEffectiveStock
+} from '../../utils/productPricing';
 import BestPriceModal from './BestPriceModal';
 import ProductOptionsModal from './ProductOptionsModal';
 
@@ -26,19 +31,7 @@ export default function ProductCard({ product }) {
     ? product.variants.filter(v => v && v.isActive !== false)
     : [];
   const hasMultipleOptions = activeVariants.length > 1;
-  const defaultVariantStock = defaultVariant && Number.isSafeInteger(Number(defaultVariant.stock)) && Number(defaultVariant.stock) >= 0
-    ? Number(defaultVariant.stock)
-    : null;
-  const variantStocks = activeVariants
-    .map(v => v?.stock)
-    .filter(s => Number.isSafeInteger(Number(s)) && Number(s) >= 0)
-    .map(Number);
-
-  const availableStock = defaultVariantStock !== null
-    ? (defaultVariantStock > 0 ? defaultVariantStock : Math.max(0, ...variantStocks))
-    : variantStocks.length > 0
-      ? Math.max(0, ...variantStocks)
-      : (Number.isSafeInteger(product.stock) && product.stock >= 0 ? product.stock : null);
+  const availableStock = getProductAvailableStock(product);
   const unavailable = availableStock === 0;
   const canPurchase = hasPrice && availableStock !== null && !unavailable;
   const availability = unavailable
@@ -57,7 +50,7 @@ export default function ProductCard({ product }) {
     return {
       ...product,
       price: effectivePrice,
-      stock: defaultVariantStock ?? availableStock,
+      stock: getVariantEffectiveStock(defaultVariant, product),
       size: variantLabel || product.size,
       variantId: defaultVariant._id ? String(defaultVariant._id) : '',
       variantName: defaultVariant.name || '',

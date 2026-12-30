@@ -4,10 +4,46 @@ const toPositiveNumber = value => {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 };
 
+const toStockNumber = value => {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
+};
+
 const isVariantAvailable = variant =>
   variant &&
   variant.isActive !== false &&
   toPositiveNumber(variant.price) !== null;
+
+/**
+ * Variants without their own selling price are attribute-only options
+ * (sizes/colours created without per-variant pricing). They follow the
+ * product's base stock instead of stale variant stock values.
+ */
+export const getVariantEffectiveStock = (variant, product) => {
+  const productStock = toStockNumber(product?.stock);
+  if (!variant) return productStock;
+  if (toPositiveNumber(variant.price) === null) return productStock;
+  const variantStock = toStockNumber(variant.stock);
+  return variantStock !== null ? variantStock : productStock;
+};
+
+/**
+ * Effective availability across all active variants, or the base product
+ * stock when the product has no active variants.
+ */
+export const getProductAvailableStock = product => {
+  const productStock = toStockNumber(product?.stock);
+  const activeVariants = Array.isArray(product?.variants)
+    ? product.variants.filter(v => v && v.isActive !== false)
+    : [];
+  if (activeVariants.length === 0) return productStock;
+  const stocks = activeVariants
+    .map(variant => getVariantEffectiveStock(variant, product))
+    .filter(stock => stock !== null);
+  if (stocks.length === 0) return productStock;
+  return Math.max(...stocks);
+};
 
 /**
  * Pick the default display variant for a product that has priced variants.

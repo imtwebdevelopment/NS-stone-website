@@ -25,6 +25,7 @@ export default function CartDrawer() {
     setIsCartOpen,
     cartItems,
     removeFromCart,
+    clearCart,
     updateQuantity,
     cartCount,
     cartSubtotal,
@@ -175,6 +176,23 @@ export default function CartDrawer() {
                   {stockAlert}
                 </div>
               )}
+
+              {/* Clear Cart Action above products */}
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs sm:text-sm font-semibold text-[#111827]">
+                  Products ({cartItems.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={clearCart}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold transition-colors cursor-pointer"
+                  title="Remove all products from cart"
+                  aria-label="Clear cart"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Clear</span>
+                </button>
+              </div>
 
               {/* Cart Product Cards */}
               <div className="space-y-3">

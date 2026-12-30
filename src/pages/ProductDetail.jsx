@@ -30,7 +30,13 @@ import ProductCard from '../components/products/ProductCard';
 import ProductDetailSkeleton from '../components/products/ProductDetailSkeleton';
 import { DEFAULT_SEO, applyDocumentSeo, buildProductSeoMeta } from '../utils/seo';
 import BestPriceModal from '../components/products/BestPriceModal';
-import { getDefaultDisplayVariant, getProductPricing, getProductBulkTiers, getVariantPricing } from '../utils/productPricing';
+import {
+  getDefaultDisplayVariant,
+  getProductPricing,
+  getProductBulkTiers,
+  getVariantPricing,
+  getVariantEffectiveStock
+} from '../utils/productPricing';
 
 const normalizeAttrVal = value => String(value || '').trim().toLowerCase();
 const isColourAttrName = name => ['colour', 'color', 'shade'].includes(normalizeAttrVal(name));
@@ -313,20 +319,7 @@ export default function ProductDetail() {
     : discountPercent;
   const displayedHasPrice = variantPricing.hasPrice || hasPrice;
 
-  const variantStock =
-    pricingVariant &&
-      pricingVariant.stock != null &&
-      Number.isSafeInteger(Number(pricingVariant.stock)) &&
-      Number(pricingVariant.stock) >= 0
-      ? Number(pricingVariant.stock)
-      : null;
-
-  const availableStock =
-    variantStock !== null
-      ? variantStock
-      : Number.isSafeInteger(product.stock) && product.stock >= 0
-        ? product.stock
-        : null;
+  const availableStock = getVariantEffectiveStock(pricingVariant, product);
   const unavailable = availableStock === 0;
   const canPurchase = displayedHasPrice && availableStock !== null && !unavailable;
   const availability = unavailable
@@ -919,8 +912,9 @@ export default function ProductDetail() {
                                   const vImg = resolveVariantImageSrc(variant.image);
                                   setSelectedShade(null);
                                   setSelectedImage(vImg || getBaseProductImage(product));
-                                  if (variant.stock != null && Number.isSafeInteger(Number(variant.stock)) && quantity > Number(variant.stock)) {
-                                    setQuantity(Math.max(1, Number(variant.stock)));
+                                  const variantStock = getVariantEffectiveStock(variant, product);
+                                  if (variantStock != null && quantity > variantStock) {
+                                    setQuantity(Math.max(1, variantStock));
                                   }
                                 }}
                                 title={label}
@@ -971,8 +965,9 @@ export default function ProductDetail() {
                                 const vImg = resolveVariantImageSrc(variant.image);
                                 setSelectedShade(null);
                                 setSelectedImage(vImg || getBaseProductImage(product));
-                                if (variant.stock != null && Number.isSafeInteger(Number(variant.stock)) && quantity > Number(variant.stock)) {
-                                  setQuantity(Math.max(1, Number(variant.stock)));
+                                const variantStock = getVariantEffectiveStock(variant, product);
+                                if (variantStock != null && quantity > variantStock) {
+                                  setQuantity(Math.max(1, variantStock));
                                 }
                               }}
                               className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer border ${isSelected

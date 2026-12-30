@@ -4,7 +4,7 @@ import { X, Plus, Minus, Package } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { fetchProductById } from '../../services/api';
 import { resolveImageUrl } from '../../services/apiClient';
-import { getProductPricing } from '../../utils/productPricing';
+import { getProductPricing, getVariantEffectiveStock } from '../../utils/productPricing';
 
 const resolveVariantImage = (variant, fallbackImage) => {
   const img = variant?.image;
@@ -188,9 +188,7 @@ export default function ProductOptionsModal({ isOpen, onClose, product }) {
 
   const handleAddVariant = variant => {
     const { price } = getVariantPrices(variant);
-    const vStock = Number.isSafeInteger(Number(variant?.stock)) && Number(variant.stock) >= 0
-      ? Number(variant.stock)
-      : (Number.isSafeInteger(Number(fullProduct?.stock)) ? Number(fullProduct.stock) : null);
+    const vStock = getVariantEffectiveStock(variant, fullProduct || product);
 
     const variantLabel = [variant?.name, variant?.size || variant?.weight]
       .filter(Boolean)
@@ -298,9 +296,7 @@ export default function ProductOptionsModal({ isOpen, onClose, product }) {
                 const label = rowGroupName && attrMap[rowGroupName]
                   ? attrMap[rowGroupName]
                   : getVariantDisplayLabel(variant);
-                const vStock = Number.isSafeInteger(Number(variant?.stock)) && Number(variant.stock) >= 0
-                  ? Number(variant.stock)
-                  : (Number.isSafeInteger(Number(fullProduct?.stock)) ? Number(fullProduct.stock) : null);
+                const vStock = getVariantEffectiveStock(variant, fullProduct || product);
                 const outOfStock = vStock === 0;
                 const canAdd = Number.isFinite(price) && price > 0 && vStock !== null && !outOfStock;
                 const cartEntry = getCartEntry(variant);

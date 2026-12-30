@@ -3,7 +3,9 @@ import test from 'node:test';
 import {
   getDefaultDisplayVariant,
   getProductPricing,
-  getVariantPricing
+  getVariantPricing,
+  getVariantEffectiveStock,
+  getProductAvailableStock
 } from './productPricing.js';
 
 test('prefers active priced variants over placeholder base product price', () => {
@@ -43,4 +45,40 @@ test('skips out-of-stock variants when choosing default display variant if an in
   };
   assert.equal(getDefaultDisplayVariant(product)._id, 'v2');
   assert.equal(getProductPricing(product).effectivePrice, 450);
+});
+
+test('unpriced attribute-only variants inherit product-level stock', () => {
+  const foamTape = {
+    price: 150,
+    stock: 50,
+    variants: [
+      { _id: 'v1', name: '1"', price: null, stock: 0, isActive: true },
+      { _id: 'v2', name: '2"', price: null, stock: 0, isActive: true }
+    ]
+  };
+  assert.equal(getVariantEffectiveStock(foamTape.variants[0], foamTape), 50);
+  assert.equal(getProductAvailableStock(foamTape), 50);
+});
+
+test('priced variants keep their own stock and respect zero stock', () => {
+  const product = {
+    price: 150,
+    stock: 50,
+    variants: [
+      { _id: 'v1', name: 'Small', price: 120, stock: 0, isActive: true },
+      { _id: 'v2', name: 'Large', price: 180, stock: null, isActive: true }
+    ]
+  };
+  assert.equal(getVariantEffectiveStock(product.variants[0], product), 0);
+  assert.equal(getVariantEffectiveStock(product.variants[1], product), 50);
+  assert.equal(getProductAvailableStock(product), 50);
+
+  const allOut = {
+    price: 150,
+    stock: 50,
+    variants: [
+      { _id: 'v1', name: 'Small', price: 120, stock: 0, isActive: true }
+    ]
+  };
+  assert.equal(getProductAvailableStock(allOut), 0);
 });
