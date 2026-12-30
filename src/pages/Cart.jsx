@@ -12,6 +12,7 @@ import {
   Package
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { getCartItemKey } from '../utils/cartItems';
 import { useLocationContext } from '../context/LocationContext';
 import CouponSection from '../components/cart/CouponSection';
 
@@ -99,8 +100,10 @@ export default function Cart() {
               </button>
             </div>
             <div className="bg-white rounded-2xl border border-[#e2e3e1] shadow-2xs divide-y divide-neutral-100 overflow-hidden">
-              {cart.map(item => (
-                <div key={item.id} className="p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+              {cart.map(item => {
+                const itemKey = getCartItemKey(item);
+                return (
+                <div key={itemKey} className="p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
                   
                   {/* Thumbnail & Product Info */}
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -137,7 +140,7 @@ export default function Cart() {
                   <div className="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-100">
                     <div className="flex items-center border border-neutral-300 rounded-lg overflow-hidden bg-white">
                       <button
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        onClick={() => updateQuantity(itemKey, item.quantity - 1)}
                         className="p-1.5 sm:p-2 text-neutral-500 hover:text-black hover:bg-neutral-100 cursor-pointer"
                         aria-label="Decrease quantity"
                       >
@@ -145,7 +148,7 @@ export default function Cart() {
                       </button>
                       <span className="w-8 sm:w-9 text-center text-xs font-bold text-black">{item.quantity}</span>
                       <button
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        onClick={() => updateQuantity(itemKey, item.quantity + 1)}
                         disabled={!Number.isSafeInteger(item.stock) || item.quantity >= item.stock}
                         className="p-1.5 sm:p-2 text-neutral-500 hover:text-black hover:bg-neutral-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         aria-label="Increase quantity"
@@ -161,7 +164,7 @@ export default function Cart() {
                     </div>
 
                     <button
-                      onClick={() => removeFromCart(item.id)}
+                      onClick={() => removeFromCart(itemKey)}
                       className="p-2 text-neutral-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
                       title="Remove Item"
                       aria-label="Remove item"
@@ -171,7 +174,8 @@ export default function Cart() {
                   </div>
 
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Trust Features Bar */}

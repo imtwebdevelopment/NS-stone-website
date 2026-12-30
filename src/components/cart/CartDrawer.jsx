@@ -14,6 +14,7 @@ import {
   ChevronUp
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { getCartItemKey } from '../../utils/cartItems';
 import { useAuth } from '../../context/AuthContext';
 import { useLocationContext } from '../../context/LocationContext';
 import CouponSection from './CouponSection';
@@ -197,7 +198,7 @@ export default function CartDrawer() {
               {/* Cart Product Cards */}
               <div className="space-y-3">
                 {cartItems.map(item => {
-                  const itemKey = `${item.id}-${item.variantId || item.variantSku || item.size || 'default'}`;
+                  const itemKey = getCartItemKey(item);
                   const itemPrice = Number(item.price) || 0;
                   const itemTotal = itemPrice * item.quantity;
                   const maxStock = Number.isFinite(Number(item.stock)) ? Number(item.stock) : 999;
@@ -229,7 +230,7 @@ export default function CartDrawer() {
                             </h3>
                             <button
                               type="button"
-                              onClick={() => removeFromCart(item.id, item.size, item.variantId, item.variantSku)}
+                              onClick={() => removeFromCart(itemKey)}
                               className="text-[#999999] hover:text-[#D9304F] p-1 transition-colors cursor-pointer flex-shrink-0"
                               title="Remove item"
                               aria-label="Remove item"
@@ -257,7 +258,7 @@ export default function CartDrawer() {
                           <div className="inline-flex items-center border border-[#E5E5E5] rounded-lg bg-white">
                             <button
                               type="button"
-                              onClick={() => updateQuantity(item.id, item.quantity - 1, item.size, item.variantId, item.variantSku)}
+                              onClick={() => updateQuantity(itemKey, item.quantity - 1)}
                               disabled={item.quantity <= 1}
                               className="px-2.5 py-1.5 text-[#222222] hover:bg-[#F7F7F7] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer rounded-l-lg"
                               aria-label="Decrease quantity"
@@ -269,7 +270,7 @@ export default function CartDrawer() {
                             </span>
                             <button
                               type="button"
-                              onClick={() => updateQuantity(item.id, item.quantity + 1, item.size, item.variantId, item.variantSku)}
+                              onClick={() => updateQuantity(itemKey, item.quantity + 1)}
                               disabled={item.quantity >= maxStock}
                               className="px-2.5 py-1.5 text-[#222222] hover:bg-[#F7F7F7] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer rounded-r-lg"
                               aria-label="Increase quantity"

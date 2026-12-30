@@ -2,6 +2,13 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { resolveImageUrl } from '../services/apiClient';
 import { fetchProductById, fetchDeliveryQuoteApi, fetchActiveCouponsApi, validateCouponApi } from '../services/api';
 import { getProductPricing } from '../utils/productPricing';
+import {
+  buildCartKey,
+  findCartItemIndex,
+  getCartItemKey,
+  removeCartItem,
+  updateCartItemQuantity
+} from '../utils/cartItems';
 import { useLocationContext } from './LocationContext';
 import { useAuth } from './AuthContext';
 
@@ -44,7 +51,16 @@ export const CartProvider = ({ children }) => {
       const saved = localStorage.getItem('ns_stone_cart');
       const items = saved ? JSON.parse(saved) : [];
       return Array.isArray(items)
-        ? items.map(item => ({ ...item, price: null, image: resolveImageUrl(item.image) }))
+        ? items.map(item => {
+            const id = item.id || item._id || item.productId || item.slug || '';
+            const normalized = { ...item, id };
+            return {
+              ...normalized,
+              cartKey: getCartItemKey(normalized),
+              price: null,
+              image: resolveImageUrl(item.image)
+            };
+          })
         : [];
     } catch (e) {
       return [];
@@ -158,7 +174,7 @@ export const CartProvider = ({ children }) => {
         variantId: item.variantId || '',
         variantName: item.variantName || '',
         variantSku: item.variantSku || '',
-        cartKey: item.cartKey || getCartKey(item.id, item.size, item.variantId, item.variantSku, item.variantName),
+        cartKey: getCartItemKey(item),
         image: typeof item.image === 'string' && item.image.length < 50000 ? item.image : ''
       }));
       localStorage.setItem('ns_stone_cart', JSON.stringify(compactCart));
@@ -167,14 +183,11 @@ export const CartProvider = ({ children }) => {
     }
   }, [cartItems]);
 
-  const getCartKey = (productId, size = '', variantId = '', variantSku = '', variantName = '') =>
-    `${productId}::${variantId || variantSku || variantName || size || ''}`;
-
   const addToCart = (product, quantity = 1, options = {}) => {
     const shouldOpenDrawer = options?.openDrawer !== false;
     const id = product.id || product._id || product.slug;
     const variantSize = product.size || '';
-    const cartKey = getCartKey(id, variantSize, product.variantId, product.variantSku, product.variantName);
+    const cartKey = buildCartKey(id, variantSize, product.variantId, product.variantSku, product.variantName);
     const cartProduct = { ...product, id, size: variantSize, cartKey };
     const stock = product.stock;
     const existingQuantity = cartItems
@@ -192,10 +205,10 @@ export const CartProvider = ({ children }) => {
     }
     setCartStockMessage('');
     setCartItems(prev => {
-      const existing = prev.find(item => (item.cartKey || getCartKey(item.id, item.size)) === cartKey);
+      const existing = prev.find(item => getCartItemKey(item) === cartKey);
       if (existing) {
         return prev.map(item =>
-          (item.cartKey || getCartKey(item.id, item.size)) === cartKey
+          getCartItemKey(item) === cartKey
             ? { ...item, ...cartProduct, quantity: item.quantity + quantity }
             : item
         );
@@ -208,15 +221,12 @@ export const CartProvider = ({ children }) => {
 
   const removeFromCart = targetKey => {
     setCartStockMessage('');
-    setCartItems(prev =>
-      prev.filter(item => (item.cartKey || getCartKey(item.id, item.size)) !== targetKey && item.id !== targetKey)
-    );
+    setCartItems(prev => removeCartItem(prev, targetKey));
   };
 
   const updateQuantity = (targetKey, quantity) => {
-    const item = cartItems.find(
-      cartItem => (cartItem.cartKey || getCartKey(cartItem.id, cartItem.size)) === targetKey || cartItem.id === targetKey
-    );
+    const itemIndex = findCartItemIndex(cartItems, targetKey);
+    const item = itemIndex === -1 ? null : cartItems[itemIndex];
     if (quantity > 0 && item &&
       (!Number.isSafeInteger(item.stock) || quantity > item.stock)) {
       const availableStock = Number.isSafeInteger(item.stock) ? item.stock : 0;
@@ -224,17 +234,7 @@ export const CartProvider = ({ children }) => {
       return;
     }
     setCartStockMessage('');
-    setCartItems(prev =>
-      prev
-        .map(cartItem => {
-          const itemKey = cartItem.cartKey || getCartKey(cartItem.id, cartItem.size);
-          if (itemKey === targetKey || cartItem.id === targetKey) {
-            return quantity > 0 ? { ...cartItem, quantity } : null;
-          }
-          return cartItem;
-        })
-        .filter(Boolean)
-    );
+    setCartItems(prev => updateCartItemQuantity(prev, targetKey, quantity));
   };
 
   const clearCart = () => {

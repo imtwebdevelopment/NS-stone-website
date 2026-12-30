@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Plus, Minus, Package } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { getCartItemKey } from '../../utils/cartItems';
 import { fetchProductById } from '../../services/api';
 import { resolveImageUrl } from '../../services/apiClient';
 import { getProductPricing, getVariantEffectiveStock } from '../../utils/productPricing';
@@ -213,7 +214,7 @@ export default function ProductOptionsModal({ isOpen, onClose, product }) {
   };
 
   const handleUpdateVariantQty = (cartEntry, nextQty) => {
-    const key = cartEntry.cartKey || cartEntry.id;
+    const key = getCartItemKey(cartEntry);
     updateQuantity(key, nextQty);
     setHasInteracted(true);
   };
