@@ -195,6 +195,9 @@ export const cancelOrderApi = async (id, reason) => {
 export const trackOrderApi = (orderNumber, phone) =>
   api.post('/orders/track', { orderNumber, phone }).then(responseData);
 
+export const fetchActiveCouponsApi = () =>
+  api.get('/coupons').then(responseData);
+
 export const validateCouponApi = (code, cartTotal) =>
   api.post('/coupons/validate', { code, cartTotal }).then(responseData);
 

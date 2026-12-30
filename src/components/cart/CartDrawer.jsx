@@ -16,6 +16,7 @@ import {
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useLocationContext } from '../../context/LocationContext';
+import CouponSection from './CouponSection';
 
 export default function CartDrawer() {
   const navigate = useNavigate();
@@ -31,15 +32,13 @@ export default function CartDrawer() {
     deliveryQuote,
     deliveryQuoteLoading,
     cartStockError,
-    cartStockMessage
+    cartStockMessage,
+    couponCode,
+    couponDiscount
   } = useCart();
   const { isAuthenticated } = useAuth();
   const { location, setIsLocationModalOpen } = useLocationContext();
 
-  const [coupon, setCoupon] = useState('');
-  const [appliedDiscount, setAppliedDiscount] = useState(0);
-  const [appliedCouponCode, setAppliedCouponCode] = useState('');
-  const [couponError, setCouponError] = useState('');
   const [billExpanded, setBillExpanded] = useState(true);
 
   // Prevent background scrolling while drawer is open
@@ -56,29 +55,9 @@ export default function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const handleApplyCoupon = e => {
-    e.preventDefault();
-    if (!isAuthenticated) return;
-    const code = coupon.trim().toUpperCase();
-    if (code === 'STONE10') {
-      const discount = Math.round(cartSubtotal * 0.1);
-      setAppliedDiscount(discount);
-      setAppliedCouponCode(code);
-      setCouponError('');
-    } else {
-      setCouponError('Invalid or expired coupon code.');
-    }
-  };
-
-  const handleRemoveCoupon = () => {
-    setAppliedDiscount(0);
-    setAppliedCouponCode('');
-    setCoupon('');
-    setCouponError('');
-  };
-
   const deliveryCharge = Math.max(0, Number(cartDeliveryCharge) || 0);
   const isLocationUnserviceable = Boolean(location?.pincode && (location?.serviceable === false || deliveryQuote?.serviceable === false));
+  const appliedDiscount = Math.max(0, Number(couponDiscount) || 0);
   const finalTotal = Math.max(0, cartSubtotal - appliedDiscount + deliveryCharge);
   const hasUnpricedItems = cartItems.some(
     item => item.price === null || item.price === undefined || !Number.isFinite(Number(item.price))
@@ -293,6 +272,14 @@ export default function CartDrawer() {
                 })}
               </div>
 
+              {/* Coupons Section */}
+              <div className="bg-white border border-[#E5E5E5] rounded-[10px] p-3.5 sm:p-4">
+                <CouponSection
+                  onNavigateToLogin={() => setIsCartOpen(false)}
+                  redirectPath="/cart"
+                />
+              </div>
+
               {/* Expandable Bill Details */}
               <div className="bg-white border border-[#E5E5E5] rounded-[10px] overflow-hidden">
                 <button
@@ -315,7 +302,7 @@ export default function CartDrawer() {
                     </div>
                     {appliedDiscount > 0 && (
                       <div className="flex justify-between text-[#16834A]">
-                        <span>Discount</span>
+                        <span>Coupon Discount{couponCode ? ` (${couponCode})` : ''}</span>
                         <span className="font-semibold">-₹{appliedDiscount.toLocaleString('en-IN')}</span>
                       </div>
                     )}

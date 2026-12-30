@@ -9,12 +9,11 @@ import {
   ShieldCheck,
   Truck,
   RotateCcw,
-  Tag,
-  Check,
   Package
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useLocationContext } from '../context/LocationContext';
+import CouponSection from '../components/cart/CouponSection';
 
 export default function Cart() {
   const {
@@ -29,28 +28,12 @@ export default function Cart() {
     couponCode,
     couponDiscount,
     cartStockError,
-    applyCoupon,
-    removeCoupon,
     cartPricingLoading,
     cartPricingError
   } = useCart();
   const { location } = useLocationContext();
 
-  const [inputCoupon, setInputCoupon] = React.useState('');
-  const [couponError, setCouponError] = React.useState('');
   const navigate = useNavigate();
-
-  const handleApplyCoupon = e => {
-    e.preventDefault();
-    if (!inputCoupon.trim()) return;
-    const res = applyCoupon(inputCoupon.trim());
-    if (!res.success) {
-      setCouponError(res.message);
-    } else {
-      setCouponError('');
-      setInputCoupon('');
-    }
-  };
 
   const finalShipping = Math.max(0, Number(cartDeliveryCharge) || 0);
   const isLocationUnserviceable = Boolean(location?.pincode && (location?.serviceable === false || deliveryQuote?.serviceable === false));
@@ -198,47 +181,7 @@ export default function Cart() {
             </h3>
 
             {/* Coupon Code Section */}
-            <div>
-              <label className="block text-xs font-semibold text-neutral-700 mb-1.5 flex items-center gap-1.5">
-                <Tag className="w-3.5 h-3.5 text-amber-600" />
-                <span>Have a discount coupon?</span>
-              </label>
-
-              {couponCode ? (
-                <div className="flex items-center justify-between p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800">
-                  <div className="flex items-center gap-1.5">
-                    <Check className="w-4 h-4 text-emerald-600" />
-                    <span className="font-bold">{couponCode} applied</span>
-                  </div>
-                  <button
-                    onClick={removeCoupon}
-                    className="text-xs text-rose-600 font-semibold hover:underline cursor-pointer"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={inputCoupon}
-                    onChange={e => setInputCoupon(e.target.value)}
-                    placeholder="e.g. STONE10"
-                    className="flex-1 bg-white uppercase font-mono px-3 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:border-black"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 py-2 bg-[#328F1B] text-white rounded-lg font-bold text-xs hover:bg-[#287515] transition-colors cursor-pointer"
-                  >
-                    Apply
-                  </button>
-                </form>
-              )}
-
-              {couponError && (
-                <p className="text-[11px] text-rose-600 mt-1">{couponError}</p>
-              )}
-            </div>
+            <CouponSection redirectPath="/cart" />
 
             {/* Calculations Breakdown */}
             <div className="space-y-2.5 text-xs sm:text-sm text-neutral-600 pt-3 border-t border-neutral-100">

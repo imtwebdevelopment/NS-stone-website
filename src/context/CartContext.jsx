@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { resolveImageUrl } from '../services/apiClient';
-import { fetchProductById, fetchDeliveryQuoteApi } from '../services/api';
+import { fetchProductById, fetchDeliveryQuoteApi, fetchActiveCouponsApi, validateCouponApi } from '../services/api';
 import { getProductPricing } from '../utils/productPricing';
 import { useLocationContext } from './LocationContext';
+import { useAuth } from './AuthContext';
 
 const DEFAULT_CART_CONTEXT = {
   cartItems: [],
@@ -19,13 +20,17 @@ const DEFAULT_CART_CONTEXT = {
   cartStockMessage: '',
   couponCode: '',
   couponDiscount: 0,
+  appliedCoupon: null,
+  availableCoupons: [],
+  couponsLoading: false,
+  refreshCoupons: async () => {},
   isCartOpen: false,
   setIsCartOpen: () => {},
   addToCart: () => false,
   removeFromCart: () => {},
   updateQuantity: () => {},
   clearCart: () => {},
-  applyCoupon: () => ({ success: false, message: 'Cart is unavailable' }),
+  applyCoupon: async () => ({ success: false, message: 'Cart is unavailable' }),
   removeCoupon: () => {}
 };
 
@@ -33,6 +38,7 @@ const CartContext = createContext(DEFAULT_CART_CONTEXT);
 
 export const CartProvider = ({ children }) => {
   const { location } = useLocationContext();
+  const { isAuthenticated } = useAuth();
   const [cartItems, setCartItems] = useState(() => {
     try {
       const saved = localStorage.getItem('ns_stone_cart');
@@ -47,6 +53,9 @@ export const CartProvider = ({ children }) => {
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [availableCoupons, setAvailableCoupons] = useState([]);
+  const [couponsLoading, setCouponsLoading] = useState(false);
   const [cartPricingLoading, setCartPricingLoading] = useState(false);
   const [cartPricingError, setCartPricingError] = useState('');
   const [cartStockMessage, setCartStockMessage] = useState('');
@@ -230,6 +239,7 @@ export const CartProvider = ({ children }) => {
   const clearCart = () => {
     setCartItems([]);
     setCouponCode('');
+    setAppliedCoupon(null);
     setCartStockMessage('');
   };
 
@@ -286,28 +296,93 @@ export const CartProvider = ({ children }) => {
     };
   }, [location?.pincode, cartSubtotal, cartItems.length]);
 
-  const couponDiscount = couponCode === 'STONE10'
-    ? Math.min(Math.round(cartSubtotal * 0.1), 1000)
-    : couponCode === 'WELCOME100'
-      ? 100
-      : couponCode === 'PREMIUM15'
-        ? Math.min(Math.round(cartSubtotal * 0.15), 2500)
-        : 0;
-  const applyCoupon = code => {
-    const normalized = String(code || '').trim().toUpperCase();
-    const requirements = {
-      STONE10: { minimum: 999 },
-      WELCOME100: { minimum: 1499 },
-      PREMIUM15: { minimum: 4999 }
-    };
-    if (!requirements[normalized]) return { success: false, message: 'Invalid coupon code' };
-    if (cartSubtotal < requirements[normalized].minimum) {
-      return { success: false, message: `Minimum order value of ₹${requirements[normalized].minimum.toLocaleString('en-IN')} required` };
+  const refreshCoupons = async () => {
+    setCouponsLoading(true);
+    try {
+      const list = await fetchActiveCouponsApi();
+      setAvailableCoupons(Array.isArray(list) ? list : []);
+    } catch {
+      setAvailableCoupons([]);
+    } finally {
+      setCouponsLoading(false);
     }
-    setCouponCode(normalized);
-    return { success: true };
   };
-  const removeCoupon = () => setCouponCode('');
+
+  useEffect(() => {
+    refreshCoupons();
+  }, []);
+
+  // Automatically clear any applied coupon if the user logs out
+  useEffect(() => {
+    if (!isAuthenticated && (couponCode || appliedCoupon)) {
+      setCouponCode('');
+      setAppliedCoupon(null);
+    }
+  }, [isAuthenticated, couponCode, appliedCoupon]);
+
+  // Automatically remove applied coupon if cart subtotal drops below its minimum requirement
+  useEffect(() => {
+    if (appliedCoupon && cartSubtotal < (Number(appliedCoupon.minOrderAmount) || 0)) {
+      setCouponCode('');
+      setAppliedCoupon(null);
+    }
+  }, [appliedCoupon, cartSubtotal]);
+
+  const couponDiscount = (() => {
+    if (!isAuthenticated || !appliedCoupon || cartSubtotal <= 0) return 0;
+    if (cartSubtotal < (Number(appliedCoupon.minOrderAmount) || 0)) return 0;
+    let discount = 0;
+    if (appliedCoupon.discountType === 'percentage') {
+      discount = Math.round((cartSubtotal * (Number(appliedCoupon.discountValue) || 0)) / 100);
+      if (appliedCoupon.maxDiscount != null && Number(appliedCoupon.maxDiscount) > 0) {
+        discount = Math.min(discount, Number(appliedCoupon.maxDiscount));
+      }
+    } else {
+      discount = Number(appliedCoupon.discountValue) || 0;
+    }
+    return Math.max(0, Math.min(discount, cartSubtotal));
+  })();
+
+  const applyCoupon = async code => {
+    if (!isAuthenticated) {
+      return {
+        success: false,
+        requiresAuth: true,
+        message: 'Please log in or register to apply a coupon.'
+      };
+    }
+
+    const normalized = String(code || '').trim().toUpperCase();
+    if (!normalized) {
+      return { success: false, message: 'Please enter or select a coupon code.' };
+    }
+
+    try {
+      const res = await validateCouponApi(normalized, cartSubtotal);
+      if (res?.valid && res?.coupon) {
+        setCouponCode(res.code || normalized);
+        setAppliedCoupon(res.coupon);
+        return {
+          success: true,
+          discount: res.discount || 0,
+          message: res.message || `Coupon ${normalized} applied!`
+        };
+      }
+      return { success: false, message: res?.message || 'Invalid coupon code.' };
+    } catch (error) {
+      const msg = error?.response?.data?.message || error?.message || 'Could not apply coupon.';
+      return {
+        success: false,
+        requiresAuth: error?.response?.status === 401,
+        message: msg
+      };
+    }
+  };
+
+  const removeCoupon = () => {
+    setCouponCode('');
+    setAppliedCoupon(null);
+  };
 
   const activeDeliveryQuote =
     deliveryQuote && String(deliveryQuote.pincode || '').trim() === String(location?.pincode || '').trim()
@@ -341,6 +416,10 @@ export const CartProvider = ({ children }) => {
         cartStockError,
         couponCode,
         couponDiscount,
+        appliedCoupon,
+        availableCoupons,
+        couponsLoading,
+        refreshCoupons,
         applyCoupon,
         removeCoupon,
         isCartOpen,

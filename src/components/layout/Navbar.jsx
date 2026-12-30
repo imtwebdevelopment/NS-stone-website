@@ -39,6 +39,7 @@ export default function Navbar() {
 
   const currentCategoryParam = searchParams.get('category') || '';
   const isProductsPage = location.pathname === '/products';
+  const isHomePage = location.pathname === '/';
 
   useEffect(() => {
     Promise.allSettled([
@@ -210,6 +211,16 @@ export default function Navbar() {
       <div className="lg:hidden bg-white border-b border-[#E5E7EB] text-[#111827] text-[13px] font-semibold font-body select-none">
         <div className="site-container">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-2.5">
+            {!isHomePage && (
+              <Link
+                to="/"
+                aria-label="Back to Home"
+                title="Back to Home"
+                className="w-8 h-8 rounded-full bg-[#F4F4F4] hover:bg-[#EAEAEA] border border-[#E5E7EB] text-[#111827] flex items-center justify-center flex-shrink-0 transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -256,6 +267,18 @@ export default function Navbar() {
               onScroll={() => { if (openCategoryId) setOpenCategoryId(null); }}
               className="flex flex-nowrap items-center justify-start gap-1.5 xl:gap-2 overflow-x-auto no-scrollbar py-2.5 w-full min-w-0"
             >
+              {/* Back to Home Button (shown on subpages) */}
+              {!isHomePage && (
+                <Link
+                  to="/"
+                  aria-label="Back to Home"
+                  title="Back to Home"
+                  className="w-8 h-8 mr-1 rounded-full bg-[#F4F4F4] hover:bg-[#EAEAEA] border border-[#E5E7EB] text-[#111827] flex items-center justify-center flex-shrink-0 transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </Link>
+              )}
+
               {/* All Categories Hamburger Button */}
               <button
                 type="button"
