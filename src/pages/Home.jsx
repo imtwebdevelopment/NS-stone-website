@@ -18,7 +18,7 @@ import PromotionalBanner from '../components/home/PromotionalBanner';
 import CustomerReviews from '../components/home/CustomerReviews';
 import ScrollReveal from '../components/common/ScrollReveal';
 import StaggerContainer from '../components/common/StaggerContainer';
-import heroImage from '../assets/hero.jpg';
+import heroImage from '../assets/hero.png';
 
 export default function Home() {
   const [categories, setCategories] = useState([]);
