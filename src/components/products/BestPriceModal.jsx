@@ -14,7 +14,7 @@ export default function BestPriceModal({ isOpen, onClose, product, effectivePric
 
   if (!isOpen || !product) return null;
 
-  const { bestPrice, tiers } = getProductBulkTiers(product, effectivePrice);
+  const { tiers } = getProductBulkTiers(product, effectivePrice);
   const displayImg = product.primaryImage || product.image || product.productImages?.[0] || '';
 
   return (
@@ -63,16 +63,16 @@ export default function BestPriceModal({ isOpen, onClose, product, effectivePric
               {product.name}
             </h3>
             <p className="text-[12.5px] text-[#6B7280] mt-0.5">
-              ₹{Number(effectivePrice).toLocaleString('en-IN')} (Incl GST)
+              Price inclusive of all taxes
             </p>
           </div>
         </div>
 
-        {/* Highlighted Best Price */}
-        {bestPrice != null && (
+        {/* Highlighted Best Price (discount/selling price) */}
+        {effectivePrice != null && (
           <div className="flex items-center gap-2.5">
             <span className="bg-[#FFE500] text-[#111827] font-bold text-[19px] sm:text-[21px] px-2 py-0.5 rounded leading-tight">
-              ₹{Number(bestPrice).toLocaleString('en-IN')}/Unit
+              ₹{Number(effectivePrice).toLocaleString('en-IN')}/Unit
             </span>
             <span className="text-[15px] font-medium text-[#111827]">Best Price</span>
           </div>
@@ -80,18 +80,23 @@ export default function BestPriceModal({ isOpen, onClose, product, effectivePric
 
         {/* Tiered Quantity Pricing */}
         {tiers.length > 0 && (
-          <div className="rounded-xl border border-[#E5E7EB] divide-y divide-[#E5E7EB] overflow-hidden">
-            {tiers.map(tier => (
-              <div
-                key={tier.minQty}
-                className="px-4 py-3.5 flex items-center justify-between text-[13.5px] sm:text-[14px] text-[#111827] bg-white"
-              >
-                <span className="font-normal">Order {tier.minQty}+ units</span>
-                <span className="font-medium">
-                  ₹{Number(tier.price).toLocaleString('en-IN')}/Unit
-                </span>
-              </div>
-            ))}
+          <div className="space-y-2">
+            <p className="text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">
+              Bulk order savings
+            </p>
+            <div className="rounded-xl border border-[#E5E7EB] divide-y divide-[#E5E7EB] overflow-hidden">
+              {tiers.map(tier => (
+                <div
+                  key={tier.minQty}
+                  className="px-4 py-3.5 flex items-center justify-between text-[13.5px] sm:text-[14px] text-[#111827] bg-white"
+                >
+                  <span className="font-normal">Order {tier.minQty}+ units</span>
+                  <span className="font-medium">
+                    ₹{Number(tier.price).toLocaleString('en-IN')}/Unit
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

@@ -6,7 +6,6 @@ import { useWishlist } from '../../context/WishlistContext';
 import { useLocationContext } from '../../context/LocationContext';
 import {
   getProductPricing,
-  getProductBulkTiers,
   getProductAvailableStock,
   getVariantEffectiveStock
 } from '../../utils/productPricing';
@@ -22,8 +21,12 @@ export default function ProductCard({ product }) {
   const [optionsModalOpen, setOptionsModalOpen] = useState(false);
   const productId = product.id || product._id || product.slug;
   const isWishlisted = isInWishlist(productId);
-  const { originalPrice, effectivePrice, discountPercent, hasPrice, defaultVariant } = getProductPricing(product);
-  const { bestPrice } = getProductBulkTiers(product, effectivePrice);
+  const { originalPrice, discountPrice, effectivePrice, discountPercent, hasPrice, defaultVariant } = getProductPricing(product);
+  const hasDiscountPrice = hasPrice &&
+    discountPrice != null &&
+    originalPrice != null &&
+    discountPrice < originalPrice;
+  const displayRegularPrice = hasDiscountPrice ? originalPrice : effectivePrice;
   const isLocationChecked = Boolean(location?.pincode);
   const isDeliverableToLocation = !isLocationChecked || location?.serviceable !== false;
 
@@ -137,18 +140,13 @@ export default function ProductCard({ product }) {
       {/* Product Details Section below Image Box */}
       <div className="pt-2.5 sm:pt-3 flex-1 flex flex-col justify-between min-w-0">
         <div>
-          {/* Price Row (matching reference: bold price + strikethrough MRP + Incl. of taxes) */}
+          {/* Price Row: regular/original price on top; discounted selling price below */}
           <div className="flex items-baseline gap-1.5 flex-wrap">
             {hasPrice ? (
               <>
                 <span className="font-body text-[17px] sm:text-[21px] font-bold text-[#111827] tracking-tight leading-none">
-                  ₹{Number(effectivePrice).toLocaleString('en-IN')}
+                  ₹{Number(displayRegularPrice).toLocaleString('en-IN')}
                 </span>
-                {originalPrice != null && originalPrice > effectivePrice && (
-                  <span className="text-[12px] sm:text-[13px] font-normal text-[#6B7280] line-through">
-                    ₹{Number(originalPrice).toLocaleString('en-IN')}
-                  </span>
-                )}
                 <span className="text-[11px] font-normal text-[#6B7280]">
                   (Incl. of taxes)
                 </span>
@@ -160,8 +158,8 @@ export default function ProductCard({ product }) {
             )}
           </div>
 
-          {/* Best price yellow pill (clickable to open Best Price modal) */}
-          {hasPrice && bestPrice != null && (
+          {/* Best price yellow pill shows the discount/selling price when available */}
+          {hasDiscountPrice && (
             <div className="mt-1.5">
               <button
                 type="button"
@@ -172,7 +170,7 @@ export default function ProductCard({ product }) {
                 }}
                 className="inline-flex items-center gap-1 bg-[#FFE500] hover:bg-[#F5DC00] text-[#111827] text-[11px] font-bold px-2 py-0.5 rounded cursor-pointer transition-colors"
               >
-                <span>₹{Number(bestPrice).toLocaleString('en-IN')} Best price</span>
+                <span>₹{Number(discountPrice).toLocaleString('en-IN')} Best price</span>
                 <span className="text-[10px] tracking-tighter">&raquo;</span>
               </button>
             </div>

@@ -33,7 +33,6 @@ import BestPriceModal from '../components/products/BestPriceModal';
 import {
   getDefaultDisplayVariant,
   getProductPricing,
-  getProductBulkTiers,
   getVariantPricing,
   getVariantEffectiveStock
 } from '../utils/productPricing';
@@ -298,7 +297,7 @@ export default function ProductDetail() {
   const productId = product.id || product._id || product.slug;
   const isWishlisted = isInWishlist(productId);
 
-  const { originalPrice, effectivePrice, discountPercent, hasPrice } = getProductPricing(product);
+  const { originalPrice, discountPrice, effectivePrice, discountPercent, hasPrice } = getProductPricing(product);
 
   const variantsList = getActiveProductVariants(product);
   const hasVariants = variantsList.length > 0;
@@ -311,9 +310,14 @@ export default function ProductDetail() {
   const variantPricing = getVariantPricing(pricingVariant);
 
   const displayedPrice = variantPricing.hasPrice ? variantPricing.effectivePrice : effectivePrice;
-  const displayedOriginalPrice = variantPricing.hasPrice
-    ? (variantPricing.originalPrice > variantPricing.effectivePrice ? variantPricing.originalPrice : null)
-    : originalPrice;
+  const displayedRegularPrice = variantPricing.hasPrice
+    ? (variantPricing.originalPrice > variantPricing.effectivePrice
+        ? variantPricing.originalPrice
+        : variantPricing.effectivePrice)
+    : (hasPrice && originalPrice != null ? originalPrice : effectivePrice);
+  const displayedHasDiscount = variantPricing.hasPrice
+    ? (variantPricing.discountPrice != null && variantPricing.originalPrice > variantPricing.effectivePrice)
+    : (discountPrice != null && originalPrice != null && discountPrice < originalPrice);
   const displayedDiscountPercent = variantPricing.hasPrice
     ? variantPricing.discountPercent
     : discountPercent;
@@ -653,15 +657,10 @@ export default function ProductDetail() {
                 <div className="flex items-baseline gap-2.5 flex-wrap font-['Inter',sans-serif]">
                   {displayedHasPrice ? (
                     <span className="font-bold text-[26px] sm:text-[28px] text-[#111827] leading-none">
-                      ₹{Number(displayedPrice).toLocaleString('en-IN')}
+                      ₹{Number(displayedRegularPrice ?? displayedPrice).toLocaleString('en-IN')}
                     </span>
                   ) : (
                     <span className="font-bold text-[26px] sm:text-[28px] text-[#111827] leading-none">Price unavailable</span>
-                  )}
-                  {displayedHasPrice && displayedOriginalPrice != null && displayedOriginalPrice > displayedPrice && (
-                    <span className="text-[17px] sm:text-[18px] font-normal text-[#9CA3AF] line-through leading-none">
-                      ₹{Number(displayedOriginalPrice).toLocaleString('en-IN')}
-                    </span>
                   )}
                   {displayedHasPrice && displayedDiscountPercent ? (
                     <span className="text-[13px] font-semibold text-[#1D4ED8] leading-none">
@@ -669,7 +668,7 @@ export default function ProductDetail() {
                     </span>
                   ) : null}
                 </div>
-                {displayedHasPrice && displayedPrice != null && (
+                {displayedHasPrice && displayedHasDiscount && displayedPrice != null && (
                   <div>
                     <button
                       type="button"
@@ -677,7 +676,7 @@ export default function ProductDetail() {
                       className="inline-flex items-center gap-1.5 bg-[#FFE500] hover:bg-[#F5DC00] text-[#111827] text-[12px] font-bold px-2.5 py-1 rounded cursor-pointer transition-colors"
                     >
                       <span>
-                        ₹{Number(getProductBulkTiers(product, displayedPrice).bestPrice ?? displayedPrice).toLocaleString('en-IN')} Best price
+                        ₹{Number(displayedPrice).toLocaleString('en-IN')} Best price
                       </span>
                       <span className="text-[11px] tracking-tighter">&raquo;</span>
                     </button>
