@@ -206,18 +206,20 @@ export default function Home() {
           SECTION 6B: ALL CATEGORIES SHOWCASE (BELOW BANNER)
           ========================================================================= */}
 {(catsLoading || categories.length > 0) && (
-        <section className="pt-2 pb-10 sm:pb-14 bg-white overflow-x-auto">
+        <section className="pt-2 pb-10 sm:pb-14 bg-white">
           <div className="site-container">
             {catsLoading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-start">
+              <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory overscroll-x-contain -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-4 sm:gap-5 lg:gap-6 sm:overflow-visible sm:snap-none">
                 {[0, 1, 2, 3].map(idx => (
-                  <CategorySkeletonCard key={idx} keyIndex={idx} />
+                  <div key={idx} className="w-[calc(50%_-_8px)] shrink-0 snap-start sm:w-auto">
+                    <CategorySkeletonCard keyIndex={idx} />
+                  </div>
                 ))}
               </div>
             ) : (
               <StaggerContainer
                 staggerDelay={50}
-                className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 items-stretch"
+                className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory overscroll-x-contain -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-4 sm:gap-5 lg:gap-6 sm:overflow-visible sm:snap-none sm:items-stretch [&>div]:w-[calc(50%_-_8px)] [&>div]:shrink-0 [&>div]:snap-start sm:[&>div]:w-auto"
               >
                 {[...categories].map((cat, idx) => {
                   const targetCategory = cat.slug || cat.name;
