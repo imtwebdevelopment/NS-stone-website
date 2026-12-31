@@ -208,8 +208,8 @@ export default function Home() {
       {/* =========================================================================
           SECTION 6B: ALL CATEGORIES SHOWCASE (BELOW BANNER)
           ========================================================================= */}
-      {(catsLoading || categories.length > 0) && (
-        <section className="pt-2 pb-10 sm:pb-14 bg-white">
+{(catsLoading || categories.length > 0) && (
+        <section className="pt-2 pb-10 sm:pb-14 bg-white overflow-x-auto">
           <div className="site-container">
             {catsLoading ? (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-start">
