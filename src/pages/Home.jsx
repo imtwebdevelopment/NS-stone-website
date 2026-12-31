@@ -219,7 +219,7 @@ export default function Home() {
             ) : (
               <StaggerContainer
                 staggerDelay={50}
-                className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory overscroll-x-contain scroll-px-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 sm:grid sm:grid-cols-4 sm:gap-5 lg:gap-6 sm:overflow-visible sm:snap-none sm:items-stretch [&>div]:w-[calc(50%_-_8px)] [&>div]:shrink-0 [&>div]:snap-start sm:[&>div]:w-auto"
+                className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory overscroll-x-contain scroll-px-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 sm:grid sm:grid-cols-4 sm:gap-5 lg:gap-6 sm:overflow-visible sm:snap-none sm:items-stretch [&>div]:w-[calc(50%_-_8px)] [&>div]:shrink-0 [&>div]:snap-start [&>div]:h-auto [&>div]:self-stretch sm:[&>div]:w-auto"
               >
                 {[...categories].map((cat, idx) => {
                   const targetCategory = cat.slug || cat.name;
@@ -241,7 +241,7 @@ export default function Home() {
                           />
                         ) : null}
                       </div>
-                      <h3 className="mt-3 font-body font-semibold text-[14px] sm:text-[16px] text-[#111827] leading-snug line-clamp-2">
+                      <h3 className="mt-3 font-body font-semibold text-[14px] sm:text-[16px] text-[#111827] leading-snug line-clamp-2 min-h-[2.75em]">
                         {cat.name}
                       </h3>
                       <p className="mt-1 font-body text-[12.5px] sm:text-[13px] text-[#6B7280]">
