@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronRight, ArrowRight, Check } from 'lucide-react';
 import businessConfig from '../../config/businessConfig';
 import logoImg from '../../assets/logo.png';
@@ -7,6 +7,18 @@ import logoImg from '../../assets/logo.png';
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // On the home page the route doesn't change, so scroll to the top manually
+  const handleLogoClick = e => {
+    if (location.pathname !== '/') return;
+    e.preventDefault();
+    if (location.search || location.hash) {
+      navigate('/', { replace: true });
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  };
 
   const handleSubscribe = e => {
     e.preventDefault();
@@ -23,7 +35,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 pb-10 sm:pb-14">
           {/* Column 1: Company Branding */}
           <div className="space-y-4">
-            <Link to="/" className="inline-flex items-center gap-2.5 group">
+            <Link to="/" onClick={handleLogoClick} aria-label="Go to home page" className="inline-flex items-center gap-2.5 group">
               <img
                 src={logoImg}
                 alt={businessConfig.companyName}

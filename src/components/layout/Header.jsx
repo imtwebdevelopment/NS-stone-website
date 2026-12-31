@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import {
   Search,
   ShoppingCart,
@@ -43,6 +43,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
   const [voiceError, setVoiceError] = useState('');
   const [isScrolled, setIsScrolled] = useState(false);
   const navigate = useNavigate();
+  const routerLocation = useLocation();
   const headerRef = useRef(null);
   const desktopInputRef = useRef(null);
   const mobileInputRef = useRef(null);
@@ -144,6 +145,19 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
       clearTimeout(timer);
     };
   }, [searchTerm]);
+
+  // Logo click: always return to the home page, and if we're already on the
+  // home page (where the route doesn't change and ScrollToTop won't re-run),
+  // scroll straight back to the top and clear any query/hash from the URL.
+  const handleLogoClick = e => {
+    setShowSuggestions(false);
+    if (routerLocation.pathname !== '/') return; // let <Link> navigate; ScrollToTop handles the scroll
+    e.preventDefault();
+    if (routerLocation.search || routerLocation.hash) {
+      navigate('/', { replace: true });
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  };
 
   const handleSearch = e => {
     e.preventDefault();
@@ -397,7 +411,12 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
               <Menu className="w-4 h-4" />
             </button>
 
-            <Link to="/" className="flex items-center group select-none flex-shrink-0">
+            <Link
+              to="/"
+              onClick={handleLogoClick}
+              aria-label="Go to home page"
+              className="flex items-center group select-none flex-shrink-0"
+            >
               <img
                 src={logoImg}
                 alt={businessConfig.companyName}

@@ -33,7 +33,12 @@ export default function MobileMenu({ isOpen, onClose, onOpenAccountModal }) {
       {/* Drawer */}
       <div className="relative w-[86vw] max-w-xs bg-white h-[100dvh] shadow-2xl flex flex-col z-10 overflow-y-auto">
         <div className="p-4 border-b border-[#E5E5E5] flex items-center justify-between bg-white text-[#222222]">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <Link
+            to="/"
+            onClick={onClose}
+            aria-label="Go to home page"
+            className="flex items-center gap-2.5 min-w-0"
+          >
             <img
               src={logoImg}
               alt={businessConfig.companyName}
@@ -42,7 +47,7 @@ export default function MobileMenu({ isOpen, onClose, onOpenAccountModal }) {
             <span className="font-headline font-bold text-sm tracking-tight text-[#222222] truncate">
               {businessConfig.companyName}
             </span>
-          </div>
+          </Link>
           <button
             onClick={onClose}
             className="p-1.5 rounded-lg text-[#555555] hover:text-[#222222] hover:bg-[#F3F4F6] transition-colors cursor-pointer flex-shrink-0"
