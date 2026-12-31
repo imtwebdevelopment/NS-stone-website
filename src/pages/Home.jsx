@@ -209,7 +209,7 @@ export default function Home() {
         <section className="pt-2 pb-10 sm:pb-14 bg-white">
           <div className="site-container">
             {catsLoading ? (
-              <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory overscroll-x-contain -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-4 sm:gap-5 lg:gap-6 sm:overflow-visible sm:snap-none">
+              <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory overscroll-x-contain scroll-px-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 sm:grid sm:grid-cols-4 sm:gap-5 lg:gap-6 sm:overflow-visible sm:snap-none">
                 {[0, 1, 2, 3].map(idx => (
                   <div key={idx} className="w-[calc(50%_-_8px)] shrink-0 snap-start sm:w-auto">
                     <CategorySkeletonCard keyIndex={idx} />
@@ -219,7 +219,7 @@ export default function Home() {
             ) : (
               <StaggerContainer
                 staggerDelay={50}
-                className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory overscroll-x-contain -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-4 sm:gap-5 lg:gap-6 sm:overflow-visible sm:snap-none sm:items-stretch [&>div]:w-[calc(50%_-_8px)] [&>div]:shrink-0 [&>div]:snap-start sm:[&>div]:w-auto"
+                className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory overscroll-x-contain scroll-px-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 sm:grid sm:grid-cols-4 sm:gap-5 lg:gap-6 sm:overflow-visible sm:snap-none sm:items-stretch [&>div]:w-[calc(50%_-_8px)] [&>div]:shrink-0 [&>div]:snap-start sm:[&>div]:w-auto"
               >
                 {[...categories].map((cat, idx) => {
                   const targetCategory = cat.slug || cat.name;
