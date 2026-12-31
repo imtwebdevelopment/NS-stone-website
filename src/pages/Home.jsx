@@ -112,30 +112,26 @@ export default function Home() {
           ========================================================================= */}
       <section id="shop-by-category-section" className="pt-4 sm:pt-10 pb-6 sm:pb-12">
         <div className="site-container">
-          {/* Category Grid: 4-col compact mobile, 4-col tablet/desktop */}
-          <div className="w-full">
-            {catsLoading ? (
-              <div className="grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-5 lg:gap-6 items-start">
-                {[0, 1, 2, 3, 4, 5].map(idx => (
-                  <CategorySkeletonCard key={idx} keyIndex={idx} />
-                ))}
+              <div className="overflow-x-auto">
+                {catsLoading ? (
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
+                    {[0, 1, 2, 3, 4, 5].map(idx => (
+                      <CategorySkeletonCard key={idx} keyIndex={idx} className="w-24 h-32 sm:w-32 sm:h-40 rounded-2xl bg-neutral-100" />
+                    ))}
+                  </div>
+                ) : (
+                  <StaggerContainer
+                    staggerDelay={50}
+                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 lg:gap-6"
+                  >
+                    {categories.map(cat => (
+                      <CategoryCard key={cat.id || cat.slug || cat._id} category={cat} />
+                    ))}
+                  </StaggerContainer>
+                )}
               </div>
-            ) : (
-              <StaggerContainer
-                staggerDelay={50}
-                className="grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-5 lg:gap-6 items-start"
-              >
-                {categories.map(cat => (
-                  <CategoryCard key={cat.id || cat.slug || cat._id} category={cat} />
-                ))}
-              </StaggerContainer>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 3: CUSTOMER BEST SELLERS
+            </div>
+          </section>
           Render ONLY when Best Seller products are confirmed to exist.
           Never display initial skeleton cards, section heading, or container
           when 0 eligible products exist.
