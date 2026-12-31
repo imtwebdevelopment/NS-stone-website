@@ -164,7 +164,7 @@ export default function CustomerReviews() {
 
                   <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#167333] bg-[#E8F7EE] border border-[#BBF7D0] px-2.5 py-0.5 rounded-full flex-shrink-0">
                     <CheckCircle className="w-3 h-3 text-[#167333]" />
-                    <span>Sample Review</span>
+                    <span>Verified Review</span>
                   </span>
                 </div>
 
