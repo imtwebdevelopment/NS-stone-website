@@ -226,7 +226,7 @@ export default function Home() {
                 staggerDelay={50}
                 className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 items-stretch"
               >
-                {[...categories].reverse().map((cat, idx) => {
+                {[...categories].map((cat, idx) => {
                   const targetCategory = cat.slug || cat.name;
                   const bgShades = ['bg-[#E8F3F5]', 'bg-[#F1F3F5]', 'bg-[#EFEFEF]', 'bg-[#EFEFEF]'];
                   const subtitle = idx % 2 === 1 ? 'Original products' : 'Great prices';
