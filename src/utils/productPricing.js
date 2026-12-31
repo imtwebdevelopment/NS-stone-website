@@ -148,7 +148,27 @@ export const getProductPricing = product => {
   };
 };
 
+export const getConfiguredBestPrice = product => toPositiveNumber(product?.bestPrice);
+
+export const getConfiguredBestPriceUnits = product => {
+  const raw = product?.bestPriceUnits;
+  if (raw === null || raw === undefined || raw === '') return null;
+  const parsed = Number(raw);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+};
+
 export const getProductBulkTiers = (product, effectivePrice) => {
+  const configuredBestPrice = getConfiguredBestPrice(product);
+  const configuredUnits = getConfiguredBestPriceUnits(product);
+  if (configuredBestPrice !== null) {
+    return {
+      bestPrice: configuredBestPrice,
+      tiers: configuredUnits !== null
+        ? [{ minQty: configuredUnits, price: configuredBestPrice }]
+        : []
+    };
+  }
+
   const base = Number(effectivePrice);
   if (!Number.isFinite(base) || base <= 0) {
     return { bestPrice: null, tiers: [] };
@@ -170,8 +190,7 @@ export const getProductBulkTiers = (product, effectivePrice) => {
       .sort((a, b) => a.minQty - b.minQty);
 
     if (normalized.length > 0) {
-      const bestPrice = Math.min(...normalized.map(t => t.price));
-      return { bestPrice, tiers: normalized };
+      return { bestPrice: null, tiers: normalized };
     }
   }
 
@@ -181,5 +200,5 @@ export const getProductBulkTiers = (product, effectivePrice) => {
     { minQty: 10, price: tier10 },
     { minQty: 30, price: tier30 }
   ];
-  return { bestPrice: tier30, tiers };
+  return { bestPrice: null, tiers };
 };

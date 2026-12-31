@@ -5,10 +5,12 @@ import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useLocationContext } from '../../context/LocationContext';
 import {
+  getConfiguredBestPrice,
   getProductPricing,
   getProductAvailableStock,
   getVariantEffectiveStock
 } from '../../utils/productPricing';
+import BestPriceModal from './BestPriceModal';
 import ProductOptionsModal from './ProductOptionsModal';
 
 export default function ProductCard({ product }) {
@@ -16,6 +18,7 @@ export default function ProductCard({ product }) {
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { location } = useLocationContext();
   const [addedAnimation, setAddedAnimation] = useState(false);
+  const [bestPriceModalOpen, setBestPriceModalOpen] = useState(false);
   const [optionsModalOpen, setOptionsModalOpen] = useState(false);
   const productId = product.id || product._id || product.slug;
   const isWishlisted = isInWishlist(productId);
@@ -24,6 +27,7 @@ export default function ProductCard({ product }) {
     discountPrice != null &&
     originalPrice != null &&
     discountPrice < originalPrice;
+  const configuredBestPrice = getConfiguredBestPrice(product);
   const isLocationChecked = Boolean(location?.pincode);
   const isDeliverableToLocation = !isLocationChecked || location?.serviceable !== false;
 
@@ -160,6 +164,24 @@ export default function ProductCard({ product }) {
             )}
           </div>
 
+          {/* Admin-configured Best Price pill opens the units/pricing modal */}
+          {hasPrice && configuredBestPrice != null && (
+            <div className="mt-1.5">
+              <button
+                type="button"
+                onClick={e => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setBestPriceModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1 bg-[#FFE500] hover:bg-[#F5DC00] text-[#111827] text-[11px] font-bold px-2 py-0.5 rounded cursor-pointer transition-colors"
+              >
+                <span>₹{Number(configuredBestPrice).toLocaleString('en-IN')} Best price</span>
+                <span className="text-[10px] tracking-tighter">&raquo;</span>
+              </button>
+            </div>
+          )}
+
           {/* Product Title */}
           <Link to={`/product/${productId}`} state={{ productPreview: product }} className="block mt-1.5">
             <h3 className="font-body font-medium text-[13.5px] sm:text-[15.5px] text-[#111827] leading-[1.35] line-clamp-2 min-h-[38px] sm:min-h-[44px]">
@@ -249,6 +271,13 @@ export default function ProductCard({ product }) {
           )}
         </div>
       </div>
+
+      <BestPriceModal
+        isOpen={bestPriceModalOpen}
+        onClose={() => setBestPriceModalOpen(false)}
+        product={product}
+        effectivePrice={effectivePrice}
+      />
 
       <ProductOptionsModal
         isOpen={optionsModalOpen}

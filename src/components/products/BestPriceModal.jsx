@@ -14,7 +14,8 @@ export default function BestPriceModal({ isOpen, onClose, product, effectivePric
 
   if (!isOpen || !product) return null;
 
-  const { tiers } = getProductBulkTiers(product, effectivePrice);
+  const { bestPrice: configuredBestPrice, tiers } = getProductBulkTiers(product, effectivePrice);
+  const highlightedPrice = configuredBestPrice ?? effectivePrice;
   const displayImg = product.primaryImage || product.image || product.productImages?.[0] || '';
 
   return (
@@ -68,11 +69,11 @@ export default function BestPriceModal({ isOpen, onClose, product, effectivePric
           </div>
         </div>
 
-        {/* Highlighted Best Price (discount/selling price) */}
-        {effectivePrice != null && (
+        {/* Highlighted Best Price (admin-configured best price or selling price) */}
+        {highlightedPrice != null && (
           <div className="flex items-center gap-2.5">
             <span className="bg-[#FFE500] text-[#111827] font-bold text-[19px] sm:text-[21px] px-2 py-0.5 rounded leading-tight">
-              ₹{Number(effectivePrice).toLocaleString('en-IN')}/Unit
+              ₹{Number(highlightedPrice).toLocaleString('en-IN')}/Unit
             </span>
             <span className="text-[15px] font-medium text-[#111827]">Best Price</span>
           </div>

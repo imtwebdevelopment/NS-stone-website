@@ -31,6 +31,7 @@ import ProductDetailSkeleton from '../components/products/ProductDetailSkeleton'
 import { DEFAULT_SEO, applyDocumentSeo, buildProductSeoMeta } from '../utils/seo';
 import BestPriceModal from '../components/products/BestPriceModal';
 import {
+  getConfiguredBestPrice,
   getDefaultDisplayVariant,
   getProductPricing,
   getVariantPricing,
@@ -298,6 +299,7 @@ export default function ProductDetail() {
   const isWishlisted = isInWishlist(productId);
 
   const { originalPrice, discountPrice, effectivePrice, discountPercent, hasPrice } = getProductPricing(product);
+  const configuredBestPrice = getConfiguredBestPrice(product);
 
   const variantsList = getActiveProductVariants(product);
   const hasVariants = variantsList.length > 0;
@@ -678,7 +680,21 @@ export default function ProductDetail() {
                     <span className="font-bold text-[26px] sm:text-[28px] text-[#111827] leading-none">Price unavailable</span>
                   )}
                 </div>
-                {displayedHasPrice && displayedHasDiscount && displayedPrice != null && (
+                {displayedHasPrice && configuredBestPrice != null && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setBestPriceModalOpen(true)}
+                      className="inline-flex items-center gap-1.5 bg-[#FFE500] hover:bg-[#F5DC00] text-[#111827] text-[12px] font-bold px-2.5 py-1 rounded cursor-pointer transition-colors"
+                    >
+                      <span>
+                        ₹{Number(configuredBestPrice).toLocaleString('en-IN')} Best price
+                      </span>
+                      <span className="text-[11px] tracking-tighter">&raquo;</span>
+                    </button>
+                  </div>
+                )}
+                {displayedHasPrice && displayedHasDiscount && configuredBestPrice == null && displayedPrice != null && (
                   <div>
                     <button
                       type="button"
