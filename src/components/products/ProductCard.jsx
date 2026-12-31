@@ -9,7 +9,6 @@ import {
   getProductAvailableStock,
   getVariantEffectiveStock
 } from '../../utils/productPricing';
-import BestPriceModal from './BestPriceModal';
 import ProductOptionsModal from './ProductOptionsModal';
 
 export default function ProductCard({ product }) {
@@ -17,7 +16,6 @@ export default function ProductCard({ product }) {
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { location } = useLocationContext();
   const [addedAnimation, setAddedAnimation] = useState(false);
-  const [bestPriceModalOpen, setBestPriceModalOpen] = useState(false);
   const [optionsModalOpen, setOptionsModalOpen] = useState(false);
   const productId = product.id || product._id || product.slug;
   const isWishlisted = isInWishlist(productId);
@@ -26,7 +24,6 @@ export default function ProductCard({ product }) {
     discountPrice != null &&
     originalPrice != null &&
     discountPrice < originalPrice;
-  const displayRegularPrice = hasDiscountPrice ? originalPrice : effectivePrice;
   const isLocationChecked = Boolean(location?.pincode);
   const isDeliverableToLocation = !isLocationChecked || location?.serviceable !== false;
 
@@ -140,15 +137,20 @@ export default function ProductCard({ product }) {
       {/* Product Details Section below Image Box */}
       <div className="pt-2.5 sm:pt-3 flex-1 flex flex-col justify-between min-w-0">
         <div>
-          {/* Price Row: regular/original price on top; discounted selling price below */}
+          {/* Price Row: discounted/selling price bold; regular/original price struck through */}
           <div className="flex items-baseline gap-1.5 flex-wrap">
             {hasPrice ? (
               <>
                 <span className="font-body text-[17px] sm:text-[21px] font-bold text-[#111827] tracking-tight leading-none">
-                  ₹{Number(displayRegularPrice).toLocaleString('en-IN')}
+                  ₹{Number(effectivePrice).toLocaleString('en-IN')}
                 </span>
-                <span className="text-[11px] font-normal text-[#6B7280]">
-                  (Incl. of taxes)
+                {hasDiscountPrice && (
+                  <span className="font-body text-[12px] sm:text-[14px] font-normal text-[#6B7280] line-through leading-none">
+                    ₹{Number(originalPrice).toLocaleString('en-IN')}
+                  </span>
+                )}
+                <span className="text-[11px] font-normal text-[#6B7280] whitespace-nowrap">
+                  (Incl. GST)
                 </span>
               </>
             ) : (
@@ -157,24 +159,6 @@ export default function ProductCard({ product }) {
               </span>
             )}
           </div>
-
-          {/* Best price yellow pill shows the discount/selling price when available */}
-          {hasDiscountPrice && (
-            <div className="mt-1.5">
-              <button
-                type="button"
-                onClick={e => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setBestPriceModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1 bg-[#FFE500] hover:bg-[#F5DC00] text-[#111827] text-[11px] font-bold px-2 py-0.5 rounded cursor-pointer transition-colors"
-              >
-                <span>₹{Number(discountPrice).toLocaleString('en-IN')} Best price</span>
-                <span className="text-[10px] tracking-tighter">&raquo;</span>
-              </button>
-            </div>
-          )}
 
           {/* Product Title */}
           <Link to={`/product/${productId}`} state={{ productPreview: product }} className="block mt-1.5">
@@ -265,13 +249,6 @@ export default function ProductCard({ product }) {
           )}
         </div>
       </div>
-
-      <BestPriceModal
-        isOpen={bestPriceModalOpen}
-        onClose={() => setBestPriceModalOpen(false)}
-        product={product}
-        effectivePrice={effectivePrice}
-      />
 
       <ProductOptionsModal
         isOpen={optionsModalOpen}

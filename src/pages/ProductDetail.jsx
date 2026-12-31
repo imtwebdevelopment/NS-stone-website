@@ -656,29 +656,37 @@ export default function ProductDetail() {
               <div className="space-y-2 pt-1">
                 <div className="flex items-baseline gap-2.5 flex-wrap font-['Inter',sans-serif]">
                   {displayedHasPrice ? (
-                    <span className="font-bold text-[26px] sm:text-[28px] text-[#111827] leading-none">
-                      ₹{Number(displayedRegularPrice ?? displayedPrice).toLocaleString('en-IN')}
-                    </span>
+                    <>
+                      <span className="font-bold text-[26px] sm:text-[28px] text-[#111827] leading-none">
+                        ₹{Number(displayedPrice).toLocaleString('en-IN')}
+                      </span>
+                      {displayedHasDiscount && displayedRegularPrice != null && Number(displayedRegularPrice) > Number(displayedPrice) && (
+                        <span className="text-[15px] sm:text-[17px] font-normal text-[#6B7280] line-through leading-none">
+                          ₹{Number(displayedRegularPrice).toLocaleString('en-IN')}
+                        </span>
+                      )}
+                      <span className="text-[12px] sm:text-[13px] font-normal text-[#6B7280] leading-none">
+                        (Incl. GST)
+                      </span>
+                      {displayedDiscountPercent ? (
+                        <span className="text-[13px] font-semibold text-[#1D4ED8] leading-none">
+                          {displayedDiscountPercent}% OFF
+                        </span>
+                      ) : null}
+                    </>
                   ) : (
                     <span className="font-bold text-[26px] sm:text-[28px] text-[#111827] leading-none">Price unavailable</span>
                   )}
-                  {displayedHasPrice && displayedDiscountPercent ? (
-                    <span className="text-[13px] font-semibold text-[#1D4ED8] leading-none">
-                      {displayedDiscountPercent}% OFF
-                    </span>
-                  ) : null}
                 </div>
                 {displayedHasPrice && displayedHasDiscount && displayedPrice != null && (
                   <div>
                     <button
                       type="button"
                       onClick={() => setBestPriceModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 bg-[#FFE500] hover:bg-[#F5DC00] text-[#111827] text-[12px] font-bold px-2.5 py-1 rounded cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#167333] hover:underline cursor-pointer"
                     >
-                      <span>
-                        ₹{Number(displayedPrice).toLocaleString('en-IN')} Best price
-                      </span>
-                      <span className="text-[11px] tracking-tighter">&raquo;</span>
+                      <span>Get bulk prices</span>
+                      <span className="tracking-tighter">&raquo;</span>
                     </button>
                   </div>
                 )}
