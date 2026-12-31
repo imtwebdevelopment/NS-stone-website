@@ -3,10 +3,16 @@ import { useLocation } from 'react-router-dom';
 
 /**
  * ScrollToTop Component
- * Ensures smooth scroll-to-top on page route change unless an anchor hash is present.
+ * Ensures smooth scroll-to-top on every navigation (path, query-string and
+ * hash changes alike) unless an anchor hash is present.
+ *
+ * `location.key` changes on every navigation, including query-only changes
+ * such as switching category/subcategory/brand filters on /products
+ * (e.g. /products?category=a -> /products?category=b), which don't change
+ * the pathname and therefore used to leave the user scrolled down.
  */
 export default function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+  const { pathname, search, hash, key } = useLocation();
 
   useEffect(() => {
     if (hash) {
@@ -24,7 +30,7 @@ export default function ScrollToTop() {
       left: 0,
       behavior: 'smooth'
     });
-  }, [pathname, hash]);
+  }, [key, pathname, search, hash]);
 
   return null;
 }
