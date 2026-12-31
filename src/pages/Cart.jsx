@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { getCartItemKey } from '../utils/cartItems';
+import { getCartItemPricing } from '../utils/productPricing';
 import { useLocationContext } from '../context/LocationContext';
 import CouponSection from '../components/cart/CouponSection';
 
@@ -102,6 +103,7 @@ export default function Cart() {
             <div className="bg-white rounded-2xl border border-[#e2e3e1] shadow-2xs divide-y divide-neutral-100 overflow-hidden">
               {cart.map(item => {
                 const itemKey = getCartItemKey(item);
+                const itemPricing = getCartItemPricing(item);
                 return (
                 <div key={itemKey} className="p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
                   
@@ -127,10 +129,26 @@ export default function Cart() {
                       >
                         {item.name}
                       </Link>
-                      <div className="flex items-center gap-2 mt-1 text-xs text-neutral-500">
-                        <span className="font-bold text-black">
-                          {item.price == null ? 'Price unavailable' : `₹${Number(item.price).toLocaleString('en-IN')}`}
-                        </span>
+                      <div className="flex items-center gap-2 mt-1 text-xs text-neutral-500 flex-wrap">
+                        {itemPricing.unitPrice == null ? (
+                          <span className="font-bold text-black">Price unavailable</span>
+                        ) : (
+                          <>
+                            {itemPricing.bestPriceApplied && (
+                              <span className="text-neutral-400 line-through">
+                                ₹{itemPricing.basePrice.toLocaleString('en-IN')}
+                              </span>
+                            )}
+                            <span className="font-bold text-black">
+                              ₹{itemPricing.unitPrice.toLocaleString('en-IN')}
+                            </span>
+                            {itemPricing.bestPriceApplied && itemPricing.appliedTier && (
+                              <span className="text-[10px] font-semibold text-[#167333] bg-[#E8F7EE] px-1.5 py-0.5 rounded">
+                                Best price • {itemPricing.appliedTier.units}+ units
+                              </span>
+                            )}
+                          </>
+                        )}
                         {item.size && <span>• {item.size}</span>}
                       </div>
                     </div>
@@ -159,7 +177,7 @@ export default function Cart() {
 
                     <div className="text-right flex-shrink-0">
                       <span className="font-['Manrope'] font-bold text-sm sm:text-base text-black block">
-                        {item.price == null ? 'Price unavailable' : `₹${(Number(item.price) * item.quantity).toLocaleString('en-IN')}`}
+                        {itemPricing.lineTotal == null ? 'Price unavailable' : `₹${itemPricing.lineTotal.toLocaleString('en-IN')}`}
                       </span>
                     </div>
 

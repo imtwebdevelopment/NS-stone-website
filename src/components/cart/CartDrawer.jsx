@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { getCartItemKey } from '../../utils/cartItems';
+import { getCartItemPricing } from '../../utils/productPricing';
 import { useAuth } from '../../context/AuthContext';
 import { useLocationContext } from '../../context/LocationContext';
 import CouponSection from './CouponSection';
@@ -199,8 +200,13 @@ export default function CartDrawer() {
               <div className="space-y-3">
                 {cartItems.map(item => {
                   const itemKey = getCartItemKey(item);
-                  const itemPrice = Number(item.price) || 0;
-                  const itemTotal = itemPrice * item.quantity;
+                  const {
+                    basePrice,
+                    unitPrice,
+                    lineTotal: itemTotal,
+                    bestPriceApplied,
+                    appliedTier
+                  } = getCartItemPricing(item);
                   const maxStock = Number.isFinite(Number(item.stock)) ? Number(item.stock) : 999;
 
                   return (
@@ -281,8 +287,17 @@ export default function CartDrawer() {
 
                           <div className="text-right">
                             <span className="font-bold text-base sm:text-[17px] text-[#222222]">
-                              {Number.isFinite(itemPrice) ? `₹${itemTotal.toLocaleString('en-IN')}` : '—'}
+                              {itemTotal != null && Number.isFinite(itemTotal) ? `₹${itemTotal.toLocaleString('en-IN')}` : '—'}
                             </span>
+                            {bestPriceApplied && appliedTier && (
+                              <span className="block mt-0.5 text-[10.5px] text-[#6B7280] leading-tight">
+                                <span className="line-through">₹{Number(basePrice).toLocaleString('en-IN')}</span>{' '}
+                                <span className="font-semibold text-[#167333]">₹{Number(unitPrice).toLocaleString('en-IN')}/unit</span>
+                                <span className="block text-[10px] font-semibold text-[#167333]">
+                                  Best price • {appliedTier.units}+ units
+                                </span>
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>

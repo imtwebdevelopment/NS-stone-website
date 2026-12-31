@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { resolveImageUrl } from '../services/apiClient';
 import { fetchProductById, fetchDeliveryQuoteApi, fetchActiveCouponsApi, validateCouponApi } from '../services/api';
-import { getProductPricing } from '../utils/productPricing';
+import { getCartItemPricing, getProductPricing } from '../utils/productPricing';
 import {
   buildCartKey,
   findCartItemIndex,
@@ -174,6 +174,9 @@ export const CartProvider = ({ children }) => {
         variantId: item.variantId || '',
         variantName: item.variantName || '',
         variantSku: item.variantSku || '',
+        bestPriceTiers: Array.isArray(item.bestPriceTiers) ? item.bestPriceTiers : [],
+        bestPrice: item.bestPrice ?? null,
+        bestPriceUnits: item.bestPriceUnits ?? null,
         cartKey: getCartItemKey(item),
         image: typeof item.image === 'string' && item.image.length < 50000 ? item.image : ''
       }));
@@ -258,7 +261,10 @@ export const CartProvider = ({ children }) => {
     }
     return '';
   }, '') || cartStockMessage;
-  const cartSubtotal = cartItems.reduce((sum, item) => sum + (Number(item.price) || 0) * item.quantity, 0);
+  const cartSubtotal = cartItems.reduce((sum, item) => {
+    const { lineTotal } = getCartItemPricing(item);
+    return sum + (Number.isFinite(lineTotal) ? lineTotal : 0);
+  }, 0);
 
   // Fetch location-based delivery quote whenever selected pincode or product subtotal changes
   useEffect(() => {

@@ -4,6 +4,7 @@ import { X, CheckCircle2, ShieldCheck, CreditCard, Truck, Package, ArrowRight } 
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { createOrder } from '../../services/api';
+import { getCartItemPricing } from '../../utils/productPricing';
 
 export default function CheckoutModal({ isOpen, onClose, summary }) {
   const { cart, cartItems, clearCart } = useCart();
@@ -87,7 +88,7 @@ export default function CheckoutModal({ isOpen, onClose, summary }) {
           product: item.id || item._id,
           name: item.name,
           image: item.image,
-          price: item.price,
+          price: getCartItemPricing(item).unitPrice ?? item.price,
           quantity: item.quantity,
           size: item.size
         })),
@@ -102,10 +103,14 @@ export default function CheckoutModal({ isOpen, onClose, summary }) {
           addressType: 'Home'
         },
         paymentMethod: formData.paymentMethod.toUpperCase(),
-        itemsPrice: summary ? summary.subtotal : activeCart.reduce((s, i) => s + (i.price * i.quantity), 0),
+        itemsPrice: summary
+          ? summary.subtotal
+          : activeCart.reduce((s, i) => s + (getCartItemPricing(i).lineTotal || 0), 0),
         shippingPrice: summary ? summary.shipping : 0,
         discountAmount: summary ? summary.discount : 0,
-        totalPrice: summary ? summary.total : activeCart.reduce((s, i) => s + (i.price * i.quantity), 0)
+        totalPrice: summary
+          ? summary.total
+          : activeCart.reduce((s, i) => s + (getCartItemPricing(i).lineTotal || 0), 0)
       };
 
       const result = await createOrder(orderPayload);

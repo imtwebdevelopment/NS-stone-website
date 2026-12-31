@@ -1,84 +1,65 @@
-import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  getDefaultDisplayVariant,
-  getProductPricing,
-  getVariantPricing,
-  getVariantEffectiveStock,
-  getProductAvailableStock
-} from './productPricing.js';
+import assert from 'node:assert/strict';
+import { getCartItemPricing } from './productPricing.js';
 
-test('prefers active priced variants over placeholder base product price', () => {
-  const foamRoll = {
-    name: 'FOAM ROLL',
-    price: 1,
-    originalPrice: 1,
-    variants: [
-      { _id: 'v1', name: '3MM / blue / 1 Roll', price: 2750, originalPrice: 2800, stock: 36, isActive: true },
-      { _id: 'v2', name: '3MM / white / 1 Roll', price: 3300, originalPrice: 3500, stock: 36, isActive: true }
-    ]
-  };
+const product = {
+  price: 200,
+  bestPriceTiers: [
+    { units: 30, price: 160 },
+    { units: 10, price: 180 }
+  ]
+};
 
-  const pricing = getProductPricing(foamRoll);
-  assert.equal(pricing.effectivePrice, 2750);
-  assert.equal(pricing.originalPrice, 2800);
-  assert.equal(pricing.discountPercent, 2);
-  assert.equal(pricing.hasPrice, true);
-  assert.equal(pricing.defaultVariant._id, 'v1');
+test('uses the base price below the lowest configured unit tier', () => {
+  assert.deepEqual(getCartItemPricing({ ...product, quantity: 9 }), {
+    basePrice: 200,
+    unitPrice: 200,
+    lineTotal: 1800,
+    bestPriceApplied: false,
+    appliedTier: null
+  });
 });
 
-test('does not leak base product originalPrice onto a variant without originalPrice', () => {
-  const clipsVariant = { name: '2mm', price: 260, originalPrice: null, stock: 46, isActive: true };
-  const vp = getVariantPricing(clipsVariant);
-  assert.equal(vp.effectivePrice, 260);
-  assert.equal(vp.originalPrice, 260);
-  assert.equal(vp.discountPercent, null);
+test('applies the matching best price tier as cart quantity increases', () => {
+  assert.deepEqual(getCartItemPricing({ ...product, quantity: 10 }), {
+    basePrice: 200,
+    unitPrice: 180,
+    lineTotal: 1800,
+    bestPriceApplied: true,
+    appliedTier: { units: 10, price: 180 }
+  });
+  assert.deepEqual(getCartItemPricing({ ...product, quantity: 29 }), {
+    basePrice: 200,
+    unitPrice: 180,
+    lineTotal: 5220,
+    bestPriceApplied: true,
+    appliedTier: { units: 10, price: 180 }
+  });
+  assert.deepEqual(getCartItemPricing({ ...product, quantity: 30 }), {
+    basePrice: 200,
+    unitPrice: 160,
+    lineTotal: 4800,
+    bestPriceApplied: true,
+    appliedTier: { units: 30, price: 160 }
+  });
 });
 
-test('skips out-of-stock variants when choosing default display variant if an in-stock variant exists', () => {
-  const product = {
-    price: 500,
-    variants: [
-      { _id: 'v1', name: 'Small', price: 200, stock: 0, isActive: true },
-      { _id: 'v2', name: 'Large', price: 450, stock: 10, isActive: true }
-    ]
-  };
-  assert.equal(getDefaultDisplayVariant(product)._id, 'v2');
-  assert.equal(getProductPricing(product).effectivePrice, 450);
-});
-
-test('unpriced attribute-only variants inherit product-level stock', () => {
-  const foamTape = {
+test('applies legacy single best price pair and ignores non-discount tiers', () => {
+  assert.deepEqual(getCartItemPricing({
+    price: 200,
+    bestPrice: 185,
+    bestPriceUnits: 5,
+    quantity: 5
+  }), {
+    basePrice: 200,
+    unitPrice: 185,
+    lineTotal: 925,
+    bestPriceApplied: true,
+    appliedTier: { units: 5, price: 185 }
+  });
+  assert.equal(getCartItemPricing({
     price: 150,
-    stock: 50,
-    variants: [
-      { _id: 'v1', name: '1"', price: null, stock: 0, isActive: true },
-      { _id: 'v2', name: '2"', price: null, stock: 0, isActive: true }
-    ]
-  };
-  assert.equal(getVariantEffectiveStock(foamTape.variants[0], foamTape), 50);
-  assert.equal(getProductAvailableStock(foamTape), 50);
-});
-
-test('priced variants keep their own stock and respect zero stock', () => {
-  const product = {
-    price: 150,
-    stock: 50,
-    variants: [
-      { _id: 'v1', name: 'Small', price: 120, stock: 0, isActive: true },
-      { _id: 'v2', name: 'Large', price: 180, stock: null, isActive: true }
-    ]
-  };
-  assert.equal(getVariantEffectiveStock(product.variants[0], product), 0);
-  assert.equal(getVariantEffectiveStock(product.variants[1], product), 50);
-  assert.equal(getProductAvailableStock(product), 50);
-
-  const allOut = {
-    price: 150,
-    stock: 50,
-    variants: [
-      { _id: 'v1', name: 'Small', price: 120, stock: 0, isActive: true }
-    ]
-  };
-  assert.equal(getProductAvailableStock(allOut), 0);
+    bestPriceTiers: [{ units: 10, price: 180 }],
+    quantity: 10
+  }).unitPrice, 150);
 });

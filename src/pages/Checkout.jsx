@@ -14,6 +14,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
 import { createOrder, fetchDeliveryQuoteApi } from '../services/api';
+import { getCartItemPricing } from '../utils/productPricing';
 
 export default function Checkout() {
   const { cart, cartTotal, couponCode, couponDiscount, cartStockError, clearCart } = useCart();
@@ -210,7 +211,7 @@ export default function Checkout() {
           product: item.id,
           name: item.name,
           image: item.image,
-          price: item.price,
+          price: getCartItemPricing(item).unitPrice ?? item.price,
           quantity: item.quantity,
           size: item.size,
           variantId: item.variantId || '',
@@ -497,18 +498,31 @@ export default function Checkout() {
               </h3>
 
               <div className="divide-y divide-neutral-100 max-h-56 sm:max-h-64 overflow-y-auto pr-1 scrollbar-thin">
-                {cart.map(item => (
-                  <div key={item.id} className="py-2.5 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <img src={item.image} alt={item.name} className="w-10 h-10 object-contain rounded border border-neutral-200 p-1 flex-shrink-0" />
-                      <div className="min-w-0">
-                        <span className="font-semibold text-black line-clamp-1 max-w-[180px]">{item.name}</span>
-                        <span className="text-[10px] text-neutral-500">Qty: {item.quantity}</span>
+                {cart.map(item => {
+                  const itemPricing = getCartItemPricing(item);
+                  return (
+                    <div key={item.id} className="py-2.5 flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img src={item.image} alt={item.name} className="w-10 h-10 object-contain rounded border border-neutral-200 p-1 flex-shrink-0" />
+                        <div className="min-w-0">
+                          <span className="font-semibold text-black line-clamp-1 max-w-[180px]">{item.name}</span>
+                          <span className="text-[10px] text-neutral-500 block">
+                            Qty: {item.quantity}
+                            {itemPricing.unitPrice != null ? ` × ₹${itemPricing.unitPrice.toLocaleString('en-IN')}` : ''}
+                          </span>
+                          {itemPricing.bestPriceApplied && itemPricing.appliedTier && (
+                            <span className="text-[10px] font-semibold text-emerald-700">
+                              Best price • {itemPricing.appliedTier.units}+ units
+                            </span>
+                          )}
+                        </div>
                       </div>
+                      <span className="font-bold text-black flex-shrink-0">
+                        {itemPricing.lineTotal == null ? '—' : `₹${itemPricing.lineTotal.toLocaleString('en-IN')}`}
+                      </span>
                     </div>
-                    <span className="font-bold text-black flex-shrink-0">₹{(item.price * item.quantity).toLocaleString('en-IN')}</span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="space-y-2 text-xs sm:text-sm pt-3 border-t border-neutral-200">

@@ -183,6 +183,39 @@ export const getConfiguredBestPrice = product => {
   return toPositiveNumber(product?.bestPrice);
 };
 
+export const getCartItemPricing = (item, quantityOverride) => {
+  const basePrice = Number(item?.price);
+  const quantity = quantityOverride != null ? Number(quantityOverride) : Number(item?.quantity);
+  if (!Number.isFinite(basePrice) || basePrice <= 0) {
+    return {
+      basePrice: null,
+      unitPrice: null,
+      lineTotal: null,
+      bestPriceApplied: false,
+      appliedTier: null
+    };
+  }
+  const qty = Number.isFinite(quantity) && quantity > 0 ? quantity : 0;
+  const tiers = getConfiguredBestPriceTiers(item);
+  const applicableTiers = tiers.filter(tier => tier.units <= qty);
+  const appliedTier = applicableTiers.length > 0
+    ? applicableTiers.reduce((best, current) => {
+        if (current.price < best.price) return current;
+        if (current.price === best.price && current.units < best.units) return current;
+        return best;
+      })
+    : null;
+  const candidatePrice = appliedTier && appliedTier.price < basePrice ? appliedTier.price : basePrice;
+  const bestPriceApplied = candidatePrice < basePrice;
+  return {
+    basePrice,
+    unitPrice: candidatePrice,
+    lineTotal: candidatePrice * qty,
+    bestPriceApplied,
+    appliedTier: bestPriceApplied ? appliedTier : null
+  };
+};
+
 export const getProductBulkTiers = (product, effectivePrice) => {
   const configuredTiers = getConfiguredBestPriceTiers(product);
   if (configuredTiers.length > 0) {
