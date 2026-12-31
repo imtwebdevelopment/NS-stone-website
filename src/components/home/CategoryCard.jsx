@@ -32,7 +32,7 @@ export default function CategoryCard({ category }) {
       </div>
 
       {/* Category Name directly underneath */}
-      <span className="mt-1.5 sm:mt-3 font-body font-medium text-[10.5px] sm:text-[15px] lg:text-[16px] text-[#374151] group-hover:text-[#111827] leading-tight sm:leading-snug line-clamp-2 px-0 sm:px-1">
+      <span className="mt-1.5 sm:mt-3 font-body font-medium text-[11px] sm:text-[15px] lg:text-[16px] text-[#374151] group-hover:text-[#111827] leading-[1.25] sm:leading-snug line-clamp-3 sm:line-clamp-2 px-0 sm:px-1 break-words">
         {name}
       </span>
     </Link>

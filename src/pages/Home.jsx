@@ -114,15 +114,15 @@ export default function Home() {
         <div className="site-container">
               <div className="overflow-x-auto">
                 {catsLoading ? (
-                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
-                    {[0, 1, 2, 3, 4, 5].map(idx => (
-                      <CategorySkeletonCard key={idx} keyIndex={idx} className="w-24 h-32 sm:w-32 sm:h-40 rounded-2xl bg-neutral-100" />
+                  <div className="grid grid-cols-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-3 sm:gap-4 lg:gap-6">
+                    {[0, 1, 2, 3, 4, 5, 6, 7].map(idx => (
+                      <CategorySkeletonCard key={idx} keyIndex={idx} />
                     ))}
                   </div>
                 ) : (
                   <StaggerContainer
                     staggerDelay={50}
-                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 lg:gap-6"
+                    className="grid grid-cols-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-2 gap-y-3 sm:gap-4 lg:gap-6"
                   >
                     {categories.map(cat => (
                       <CategoryCard key={cat.id || cat.slug || cat._id} category={cat} />
@@ -132,10 +132,7 @@ export default function Home() {
               </div>
             </div>
           </section>
-          Render ONLY when Best Seller products are confirmed to exist.
-          Never display initial skeleton cards, section heading, or container
-          when 0 eligible products exist.
-          ========================================================================= */}
+
       {featuredProducts.length > 0 && (
         <section className="py-8 sm:py-16 bg-[#ffffff] border-y border-[#e2e3e1]">
           <div className="site-container">
