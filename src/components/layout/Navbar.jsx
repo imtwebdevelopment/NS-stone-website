@@ -205,6 +205,18 @@ export default function Navbar() {
 
   const isAllProductsActive = isProductsPage && (!currentCategoryParam || currentCategoryParam === 'All' || currentCategoryParam === 'All Products' || currentCategoryParam === 'All Categories');
 
+  // Back arrow: go one step back in browser history instead of jumping straight to
+  // home. If the user landed on this page directly (no earlier in-app entry), fall
+  // back to the home page.
+  const handleGoBack = () => {
+    const historyIdx = typeof window !== 'undefined' ? window.history.state?.idx : 0;
+    if (location.key !== 'default' && (historyIdx ?? 0) > 0) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
+
   return (
     <>
       {/* Mobile & Tablet Quick Category Strip (< 1024px) */}
@@ -212,14 +224,15 @@ export default function Navbar() {
         <div className="site-container">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-2.5">
             {!isHomePage && (
-              <Link
-                to="/"
-                aria-label="Back to Home"
-                title="Back to Home"
-                className="w-8 h-8 rounded-full bg-[#F4F4F4] hover:bg-[#EAEAEA] border border-[#E5E7EB] text-[#111827] flex items-center justify-center flex-shrink-0 transition-colors"
+              <button
+                type="button"
+                onClick={handleGoBack}
+                aria-label="Go back"
+                title="Go back"
+                className="w-8 h-8 rounded-full bg-[#F4F4F4] hover:bg-[#EAEAEA] border border-[#E5E7EB] text-[#111827] flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-              </Link>
+              </button>
             )}
             <button
               type="button"
@@ -267,16 +280,17 @@ export default function Navbar() {
               onScroll={() => { if (openCategoryId) setOpenCategoryId(null); }}
               className="flex flex-nowrap items-center justify-start gap-1.5 xl:gap-2 overflow-x-auto no-scrollbar py-2.5 w-full min-w-0"
             >
-              {/* Back to Home Button (shown on subpages) */}
+              {/* Back Button (shown on subpages) */}
               {!isHomePage && (
-                <Link
-                  to="/"
-                  aria-label="Back to Home"
-                  title="Back to Home"
-                  className="w-8 h-8 mr-1 rounded-full bg-[#F4F4F4] hover:bg-[#EAEAEA] border border-[#E5E7EB] text-[#111827] flex items-center justify-center flex-shrink-0 transition-colors"
+                <button
+                  type="button"
+                  onClick={handleGoBack}
+                  aria-label="Go back"
+                  title="Go back"
+                  className="w-8 h-8 mr-1 rounded-full bg-[#F4F4F4] hover:bg-[#EAEAEA] border border-[#E5E7EB] text-[#111827] flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                </Link>
+                </button>
               )}
 
               {/* All Categories Hamburger Button */}
