@@ -148,8 +148,6 @@ export const getProductPricing = product => {
   };
 };
 
-export const getConfiguredBestPrice = product => toPositiveNumber(product?.bestPrice);
-
 export const getConfiguredBestPriceUnits = product => {
   const raw = product?.bestPriceUnits;
   if (raw === null || raw === undefined || raw === '') return null;
@@ -157,16 +155,46 @@ export const getConfiguredBestPriceUnits = product => {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
 };
 
+export const getConfiguredBestPriceTiers = product => {
+  const rawTiers = Array.isArray(product?.bestPriceTiers) ? product.bestPriceTiers : [];
+  const normalized = rawTiers
+    .map(t => ({
+      units: Number(t?.units ?? t?.minQty ?? t?.minQuantity),
+      price: Number(t?.price ?? t?.bestPrice ?? t?.unitPrice)
+    }))
+    .filter(t => Number.isSafeInteger(t.units) && t.units > 0 && Number.isFinite(t.price) && t.price > 0)
+    .sort((a, b) => a.units - b.units);
+  if (normalized.length > 0) return normalized;
+
+  // Backward compatibility for products saved with the single legacy pair.
+  const legacyPrice = toPositiveNumber(product?.bestPrice);
+  const legacyUnits = getConfiguredBestPriceUnits(product);
+  if (legacyPrice !== null && legacyUnits !== null) {
+    return [{ units: legacyUnits, price: legacyPrice }];
+  }
+  return [];
+};
+
+export const getConfiguredBestPrice = product => {
+  const tiers = getConfiguredBestPriceTiers(product);
+  if (tiers.length > 0) {
+    return Math.min(...tiers.map(t => t.price));
+  }
+  return toPositiveNumber(product?.bestPrice);
+};
+
 export const getProductBulkTiers = (product, effectivePrice) => {
-  const configuredBestPrice = getConfiguredBestPrice(product);
-  const configuredUnits = getConfiguredBestPriceUnits(product);
-  if (configuredBestPrice !== null) {
+  const configuredTiers = getConfiguredBestPriceTiers(product);
+  if (configuredTiers.length > 0) {
     return {
-      bestPrice: configuredBestPrice,
-      tiers: configuredUnits !== null
-        ? [{ minQty: configuredUnits, price: configuredBestPrice }]
-        : []
+      bestPrice: Math.min(...configuredTiers.map(t => t.price)),
+      tiers: configuredTiers.map(t => ({ minQty: t.units, price: t.price }))
     };
+  }
+
+  const configuredBestPrice = getConfiguredBestPrice(product);
+  if (configuredBestPrice !== null) {
+    return { bestPrice: configuredBestPrice, tiers: [] };
   }
 
   const base = Number(effectivePrice);
