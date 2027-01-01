@@ -330,11 +330,6 @@ export default function ProductDetail() {
   const availableStock = getVariantEffectiveStock(pricingVariant, product);
   const unavailable = availableStock === 0;
   const canPurchase = displayedHasPrice && availableStock !== null && !unavailable;
-  const availability = unavailable
-    ? 'Out of Stock'
-    : availableStock !== null
-      ? `${availableStock} in stock`
-      : 'Stock not listed';
 
   const resolveVariantImageSrc = resolveVariantImgValue;
 
@@ -617,23 +612,15 @@ export default function ProductDetail() {
                     {product.brand}
                   </span>
                 )}
-                {product.brand && <span>•</span>}
-                <span
-                  className={`text-[13px] sm:text-[14px] font-semibold ${
-                    availableStock > 0
-                      ? (availableStock <= 5 || String(availability).toLowerCase().includes('left')
-                          ? 'text-orange-600'
-                          : 'text-[#16803C]')
-                      : 'text-[#888888] font-normal'
-                  }`}
-                >
-                  {availability}
-                </span>
+                {product.brand && (unavailable || product.sku) && <span>•</span>}
+                {unavailable && (
+                  <span className="text-[13px] sm:text-[14px] text-[#888888]">
+                    Out of Stock
+                  </span>
+                )}
+                {unavailable && product.sku && <span>•</span>}
                 {product.sku && (
-                  <>
-                    <span>•</span>
-                    <span className="font-mono text-[#888888]">SKU: {product.sku}</span>
-                  </>
+                  <span className="font-mono text-[#888888]">SKU: {product.sku}</span>
                 )}
               </div>
 
