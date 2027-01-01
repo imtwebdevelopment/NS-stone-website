@@ -550,12 +550,12 @@ export default function Checkout() {
                 </div>
                 {checkoutQuote?.serviceable && checkoutQuote?.amountForFreeDelivery > 0 && (
                   <p className="text-[11px] text-emerald-700 font-medium">
-                    Add ₹{Number(checkoutQuote.amountForFreeDelivery).toLocaleString('en-IN')} more across eligible products for FREE delivery
+                    Add ₹{Number(checkoutQuote.amountForFreeDelivery).toLocaleString('en-IN')} more to an eligible product for FREE delivery
                   </p>
                 )}
                 {checkoutQuote?.serviceable && checkoutQuote?.freeDeliveryEligible === false && shippingPrice > 0 && (
                   <p className="text-[11px] text-neutral-500 font-medium">
-                    Free delivery applies only when every product is enabled for free delivery and meets its threshold.
+                    Free delivery applies to the entire cart when any eligible product meets its free-delivery threshold.
                   </p>
                 )}
                 {couponDiscount > 0 && (

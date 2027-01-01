@@ -686,8 +686,8 @@ export default function ProductDetail() {
                   Price inclusive of all taxes.{' '}
                   {productFreeDeliveryThreshold != null
                     ? (productFreeDeliveryThreshold > 0
-                        ? `Free delivery is available for this product on product value above ₹${Number(productFreeDeliveryThreshold).toLocaleString('en-IN')} when all cart items are eligible.`
-                        : 'Free delivery is available for this product when all cart items are eligible.')
+                        ? `Free delivery is available on this product value above ₹${Number(productFreeDeliveryThreshold).toLocaleString('en-IN')}. Once this product qualifies, free delivery applies to your entire cart.`
+                        : 'Once this product qualifies for free delivery, free delivery applies to your entire cart.')
                     : 'Free delivery is not enabled for this product.'}
                 </p>
 

@@ -116,7 +116,7 @@ const FAQ_CATEGORIES = [
         q: 'Do you charge delivery fees?',
         a: (
           <p>
-            Delivery charges are calculated automatically in your cart and at checkout based on your delivery location and product-wise free-delivery settings. Free delivery applies only when every item in your cart is enabled for free delivery by the seller and each product meets its configured threshold.
+            Delivery charges are calculated automatically in your cart and at checkout based on your delivery location and product-wise free-delivery settings. Free delivery applies to your entire cart when any product with free delivery enabled reaches its configured product-value threshold.
           </p>
         )
       },
