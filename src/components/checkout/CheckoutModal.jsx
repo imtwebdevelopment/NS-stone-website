@@ -90,7 +90,10 @@ export default function CheckoutModal({ isOpen, onClose, summary }) {
           image: item.image,
           price: getCartItemPricing(item).unitPrice ?? item.price,
           quantity: item.quantity,
-          size: item.size
+          size: item.size,
+          variantId: item.variantId || '',
+          variantName: item.variantName || '',
+          variantSku: item.variantSku || ''
         })),
         shippingAddress: {
           fullName: formData.name,

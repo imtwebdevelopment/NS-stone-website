@@ -5,6 +5,7 @@ import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useLocationContext } from '../../context/LocationContext';
 import {
+  applyVariantBestPriceToItem,
   getConfiguredBestPrice,
   getProductPricing,
   getProductAvailableStock,
@@ -27,7 +28,7 @@ export default function ProductCard({ product }) {
     discountPrice != null &&
     originalPrice != null &&
     discountPrice < originalPrice;
-  const configuredBestPrice = getConfiguredBestPrice(product);
+  const configuredBestPrice = getConfiguredBestPrice(product, defaultVariant);
   const isLocationChecked = Boolean(location?.pincode);
   const isDeliverableToLocation = !isLocationChecked || location?.serviceable !== false;
 
@@ -46,7 +47,7 @@ export default function ProductCard({ product }) {
     const variantLabel = [defaultVariant.name, defaultVariant.size || defaultVariant.weight]
       .filter(Boolean)
       .join(' – ');
-    return {
+    return applyVariantBestPriceToItem({
       ...product,
       price: effectivePrice,
       stock: getVariantEffectiveStock(defaultVariant, product),
@@ -55,7 +56,7 @@ export default function ProductCard({ product }) {
       variantName: defaultVariant.name || '',
       variantSku: defaultVariant.sku || '',
       selectedVariant: defaultVariant
-    };
+    }, defaultVariant);
   };
 
   const handleAddToCart = e => {
@@ -260,6 +261,7 @@ export default function ProductCard({ product }) {
         isOpen={bestPriceModalOpen}
         onClose={() => setBestPriceModalOpen(false)}
         product={product}
+        variant={defaultVariant}
         effectivePrice={effectivePrice}
       />
 

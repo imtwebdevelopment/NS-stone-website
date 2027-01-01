@@ -5,7 +5,12 @@ import { useCart } from '../../context/CartContext';
 import { getCartItemKey } from '../../utils/cartItems';
 import { fetchProductById } from '../../services/api';
 import { resolveImageUrl } from '../../services/apiClient';
-import { getProductPricing, getVariantEffectiveStock } from '../../utils/productPricing';
+import {
+  applyVariantBestPriceToItem,
+  getConfiguredBestPrice,
+  getProductPricing,
+  getVariantEffectiveStock
+} from '../../utils/productPricing';
 
 const resolveVariantImage = (variant, fallbackImage) => {
   const img = variant?.image;
@@ -195,7 +200,7 @@ export default function ProductOptionsModal({ isOpen, onClose, product }) {
       .filter(Boolean)
       .join(' – ');
 
-    const payload = {
+    const payload = applyVariantBestPriceToItem({
       ...(fullProduct || product),
       id: productId,
       price,
@@ -207,7 +212,7 @@ export default function ProductOptionsModal({ isOpen, onClose, product }) {
       color: variant?.colorName || variant?.color || '',
       image: resolveVariantImage(variant, fallbackImage),
       selectedVariant: variant
-    };
+    }, variant);
 
     const ok = addToCart(payload, 1, { openDrawer: false });
     if (ok) setHasInteracted(true);
@@ -292,6 +297,7 @@ export default function ProductOptionsModal({ isOpen, onClose, product }) {
             <div className="space-y-2.5">
               {visibleVariants.map((variant, idx) => {
                 const { price, mrp } = getVariantPrices(variant);
+                const variantBestPrice = getConfiguredBestPrice(fullProduct || product, variant);
                 const thumb = resolveVariantImage(variant, fallbackImage);
                 const attrMap = getVariantAttrMap(variant);
                 const label = rowGroupName && attrMap[rowGroupName]
@@ -347,6 +353,11 @@ export default function ProductOptionsModal({ isOpen, onClose, product }) {
                             </span>
                           )}
                         </div>
+                        {variantBestPrice != null && (
+                          <span className="inline-flex items-center mt-1 bg-[#FFE500] text-[#111827] text-[10.5px] font-bold px-1.5 py-0.5 rounded">
+                            ₹{Number(variantBestPrice).toLocaleString('en-IN')} Best price
+                          </span>
+                        )}
                       </div>
                     </div>
 

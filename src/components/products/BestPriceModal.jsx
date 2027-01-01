@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { X, Package } from 'lucide-react';
 import { getProductBulkTiers } from '../../utils/productPricing';
 
-export default function BestPriceModal({ isOpen, onClose, product, effectivePrice }) {
+export default function BestPriceModal({ isOpen, onClose, product, variant = null, effectivePrice }) {
   useEffect(() => {
     if (!isOpen) return undefined;
     const handleKey = e => {
@@ -14,9 +14,10 @@ export default function BestPriceModal({ isOpen, onClose, product, effectivePric
 
   if (!isOpen || !product) return null;
 
-  const { bestPrice: configuredBestPrice, tiers } = getProductBulkTiers(product, effectivePrice);
+  const { bestPrice: configuredBestPrice, tiers } = getProductBulkTiers(product, effectivePrice, variant);
   const highlightedPrice = configuredBestPrice ?? effectivePrice;
   const displayImg = product.primaryImage || product.image || product.productImages?.[0] || '';
+  const variantLabel = variant?.name || [variant?.size, variant?.weight].filter(Boolean).join(' / ');
 
   return (
     <div
@@ -61,7 +62,7 @@ export default function BestPriceModal({ isOpen, onClose, product, effectivePric
           </div>
           <div className="min-w-0">
             <h3 className="text-[14px] sm:text-[15px] font-medium text-[#111827] leading-snug line-clamp-2">
-              {product.name}
+              {product.name}{variantLabel ? ` – ${variantLabel}` : ''}
             </h3>
             <p className="text-[12.5px] text-[#6B7280] mt-0.5">
               Price inclusive of all taxes

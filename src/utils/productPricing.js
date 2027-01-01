@@ -148,15 +148,15 @@ export const getProductPricing = product => {
   };
 };
 
-export const getConfiguredBestPriceUnits = product => {
-  const raw = product?.bestPriceUnits;
+export const getConfiguredBestPriceUnits = source => {
+  const raw = source?.bestPriceUnits;
   if (raw === null || raw === undefined || raw === '') return null;
   const parsed = Number(raw);
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
 };
 
-export const getConfiguredBestPriceTiers = product => {
-  const rawTiers = Array.isArray(product?.bestPriceTiers) ? product.bestPriceTiers : [];
+const normalizeConfiguredBestPriceTiers = source => {
+  const rawTiers = Array.isArray(source?.bestPriceTiers) ? source.bestPriceTiers : [];
   const normalized = rawTiers
     .map(t => ({
       units: Number(t?.units ?? t?.minQty ?? t?.minQuantity),
@@ -166,21 +166,44 @@ export const getConfiguredBestPriceTiers = product => {
     .sort((a, b) => a.units - b.units);
   if (normalized.length > 0) return normalized;
 
-  // Backward compatibility for products saved with the single legacy pair.
-  const legacyPrice = toPositiveNumber(product?.bestPrice);
-  const legacyUnits = getConfiguredBestPriceUnits(product);
+  // Backward compatibility for sources saved with the single legacy pair.
+  const legacyPrice = toPositiveNumber(source?.bestPrice);
+  const legacyUnits = getConfiguredBestPriceUnits(source);
   if (legacyPrice !== null && legacyUnits !== null) {
     return [{ units: legacyUnits, price: legacyPrice }];
   }
   return [];
 };
 
-export const getConfiguredBestPrice = product => {
-  const tiers = getConfiguredBestPriceTiers(product);
+export const getVariantBestPriceTiers = variant => normalizeConfiguredBestPriceTiers(variant);
+
+export const getConfiguredBestPriceTiers = (product, variant = null) => {
+  const variantTiers = getVariantBestPriceTiers(variant);
+  if (variantTiers.length > 0) return variantTiers;
+  return normalizeConfiguredBestPriceTiers(product);
+};
+
+export const getConfiguredBestPrice = (product, variant = null) => {
+  const tiers = getConfiguredBestPriceTiers(product, variant);
   if (tiers.length > 0) {
     return Math.min(...tiers.map(t => t.price));
   }
+  const variantBestPrice = toPositiveNumber(variant?.bestPrice);
+  if (variantBestPrice !== null) return variantBestPrice;
   return toPositiveNumber(product?.bestPrice);
+};
+
+export const applyVariantBestPriceToItem = (item, variant) => {
+  const variantTiers = getVariantBestPriceTiers(variant);
+  if (variantTiers.length > 0) {
+    return {
+      ...item,
+      bestPriceTiers: variantTiers,
+      bestPrice: null,
+      bestPriceUnits: null
+    };
+  }
+  return item;
 };
 
 export const getCartItemPricing = (item, quantityOverride) => {
@@ -216,8 +239,8 @@ export const getCartItemPricing = (item, quantityOverride) => {
   };
 };
 
-export const getProductBulkTiers = (product, effectivePrice) => {
-  const configuredTiers = getConfiguredBestPriceTiers(product);
+export const getProductBulkTiers = (product, effectivePrice, variant = null) => {
+  const configuredTiers = getConfiguredBestPriceTiers(product, variant);
   if (configuredTiers.length > 0) {
     return {
       bestPrice: Math.min(...configuredTiers.map(t => t.price)),
@@ -225,7 +248,7 @@ export const getProductBulkTiers = (product, effectivePrice) => {
     };
   }
 
-  const configuredBestPrice = getConfiguredBestPrice(product);
+  const configuredBestPrice = getConfiguredBestPrice(product, variant);
   if (configuredBestPrice !== null) {
     return { bestPrice: configuredBestPrice, tiers: [] };
   }

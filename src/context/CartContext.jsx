@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { resolveImageUrl } from '../services/apiClient';
 import { fetchProductById, fetchDeliveryQuoteApi, fetchActiveCouponsApi, validateCouponApi } from '../services/api';
-import { getCartItemPricing, getProductPricing } from '../utils/productPricing';
+import { applyVariantBestPriceToItem, getCartItemPricing, getProductPricing } from '../utils/productPricing';
 import { buildDeliveryQuoteItems } from '../utils/deliveryQuote';
 import {
   buildCartKey,
@@ -131,7 +131,7 @@ export const CartProvider = ({ children }) => {
             ? (vImg.data.startsWith('data:') ? vImg.data : `data:${vImg.contentType || 'image/webp'};base64,${vImg.data}`)
             : '';
 
-        return {
+        return applyVariantBestPriceToItem({
           ...item,
           ...result.product,
           id: item.id,
@@ -146,7 +146,7 @@ export const CartProvider = ({ children }) => {
           variantName: item.variantName || matchedVariant?.name || '',
           variantSku: item.variantSku || matchedVariant?.sku || '',
           image: resolvedVariantImg || resolveImageUrl(result.product.image)
-        };
+        }, matchedVariant);
       }));
 
       const failures = results.filter(result => result.error);

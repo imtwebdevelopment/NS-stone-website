@@ -31,6 +31,7 @@ import ProductDetailSkeleton from '../components/products/ProductDetailSkeleton'
 import { DEFAULT_SEO, applyDocumentSeo, buildProductSeoMeta } from '../utils/seo';
 import BestPriceModal from '../components/products/BestPriceModal';
 import {
+  applyVariantBestPriceToItem,
   getConfiguredBestPrice,
   getDefaultDisplayVariant,
   getProductPricing,
@@ -300,7 +301,6 @@ export default function ProductDetail() {
   const isWishlisted = isInWishlist(productId);
 
   const { originalPrice, discountPrice, effectivePrice, discountPercent, hasPrice } = getProductPricing(product);
-  const configuredBestPrice = getConfiguredBestPrice(product);
   const productFreeDeliveryThreshold = getProductFreeDeliveryThreshold(product);
 
   const variantsList = getActiveProductVariants(product);
@@ -312,6 +312,7 @@ export default function ProductDetail() {
     : null;
   const pricingVariant = selectedVariant || partialMatchedVariant;
   const variantPricing = getVariantPricing(pricingVariant);
+  const configuredBestPrice = getConfiguredBestPrice(product, pricingVariant);
 
   const displayedPrice = variantPricing.hasPrice ? variantPricing.effectivePrice : effectivePrice;
   const displayedRegularPrice = variantPricing.hasPrice
@@ -351,29 +352,31 @@ export default function ProductDetail() {
     }
   };
 
+  const buildCartProduct = () => {
+    const variantLabel = selectedVariant
+      ? [selectedVariant.name, selectedVariant.size || selectedVariant.weight].filter(Boolean).join(' – ')
+      : product.size;
+    const payload = {
+      ...product,
+      price: displayedPrice,
+      stock: availableStock,
+      image: resolveVariantImageSrc(selectedVariant?.image) || product.image,
+      size: variantLabel || product.size,
+      variantId: selectedVariant?._id ? String(selectedVariant._id) : '',
+      variantName: selectedVariant?.name || '',
+      variantSku: selectedVariant?.sku || '',
+      selectedVariant
+    };
+    return applyVariantBestPriceToItem(payload, selectedVariant);
+  };
+
   const handleAddToCart = () => {
     if (hasVariants && !selectedVariant) {
       setVariantError('Please select a product variant before continuing.');
       return;
     }
     setVariantError('');
-    const variantLabel = selectedVariant
-      ? [selectedVariant.name, selectedVariant.size || selectedVariant.weight].filter(Boolean).join(' – ')
-      : product.size;
-    addToCart(
-      {
-        ...product,
-        price: displayedPrice,
-        stock: availableStock,
-        image: resolveVariantImageSrc(selectedVariant?.image) || product.image,
-        size: variantLabel || product.size,
-        variantId: selectedVariant?._id ? String(selectedVariant._id) : '',
-        variantName: selectedVariant?.name || '',
-        variantSku: selectedVariant?.sku || '',
-        selectedVariant
-      },
-      quantity
-    );
+    addToCart(buildCartProduct(), quantity);
     setAddedNotice(true);
     setTimeout(() => setAddedNotice(false), 2000);
   };
@@ -384,23 +387,7 @@ export default function ProductDetail() {
       return;
     }
     setVariantError('');
-    const variantLabel = selectedVariant
-      ? [selectedVariant.name, selectedVariant.size || selectedVariant.weight].filter(Boolean).join(' – ')
-      : product.size;
-    addToCart(
-      {
-        ...product,
-        price: displayedPrice,
-        stock: availableStock,
-        image: resolveVariantImageSrc(selectedVariant?.image) || product.image,
-        size: variantLabel || product.size,
-        variantId: selectedVariant?._id ? String(selectedVariant._id) : '',
-        variantName: selectedVariant?.name || '',
-        variantSku: selectedVariant?.sku || '',
-        selectedVariant
-      },
-      quantity
-    );
+    addToCart(buildCartProduct(), quantity);
     setIsCartOpen(true);
   };
 
@@ -1567,6 +1554,7 @@ export default function ProductDetail() {
           isOpen={bestPriceModalOpen}
           onClose={() => setBestPriceModalOpen(false)}
           product={product}
+          variant={pricingVariant}
           effectivePrice={displayedPrice}
         />
 
