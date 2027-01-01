@@ -19,6 +19,7 @@ import { getCartItemPricing } from '../../utils/productPricing';
 import { useAuth } from '../../context/AuthContext';
 import { useLocationContext } from '../../context/LocationContext';
 import CouponSection from './CouponSection';
+import CartQuantityInput from './CartQuantityInput';
 
 export default function CartDrawer() {
   const navigate = useNavigate();
@@ -261,7 +262,7 @@ export default function CartDrawer() {
 
                         {/* Bottom: Quantity Controls + Item Total */}
                         <div className="flex items-center justify-between gap-2 mt-3">
-                          <div className="inline-flex items-center border border-[#E5E5E5] rounded-lg bg-white">
+                          <div className="inline-flex items-center border border-[#E5E5E5] focus-within:border-[#167333] rounded-lg bg-white">
                             <button
                               type="button"
                               onClick={() => updateQuantity(itemKey, item.quantity - 1)}
@@ -271,9 +272,12 @@ export default function CartDrawer() {
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
-                            <span className="px-3 py-1 text-xs sm:text-sm font-bold text-[#222222] min-w-[32px] text-center">
-                              {item.quantity}
-                            </span>
+                            <CartQuantityInput
+                              value={item.quantity}
+                              onChange={nextQty => updateQuantity(itemKey, nextQty)}
+                              ariaLabel={`Quantity for ${item.name}`}
+                              className="w-12 sm:w-14 px-1 py-1 text-center bg-transparent text-xs sm:text-sm font-bold text-[#222222] focus:outline-none"
+                            />
                             <button
                               type="button"
                               onClick={() => updateQuantity(itemKey, item.quantity + 1)}

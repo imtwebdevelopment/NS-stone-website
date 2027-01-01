@@ -38,11 +38,6 @@ export default function ProductCard({ product }) {
   const availableStock = getProductAvailableStock(product);
   const unavailable = availableStock === 0;
   const canPurchase = hasPrice && availableStock !== null && !unavailable;
-  const availability = unavailable
-    ? 'Out of Stock'
-    : availableStock !== null
-      ? `${availableStock} in stock`
-      : 'Stock not listed';
 
   const buildCartPayload = () => {
     if (!defaultVariant) {
@@ -196,24 +191,13 @@ export default function ProductCard({ product }) {
             </p>
           )}
 
-          {/* Brand, Stock & Rating Pill Tags */}
+          {/* Brand & Rating Pill Tags */}
           <div className="flex items-center gap-1.5 flex-wrap mt-2">
             {product.brand && (
               <span className="bg-[#F3F4F6] text-[#374151] text-[10.5px] sm:text-[11px] font-medium px-2 py-0.5 rounded">
                 {product.brand}
               </span>
             )}
-            <span
-              className={`text-[10.5px] sm:text-[11px] font-medium px-2 py-0.5 rounded ${
-                availableStock > 0
-                  ? (availableStock <= 5 || String(availability).toLowerCase().includes('left')
-                      ? 'bg-orange-50 text-orange-700'
-                      : 'bg-[#E8F7EE] text-[#167333]')
-                  : 'bg-[#F3F4F6] text-[#6B7280]'
-              }`}
-            >
-              {availability}
-            </span>
             {isLocationChecked && !isDeliverableToLocation && (
               <span className="bg-rose-50 text-rose-700 text-[10.5px] sm:text-[11px] font-medium px-2 py-0.5 rounded">
                 Unavailable at {location.pincode}

@@ -16,6 +16,7 @@ import { getCartItemKey } from '../utils/cartItems';
 import { getCartItemPricing } from '../utils/productPricing';
 import { useLocationContext } from '../context/LocationContext';
 import CouponSection from '../components/cart/CouponSection';
+import CartQuantityInput from '../components/cart/CartQuantityInput';
 
 export default function Cart() {
   const {
@@ -156,15 +157,21 @@ export default function Cart() {
 
                   {/* Quantity & Item Subtotal Row */}
                   <div className="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-100">
-                    <div className="flex items-center border border-neutral-300 rounded-lg overflow-hidden bg-white">
+                    <div className="flex items-center border border-neutral-300 focus-within:border-[#167333] rounded-lg overflow-hidden bg-white">
                       <button
                         onClick={() => updateQuantity(itemKey, item.quantity - 1)}
-                        className="p-1.5 sm:p-2 text-neutral-500 hover:text-black hover:bg-neutral-100 cursor-pointer"
+                        disabled={item.quantity <= 1}
+                        className="p-1.5 sm:p-2 text-neutral-500 hover:text-black hover:bg-neutral-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         aria-label="Decrease quantity"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="w-8 sm:w-9 text-center text-xs font-bold text-black">{item.quantity}</span>
+                      <CartQuantityInput
+                        value={item.quantity}
+                        onChange={nextQty => updateQuantity(itemKey, nextQty)}
+                        ariaLabel={`Quantity for ${item.name}`}
+                        className="w-11 sm:w-14 py-1.5 px-1 text-center bg-transparent text-xs sm:text-sm font-bold text-black focus:outline-none"
+                      />
                       <button
                         onClick={() => updateQuantity(itemKey, item.quantity + 1)}
                         disabled={!Number.isSafeInteger(item.stock) || item.quantity >= item.stock}

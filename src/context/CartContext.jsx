@@ -228,16 +228,22 @@ export const CartProvider = ({ children }) => {
   };
 
   const updateQuantity = (targetKey, quantity) => {
+    const nextQuantity = Number(quantity);
+    if (!Number.isSafeInteger(nextQuantity) || nextQuantity < 0) {
+      return false;
+    }
     const itemIndex = findCartItemIndex(cartItems, targetKey);
     const item = itemIndex === -1 ? null : cartItems[itemIndex];
-    if (quantity > 0 && item &&
-      (!Number.isSafeInteger(item.stock) || quantity > item.stock)) {
+    if (!item) return false;
+    if (nextQuantity > 0 &&
+      (!Number.isSafeInteger(item.stock) || nextQuantity > item.stock)) {
       const availableStock = Number.isSafeInteger(item.stock) ? item.stock : 0;
       setCartStockMessage(`Only ${availableStock} units are currently available for ${item.name}.`);
-      return;
+      return false;
     }
     setCartStockMessage('');
-    setCartItems(prev => updateCartItemQuantity(prev, targetKey, quantity));
+    setCartItems(prev => updateCartItemQuantity(prev, targetKey, nextQuantity));
+    return true;
   };
 
   const clearCart = () => {
