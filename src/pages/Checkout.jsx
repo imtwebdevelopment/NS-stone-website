@@ -15,6 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
 import { createOrder, fetchDeliveryQuoteApi } from '../services/api';
 import { getCartItemPricing } from '../utils/productPricing';
+import { buildDeliveryQuoteItems } from '../utils/deliveryQuote';
 
 export default function Checkout() {
   const { cart, cartTotal, couponCode, couponDiscount, cartStockError, clearCart } = useCart();
@@ -50,6 +51,9 @@ export default function Checkout() {
       : `ord-${Date.now()}-${Math.random().toString(36).slice(2)}`
   );
 
+  const deliveryQuoteItems = buildDeliveryQuoteItems(cart);
+  const deliveryQuoteItemsKey = JSON.stringify(deliveryQuoteItems);
+
   React.useEffect(() => {
     const cleanPin = String(formData.pincode || '').trim();
     const reqId = ++quoteReqIdRef.current;
@@ -60,7 +64,7 @@ export default function Checkout() {
     }
     let cancelled = false;
     setQuoteLoading(true);
-    fetchDeliveryQuoteApi(cleanPin, cartTotal)
+    fetchDeliveryQuoteApi(cleanPin, cartTotal, deliveryQuoteItems)
       .then(quote => {
         if (!cancelled && reqId === quoteReqIdRef.current && String(quote?.pincode || '').trim() === cleanPin) {
           setCheckoutQuote(quote);
@@ -79,7 +83,7 @@ export default function Checkout() {
     return () => {
       cancelled = true;
     };
-  }, [formData.pincode, cartTotal]);
+  }, [formData.pincode, cartTotal, deliveryQuoteItemsKey]);
 
   const shippingPrice = checkoutQuote?.serviceable
     ? Math.max(0, Number(checkoutQuote.deliveryCharge) || 0)
@@ -546,7 +550,12 @@ export default function Checkout() {
                 </div>
                 {checkoutQuote?.serviceable && checkoutQuote?.amountForFreeDelivery > 0 && (
                   <p className="text-[11px] text-emerald-700 font-medium">
-                    Add ₹{Number(checkoutQuote.amountForFreeDelivery).toLocaleString('en-IN')} more for FREE delivery
+                    Add ₹{Number(checkoutQuote.amountForFreeDelivery).toLocaleString('en-IN')} more across eligible products for FREE delivery
+                  </p>
+                )}
+                {checkoutQuote?.serviceable && checkoutQuote?.freeDeliveryEligible === false && shippingPrice > 0 && (
+                  <p className="text-[11px] text-neutral-500 font-medium">
+                    Free delivery applies only when every product is enabled for free delivery and meets its threshold.
                   </p>
                 )}
                 {couponDiscount > 0 && (

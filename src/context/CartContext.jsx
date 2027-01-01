@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { resolveImageUrl } from '../services/apiClient';
 import { fetchProductById, fetchDeliveryQuoteApi, fetchActiveCouponsApi, validateCouponApi } from '../services/api';
 import { getCartItemPricing, getProductPricing } from '../utils/productPricing';
+import { buildDeliveryQuoteItems } from '../utils/deliveryQuote';
 import {
   buildCartKey,
   findCartItemIndex,
@@ -137,6 +138,8 @@ export const CartProvider = ({ children }) => {
           quantity: item.quantity,
           price: effectivePrice,
           deliveryCharge: Math.max(0, Number(result.product.deliveryCharge) || 0),
+          freeDeliveryEnabled: result.product.freeDeliveryEnabled === true,
+          freeDeliveryMinOrder: result.product.freeDeliveryMinOrder ?? null,
           stock: effectiveStock,
           size: item.size || matchedVariant?.size || result.product.size || '',
           variantId: item.variantId || (matchedVariant?._id ? String(matchedVariant._id) : ''),
@@ -168,6 +171,8 @@ export const CartProvider = ({ children }) => {
         brand: item.brand,
         price: item.price,
         deliveryCharge: Math.max(0, Number(item.deliveryCharge) || 0),
+        freeDeliveryEnabled: item.freeDeliveryEnabled === true,
+        freeDeliveryMinOrder: item.freeDeliveryMinOrder ?? null,
         stock: item.stock,
         quantity: item.quantity,
         size: item.size,
@@ -271,8 +276,10 @@ export const CartProvider = ({ children }) => {
     const { lineTotal } = getCartItemPricing(item);
     return sum + (Number.isFinite(lineTotal) ? lineTotal : 0);
   }, 0);
+  const deliveryQuoteItems = buildDeliveryQuoteItems(cartItems);
+  const deliveryQuoteItemsKey = JSON.stringify(deliveryQuoteItems);
 
-  // Fetch location-based delivery quote whenever selected pincode or product subtotal changes
+  // Fetch location-based delivery quote whenever selected pincode, product subtotal, or product rules change
   useEffect(() => {
     const cleanPin = String(location?.pincode || '').trim();
     const reqId = ++quoteRequestIdRef.current;
@@ -287,7 +294,7 @@ export const CartProvider = ({ children }) => {
 
     let cancelled = false;
     setDeliveryQuoteLoading(true);
-    fetchDeliveryQuoteApi(cleanPin, cartSubtotal)
+    fetchDeliveryQuoteApi(cleanPin, cartSubtotal, deliveryQuoteItems)
       .then(quote => {
         if (!cancelled && reqId === quoteRequestIdRef.current && String(quote?.pincode || '').trim() === cleanPin) {
           setDeliveryQuote(quote);
@@ -307,7 +314,7 @@ export const CartProvider = ({ children }) => {
     return () => {
       cancelled = true;
     };
-  }, [location?.pincode, cartSubtotal, cartItems.length]);
+  }, [location?.pincode, cartSubtotal, deliveryQuoteItemsKey]);
 
   const refreshCoupons = async () => {
     setCouponsLoading(true);

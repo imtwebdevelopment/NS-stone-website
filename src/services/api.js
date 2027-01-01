@@ -214,5 +214,9 @@ export const checkPincodeApi = (pincode, subtotal = 0) =>
     params: subtotal > 0 ? { subtotal } : undefined
   }).then(responseData);
 
-export const fetchDeliveryQuoteApi = (pincode, subtotal = 0) =>
-  api.post('/pincodes/quote', { pincode, subtotal }).then(responseData);
+export const fetchDeliveryQuoteApi = (pincode, subtotal = 0, items = []) =>
+  api.post('/pincodes/quote', {
+    pincode,
+    subtotal,
+    ...(Array.isArray(items) && items.length > 0 ? { items } : {})
+  }).then(responseData);

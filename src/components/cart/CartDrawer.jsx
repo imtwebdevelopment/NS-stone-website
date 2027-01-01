@@ -360,7 +360,12 @@ export default function CartDrawer() {
                     </div>
                     {deliveryQuote?.serviceable && deliveryQuote?.amountForFreeDelivery > 0 && (
                       <p className="text-[11px] text-[#167333] font-medium">
-                        Add ₹{Number(deliveryQuote.amountForFreeDelivery).toLocaleString('en-IN')} more for FREE delivery
+                        Add ₹{Number(deliveryQuote.amountForFreeDelivery).toLocaleString('en-IN')} more across eligible products for FREE delivery
+                      </p>
+                    )}
+                    {deliveryQuote?.serviceable && deliveryQuote?.freeDeliveryEligible === false && deliveryCharge > 0 && (
+                      <p className="text-[11px] text-[#6B7280] font-medium">
+                        Free delivery applies only when every cart item is enabled for free delivery and meets its product threshold.
                       </p>
                     )}
                     <div className="flex justify-between pt-2 border-t border-[#E5E5E5] font-bold text-base text-[#222222]">

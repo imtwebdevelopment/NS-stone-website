@@ -189,8 +189,8 @@ export function ShippingPolicy() {
                 4. Shipping Charges & Conditions
               </h2>
               <ul className="list-disc pl-5 space-y-1.5 text-neutral-600">
-                <li><strong>Free Shipping:</strong> Standard complimentary doorstep shipping applies to all qualifying orders above ₹1,999.</li>
-                <li><strong>Standard Orders:</strong> Orders below ₹1,999 incur a nominal flat shipping fee of ₹150 calculated at checkout.</li>
+                <li><strong>Free Shipping:</strong> Complimentary doorstep shipping is available only for products where the seller has enabled free delivery and the product value reaches its configured threshold. Free delivery applies to an order only when every cart item is eligible.</li>
+                <li><strong>Standard Orders:</strong> Products not eligible for free delivery, or orders that do not meet every eligible product threshold, incur the location-based shipping charge calculated at checkout.</li>
                 <li><strong>Heavy / Bulk Orders:</strong> For wholesale drums, palletized crates, or multi-bag tile adhesive consignments (above 50 kg), door delivery freight or transporter godown pickup can be arranged via WhatsApp assistance.</li>
                 <li>All charges are transparently displayed in your shopping cart before payment or COD confirmation. No hidden surcharge is levied.</li>
               </ul>

@@ -37,6 +37,7 @@ import {
   getVariantPricing,
   getVariantEffectiveStock
 } from '../utils/productPricing';
+import { getProductFreeDeliveryThreshold } from '../utils/deliveryQuote';
 
 const normalizeAttrVal = value => String(value || '').trim().toLowerCase();
 const isColourAttrName = name => ['colour', 'color', 'shade'].includes(normalizeAttrVal(name));
@@ -300,6 +301,7 @@ export default function ProductDetail() {
 
   const { originalPrice, discountPrice, effectivePrice, discountPercent, hasPrice } = getProductPricing(product);
   const configuredBestPrice = getConfiguredBestPrice(product);
+  const productFreeDeliveryThreshold = getProductFreeDeliveryThreshold(product);
 
   const variantsList = getActiveProductVariants(product);
   const hasVariants = variantsList.length > 0;
@@ -707,7 +709,12 @@ export default function ProductDetail() {
                   </div>
                 )}
                 <p className="text-[12px] sm:text-[13px] text-[#6B7280] font-['Inter'] font-normal">
-                  Price inclusive of all taxes. Free shipping on orders over ₹1,999.
+                  Price inclusive of all taxes.{' '}
+                  {productFreeDeliveryThreshold != null
+                    ? (productFreeDeliveryThreshold > 0
+                        ? `Free delivery is available for this product on product value above ₹${Number(productFreeDeliveryThreshold).toLocaleString('en-IN')} when all cart items are eligible.`
+                        : 'Free delivery is available for this product when all cart items are eligible.')
+                    : 'Free delivery is not enabled for this product.'}
                 </p>
 
                 {/* Dynamic Pincode Delivery Estimate */}
@@ -738,8 +745,14 @@ export default function ProductDetail() {
                                 : deliveryLocation.pincode
                             }${
                               Number(deliveryLocation.baseDeliveryCharge ?? deliveryLocation.deliveryCharge) > 0
-                                ? ` • Delivery ₹${Number(deliveryLocation.baseDeliveryCharge ?? deliveryLocation.deliveryCharge).toLocaleString('en-IN')}`
-                                : ''
+                                ? ` • Delivery ₹${Number(deliveryLocation.baseDeliveryCharge ?? deliveryLocation.deliveryCharge).toLocaleString('en-IN')}${
+                                    productFreeDeliveryThreshold != null
+                                      ? ` (free above ₹${Number(productFreeDeliveryThreshold).toLocaleString('en-IN')} for this product)`
+                                      : ''
+                                  }`
+                                : productFreeDeliveryThreshold != null
+                                  ? ` • Free delivery above ₹${Number(productFreeDeliveryThreshold).toLocaleString('en-IN')} for this product`
+                                  : ''
                             }`
                           : `Currently unavailable for delivery at ${
                               deliveryLocation.city

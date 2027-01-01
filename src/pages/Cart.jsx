@@ -261,7 +261,12 @@ export default function Cart() {
               </div>
               {deliveryQuote?.serviceable && deliveryQuote?.amountForFreeDelivery > 0 && (
                 <p className="text-[11px] text-emerald-700 font-medium">
-                  Add ₹{Number(deliveryQuote.amountForFreeDelivery).toLocaleString('en-IN')} more for FREE delivery
+                  Add ₹{Number(deliveryQuote.amountForFreeDelivery).toLocaleString('en-IN')} more across eligible products for FREE delivery
+                </p>
+              )}
+              {deliveryQuote?.serviceable && deliveryQuote?.freeDeliveryEligible === false && finalShipping > 0 && (
+                <p className="text-[11px] text-neutral-500 font-medium">
+                  Free delivery applies only when every cart item is enabled for free delivery and meets its product threshold.
                 </p>
               )}
 
